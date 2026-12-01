@@ -1,0 +1,37 @@
+{
+  "schema": "alba-shoulder-bearing-leads-v1",
+  "observed_date": "2026-12-02",
+  "bearings": [
+    {
+      "sku": "61903-2RS1",
+      "d": 17,
+      "D": 30,
+      "B": 7,
+      "C0_N": 2550,
+      "mass_kg": 0.017,
+      "rating_url": "https://jp.rs-online.com/web/p/ball-bearings/1440865",
+      "mass_url": "https://jp.rs-online.com/web/p/ball-bearings/1440865"
+    },
+    {
+      "sku": "61905-2RS1",
+      "d": 25,
+      "D": 42,
+      "B": 9,
+      "C0_N": 4300,
+      "mass_kg": 0.043,
+      "rating_url": "https://jp.rs-online.com/web/p/ball-bearings/1440868",
+      "mass_url": "https://www.emarketplace.in.skf.com/deep-groove-ball-bearing/61905-2rs1"
+    },
+    {
+      "sku": "61906-2RS1",
+      "d": 30,
+      "D": 47,
+      "B": 9,
+      "C0_N": 4550,
+      "mass_kg": 0.047,
+      "rating_url": "https://jp.rs-online.com/web/p/ball-bearings/1440869",
+      "mass_url": "https://www.emarketplace.in.skf.com/deep-groove-ball-bearing/61906-2rs1"
+    }
+  ],
+  "note": "Exact suffix retailer static ratings; SKF India displayed net masses for outer bearings, RS listing for inner. Mass may differ by catalogue revision. No fit/abutment drawing, actual stock, Japan price or source bytes/hash verified."
+}

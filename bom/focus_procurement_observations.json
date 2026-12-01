@@ -15,22 +15,33 @@
     "availability": null,
     "laminate_allowables": null,
     "bore_tolerance": null,
-    "source_note": "Seller detail page displayed dimensions, approximate mass and price; crawl age uncertain; checkout not verified."
+    "source_note": "Seller detail page displayed dimensions, approximate mass and price; crawl age uncertain; checkout not verified. Approximate mass not measured; original bytes and exact retrieval time unavailable.",
+    "raw_source_sha256": null,
+    "retrieval_timestamp_utc": null
   },
   "adhesive": {
     "sku": "DP420 Off-White 50 mL",
     "manufacturer": "3M",
-    "url": "https://www.3mcompany.jp/3M/ja_JP/p/c/adhesives/structural/two-part/b/scotch-weld/",
-    "application_url": "https://www.3m.com/3M/en_US/p/d/b40066431/",
+    "url": "https://www.3mcompany.jp/3M/ja_JP/p/d/v101834021/",
+    "application_url": "https://www.3m.com/3M/en_US/p/dc/v101640109/",
     "price_jpy": null,
     "actual_bond_allowables": null,
-    "source_note": "Japanese product list and US product page identify candidate; actual CFRP/aluminum tube joint qualification not established."
+    "source_note": "Exact Off-White 50 mL pages checked 2026-12-02 JST; Japanese search crawl 3 days old, US today. JP page links TDS and SDS; revisions and original bytes not acquired. No actual joint allowance, checkout, MOQ or quote.",
+    "jp_3m_id": "7100381139",
+    "jp_upc": "00068060763402",
+    "jp_case_qty": 12,
+    "us_3m_id": "7100320459",
+    "raw_source_sha256": null,
+    "retrieval_timestamp_utc": null,
+    "tds_revision": null,
+    "sds_revision": null
   },
   "bearing_catalog_leads": [
     {
       "sku": "61804-2RS1",
       "url": "https://export.rsdelivers.com/product/skf/61804-2rs1/skf-61804-2rs1-1-row-ball-bearing-20-mm-id-32-mm/2850582",
-      "static_rating_reference_N": 2320
+      "static_rating_reference_N": 2320,
+      "alternate_url": "https://www.applied.com/c-brands/c-skf-corp/c-skf/61804-2rs1/Cylindrical-Bore-Deep-Groove-Ball-Bearing/p/101169245"
     },
     {
       "sku": "61903-2RS1",

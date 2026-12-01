@@ -480,3 +480,20 @@ purchase is one full 1 m item, not a prorated cost; coupon stock and all
 other components/machining remain unpriced. Draft inquiry only. Retain
 all physical gates OPEN; nonzero initial acceleration/actual measured
 latency/jerk/holding and real load and material qualification remain open.
+
+## Allocation reconciliation and pocket-volume study (PR #61 follow-up)
+
+Reconstruct all 16 allocation ledgers from retained seed rows, explicit
+replacement annuli, terminal extension and pad/insert primitives. Reconcile
+upper/fore mass, first moment and polar inertia; rank contributions. This
+is not measured mass or a solid union. Separate observed 81.6 g/m tube
+mass sensitivity from nominal 1600 kg/m³. Three rounded-rectangle through
+pocket hypotheses in bridge stock (two upper x200..224, y±5..17;
+fore x24..38, y±10; R2) quantify material only, preserving nominal
+post/end zones and pad footprint. No strength, stiffness, load path,
+fillet, tooling or cost approval; do not subtract from active model.
+Correct exact DP420 Off-White source and JP packaging; source bytes,
+exact retrieval timestamps and TDS/SDS revisions still unavailable.
+Reject duplicate SKF SKU and invalid price basis/quantity/geometry;
+round up whole bearing packages; report normal peak gate and partial
+dominators separately. No supplier contact, motion or procurement.

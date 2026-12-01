@@ -84,7 +84,7 @@ plate thicknessは10--15 mmを固定値とせず、bearing-seat deformationとmo
 
 === Nominal mass and inertia budget
 
-計算用仮質量を上腕0.26 kg、前腕0.24 kgとし、moving-arm構造質量は0.50 kgとする。0.55 kgは予算上限目標であり、CAD検証済み値ではない。
+計算用仮質量を上腕0.26 kg、前腕0.24 kgとし、moving-arm構造質量は0.50 kgとする。0.55 kgは参照機の質量目標であり、全探索候補共通の上限ではなく、CAD検証済み値でもない。
 
 モータ以外の非点質量成分の補正用に
 

@@ -4,6 +4,10 @@
 
 Design source for a 440-mm vertical-planar 2R absolute-link-balanced arm. The design is a bench/prototype reference, **not** a fabrication release or safety certification. Physical release gates remain OPEN until independently documented evidence is available.
 
+== Development policy
+
+ALBA now uses constrained multi-objective Pareto exploration rather than a universal 550 g cutoff. The nominal 2R benchmark remains a reference; no hardware requirements or proof loads are relaxed. See link:optimization/POLICY.md[design exploration policy] and https://github.com/xmeta/ALBA/issues/17[Issue #17]. Initial conditional fronts compare local models and matched-motion scenarios only; no verified complete-machine or cost/performance front exists.
+
 == Key engineering parameters
 
 * Absolute-link coordinates phi1=q1, phi2=q1+q2.
@@ -27,7 +31,9 @@ Design source for a 440-mm vertical-planar 2R absolute-link-balanced arm. The de
 * `simulation/run_all.py`: numerical analysis and thermal-duty outputs
 * `simulation/optimize_balancer.py`, `optimize_drive.py`: bounded design sweeps
 * `results/`: generated evidence, test logs, hardware release status
-* `bom/bom.csv`: materials and critical gate dependencies
+* `bom/bom.csv`: materials and critical gate dependencies (no candidate-specific price evidence yet)
+* `optimization/`: constrained finite-set Pareto ranking, profiles, tests and policy
+* `results/pareto_exploration.json`: generated conditional front evidence
 
 == Reproduce
 
@@ -42,6 +48,14 @@ python constraint_report.py
 python run_all.py
 python optimize_balancer.py
 python optimize_drive.py
+----
+
+From repository root, after regenerating CAD evidence:
+
+[source,shell]
+----
+python optimization/test_pareto.py
+python cad/verify_evidence.py
 ----
 
 Optional Asciidoctor build:

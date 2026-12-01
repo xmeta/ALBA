@@ -2,19 +2,19 @@
 
 === 最適化目的
 
-「最強」を単一の最大速度・最大可搬質量として定義しない。本機のprimary objectiveは次式で表す。
+「最強」を単一の最大速度・最大可搬質量として定義しない。既存参照設計の主要な比較指標の一つは次式で表す。
 
 [stem]
 ++++
 J = \frac{m_{payload,HD}}{m_{moving\ arm}}
 ++++
 
-ただし以下をhard constraintとする。
+多目的設計探索方針（`optimization/POLICY.md`）に従い、移動質量、速度、精度、剛性、原価・保守性などを同一比較条件で評価する。安全性と物理的成立性は必須制約であり、未証明を合格と扱わない。以下は従来の2R参照機の要求・ベンチマーク条件であり、各候補のrelease gateを緩和しない。
 
 * reach 440 mm
 * high-dynamic payload 3.0 kg + nominal tool 0.15 kg
 * medium-speed payload 5.0 kg + nominal tool 0.15 kg
-* moving-arm mechanical mass target <= 0.55 kg (CAD未確定; preliminary 0.50 kg + 0.05 kg reserve)
+* moving-arm mechanical mass reference target 0.55 kg (CAD未確定; preliminary 0.50 kg + 0.05 kg reserve)。共通の棄却条件ではなく探索軸とする。
 * high-dynamic benchmark: 60 deg / 0.50 s
 * medium benchmark: 60 deg / 0.65 s
 * equivalent transmission torsional stiffness > 5 kNm/rad
@@ -25,7 +25,7 @@ J = \frac{m_{payload,HD}}{m_{moving\ arm}}
 * no moving J2 motor mass
 * passive holding support without relying on motor current for the payload majority term
 
-したがって目標比は
+550 g参照設計の目標比は
 
 [stem]
 ++++

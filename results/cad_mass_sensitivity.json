@@ -1,0 +1,257 @@
+{
+  "scope": "Assumed allocation sensitivity; not CAD-derived. Nominal config unchanged.",
+  "omitted": [
+    "belt relative-motion inertia",
+    "actual brakes/shaft/fastener mass and axial-offset adapters",
+    "3D bearing and out-of-plane loads",
+    "non-coincident payload COM"
+  ],
+  "ledger": [
+    {
+      "name": "two trimmed tubes",
+      "owner": "upper",
+      "mass_kg": 0.027505272000709378,
+      "x_m": 0.12,
+      "I_com_kgm2": 5.768543170348774e-05,
+      "basis": "geometry; CFRP density 1600 kg/m3 assumed"
+    },
+    {
+      "name": "two shear webs",
+      "owner": "upper",
+      "mass_kg": 0.0082944,
+      "x_m": 0.12,
+      "I_com_kgm2": 1.5228518399999999e-05,
+      "basis": "flat 0.5 mm laminate proxy"
+    },
+    {
+      "name": "root block/insert",
+      "owner": "upper",
+      "mass_kg": 0.045,
+      "x_m": 0.018,
+      "I_com_kgm2": 2.5e-05,
+      "basis": "mass and COM inertia allocation; shape unknown"
+    },
+    {
+      "name": "tip block/insert",
+      "owner": "upper",
+      "mass_kg": 0.045,
+      "x_m": 0.222,
+      "I_com_kgm2": 2.5e-05,
+      "basis": "mass and COM inertia allocation; shape unknown"
+    },
+    {
+      "name": "two trimmed tubes",
+      "owner": "fore",
+      "mass_kg": 0.02392636964973986,
+      "x_m": 0.118,
+      "I_com_kgm2": 4.533050116556965e-05,
+      "basis": "geometry; CFRP density 1600 kg/m3 assumed"
+    },
+    {
+      "name": "two shear webs",
+      "owner": "fore",
+      "mass_kg": 0.00672,
+      "x_m": 0.118,
+      "I_com_kgm2": 1.1480000000000004e-05,
+      "basis": "flat 0.5 mm laminate proxy"
+    },
+    {
+      "name": "root block/insert",
+      "owner": "fore",
+      "mass_kg": 0.035,
+      "x_m": 0.018,
+      "I_com_kgm2": 2.5e-05,
+      "basis": "mass and COM inertia allocation; shape unknown"
+    },
+    {
+      "name": "tip block/insert",
+      "owner": "fore",
+      "mass_kg": 0.035,
+      "x_m": 0.18200000000000002,
+      "I_com_kgm2": 2.5e-05,
+      "basis": "mass and COM inertia allocation; shape unknown"
+    },
+    {
+      "name": "upper shoulder carrier and bearings",
+      "owner": "upper",
+      "mass_kg": 0.05,
+      "x_m": 0,
+      "I_com_kgm2": 3.5e-05,
+      "basis": "allocation"
+    },
+    {
+      "name": "remote belt incl. wrap translation",
+      "owner": "upper",
+      "mass_kg": 0.07,
+      "x_m": 0.12,
+      "I_com_kgm2": 0.00042175000000000003,
+      "basis": "0.10 kg/m hypothesis; spin/internal relative motion omitted"
+    },
+    {
+      "name": "upper harness/guards",
+      "owner": "upper",
+      "mass_kg": 0.035,
+      "x_m": 0.12,
+      "I_com_kgm2": 0.000168,
+      "basis": "allocation; routing unknown"
+    },
+    {
+      "name": "elbow pulley/hub/bearing rotating set",
+      "owner": "fore",
+      "mass_kg": 0.085,
+      "x_m": 0,
+      "I_com_kgm2": 7.65e-05,
+      "basis": "allocation; gyration radius 30 mm"
+    },
+    {
+      "name": "elbow encoder/harness/guards",
+      "owner": "fore",
+      "mass_kg": 0.04,
+      "x_m": 0.08,
+      "I_com_kgm2": 6e-05,
+      "basis": "allocation"
+    },
+    {
+      "name": "J1 90T output pulley/hub",
+      "owner": "phi1_base",
+      "mass_kg": 0.18,
+      "x_m": 0,
+      "I_com_kgm2": 0.0006479999999999999,
+      "basis": "allocation; gyration radius 60 mm"
+    },
+    {
+      "name": "J2 compound output pulley/hub",
+      "owner": "phi2_base",
+      "mass_kg": 0.18,
+      "x_m": 0,
+      "I_com_kgm2": 0.0004500000000000001,
+      "basis": "allocation; gyration radius 50 mm"
+    },
+    {
+      "name": "J1 motor 30T input pulley",
+      "owner": "motor1",
+      "mass_kg": 0.045,
+      "x_m": 0,
+      "I_com_kgm2": 1.8e-05,
+      "basis": "allocation; gyration radius 20 mm"
+    },
+    {
+      "name": "J2 motor 30T input pulley",
+      "owner": "motor2",
+      "mass_kg": 0.045,
+      "x_m": 0,
+      "I_com_kgm2": 1.8e-05,
+      "basis": "allocation; gyration radius 20 mm"
+    }
+  ],
+  "cases": [
+    {
+      "allocation_scale": 1.0,
+      "moving_mass_kg": 0.5064460416504493,
+      "upper_mass_com_I": [
+        0.2807996720007094,
+        0.09863245367329047,
+        0.0022758186721432306
+      ],
+      "forearm_mass_com_I": [
+        0.2256463696497399,
+        0.06122975361897311,
+        0.0012507436450246154
+      ],
+      "extra_inertia_reserve": [
+        0.002,
+        0.004
+      ],
+      "benchmarks": [
+        {
+          "payload_kg": 3,
+          "time_s": 0.5,
+          "motor_peak_Nm": [
+            3.587197716213202,
+            3.2546337528734477
+          ]
+        },
+        {
+          "payload_kg": 5,
+          "time_s": 0.65,
+          "motor_peak_Nm": [
+            3.4811476587300194,
+            3.192858212739551
+          ]
+        }
+      ]
+    },
+    {
+      "allocation_scale": 1.25,
+      "moving_mass_kg": 0.6330575520630616,
+      "upper_mass_com_I": [
+        0.3509995900008867,
+        0.09863245367329047,
+        0.0028447733401790382
+      ],
+      "forearm_mass_com_I": [
+        0.28205796206217487,
+        0.0612297536189731,
+        0.0015634295562807694
+      ],
+      "extra_inertia_reserve": [
+        0.002,
+        0.004
+      ],
+      "benchmarks": [
+        {
+          "payload_kg": 3,
+          "time_s": 0.5,
+          "motor_peak_Nm": [
+            3.70269055155588,
+            3.282644844327266
+          ]
+        },
+        {
+          "payload_kg": 5,
+          "time_s": 0.65,
+          "motor_peak_Nm": [
+            3.5781739491124416,
+            3.2152436486930416
+          ]
+        }
+      ]
+    },
+    {
+      "allocation_scale": 1.5,
+      "moving_mass_kg": 0.7596690624756739,
+      "upper_mass_com_I": [
+        0.4211995080010641,
+        0.09863245367329046,
+        0.003413728008214846
+      ],
+      "forearm_mass_com_I": [
+        0.3384695544746098,
+        0.06122975361897312,
+        0.001876115467536923
+      ],
+      "extra_inertia_reserve": [
+        0.002,
+        0.004
+      ],
+      "benchmarks": [
+        {
+          "payload_kg": 3,
+          "time_s": 0.5,
+          "motor_peak_Nm": [
+            3.8181833868985593,
+            3.310655935781083
+          ]
+        },
+        {
+          "payload_kg": 5,
+          "time_s": 0.65,
+          "motor_peak_Nm": [
+            3.675200239494864,
+            3.237629084646531
+          ]
+        }
+      ]
+    }
+  ]
+}

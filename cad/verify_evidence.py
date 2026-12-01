@@ -125,5 +125,12 @@ def main():
             a,b=(json.loads((t/f'tension-{label}{suffix}').read_text()) for label in ('tracked','regenerated'))
             if a!=b:raise AssertionError('tension sensitivity evidence mismatch '+suffix)
             print('PASS derived tension sensitivity evidence: '+suffix)
+        for source,label in ((ROOT/'results','tracked'),(t/'results','regenerated')):
+            run('cad/elbow_bearing_reactions.py','--evidence-dir',source,
+                '--report',t/f'reactions-{label}.json','--manifest',t/f'reactions-{label}-manifest.json')
+        for suffix in ('.json','-manifest.json'):
+            a,b=(json.loads((t/f'reactions-{label}{suffix}').read_text()) for label in ('tracked','regenerated'))
+            if a!=b:raise AssertionError('bearing reaction evidence mismatch '+suffix)
+            print('PASS derived bearing reaction evidence: '+suffix)
 
 if __name__=='__main__': main()

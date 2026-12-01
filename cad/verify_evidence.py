@@ -146,5 +146,12 @@ def main():
             a,b=(json.loads((t/f'drag-{label}{suffix}').read_text()) for label in ('tracked','regenerated'))
             if a!=b:raise AssertionError('remote inertia drag evidence mismatch '+suffix)
             print('PASS derived remote inertia drag evidence: '+suffix)
+        for source,label in ((ROOT/'results','tracked'),(t/'results','regenerated')):
+            run('cad/remote_common_envelope.py','--evidence-dir',source,
+                '--report',t/f'common-{label}.json','--manifest',t/f'common-{label}-manifest.json')
+        for suffix in ('.json','-manifest.json'):
+            a,b=(json.loads((t/f'common-{label}{suffix}').read_text()) for label in ('tracked','regenerated'))
+            if a!=b:raise AssertionError('common envelope evidence mismatch '+suffix)
+            print('PASS derived common envelope evidence: '+suffix)
 
 if __name__=='__main__': main()

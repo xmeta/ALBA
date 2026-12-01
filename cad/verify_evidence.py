@@ -132,5 +132,12 @@ def main():
             a,b=(json.loads((t/f'reactions-{label}{suffix}').read_text()) for label in ('tracked','regenerated'))
             if a!=b:raise AssertionError('bearing reaction evidence mismatch '+suffix)
             print('PASS derived bearing reaction evidence: '+suffix)
+        for source,label in ((ROOT/'results','tracked'),(t/'results','regenerated')):
+            run('cad/drive_intake_traces.py','--evidence-dir',source,
+                '--report',t/f'intake-{label}.json','--manifest',t/f'intake-{label}-manifest.json')
+        for suffix in ('.json','-manifest.json'):
+            a,b=(json.loads((t/f'intake-{label}{suffix}').read_text()) for label in ('tracked','regenerated'))
+            if a!=b:raise AssertionError('drive intake evidence mismatch '+suffix)
+            print('PASS derived drive intake evidence: '+suffix)
 
 if __name__=='__main__': main()

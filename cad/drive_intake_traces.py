@@ -1,0 +1,133 @@
+"""Synchronized three-drive MODEL port traces for manufacturer intake.
+
+Not actual belt loads or complete selection inputs. No guard or rating.
+"""
+import argparse
+import gzip
+import hashlib
+import io
+import json
+import math
+from dataclasses import replace
+from pathlib import Path
+import numpy as np
+from envelope import ROOT,load_model
+from integrated_elbow import MOVES
+from system_trade import trajectory,distal_torque
+from alba2_model import inverse_dynamics,balancer_support_torque,electrical_power_series
+from elbow_distal_loads import report as distal_report,manifest as distal_manifest
+from evidence_contract import digest,_read
+
+VERSION='alba-drive-intake-traces-v1'
+SETTINGS=(0.,3.,5.)
+N=1001
+COLUMNS=('trace_index','sample_index','time_s','q1_rad','q2_rad','w1_rad_s','w2_rad_s',
+         'a1_rad_s2','a2_rad_s2','j1_primary_motor_port_torque_Nm','j2_primary_motor_port_torque_Nm',
+         'j1_primary_load_port_proxy_Nm','j2_primary_load_port_proxy_Nm',
+         'j1_motor_port_speed_rad_s','j2_motor_port_speed_rad_s',
+         'remote_ideal_distal_torque_Nm','remote_relative_speed_rad_s',
+         'balance1_Nm','balance2_Nm','lumped_extra1_Nm','lumped_extra2_Nm')
+HEADER=(','.join(COLUMNS)+'\n').encode('ascii')
+PORTS={'j1_primary_motor':(9,13),'j2_primary_motor':(10,14),'j1_primary_load':(11,5),
+       'j2_primary_load':(12,6),'j2_remote_ideal':(15,16)}
+
+def model_for(m,c):
+    a,b=c['upper_mass_com_I'],c['fore_mass_com_I']
+    return replace(m,arm=replace(m.arm,m1=a[0],c1=a[1],I1=a[2],m2=b[0],c2=b[1],I2=b[2]))
+
+def prepare(m,p,T,delta):
+    q,w,a=trajectory(T,delta,n=N)
+    # Uncompensated inverse dynamics already includes motor rotor inertia.
+    gross=np.asarray([inverse_dynamics(m,x,y,z,p,0.) for x,y,z in zip(q,w,a)])
+    distal=distal_torque(m,p,q,w,a)
+    return q,w,a,gross,distal
+
+def trace(m,p,T,setting,prepared,index):
+    q,w,a,gross,distal=prepared
+    balance=np.asarray([balancer_support_torque(m,x,setting) for x in q])
+    residual=gross-balance
+    ratios=np.array([m.drive.N1,m.drive.N2])
+    rotor=a*ratios**2*m.motor.rotor_inertia
+    load=residual-rotor
+    motor,velocity,*_=electrical_power_series(m,residual,w,a)
+    # Model motor port of primary transmission, excluding motor acceleration.
+    primary=motor-a*ratios*m.motor.rotor_inertia
+    extra=a*np.array([m.drive.extra_inertia1,m.drive.extra_inertia2])
+    # Rigid distal term plus lumped extras minus upstream compensation.
+    if not np.allclose(load[:,1],distal+extra[:,1]-balance[:,1],rtol=1e-11,atol=1e-10):
+        raise ValueError('distal load decomposition mismatch')
+    n=len(q)
+    arr=np.column_stack((np.full(n,index),np.arange(n),np.linspace(0.,T,n),q,w,a,
+                         primary,load,velocity,distal,w[:,1]-w[:,0],balance,extra))
+    if arr.shape!=(N,len(COLUMNS)) or not np.isfinite(arr).all():raise ValueError('invalid trace')
+    return arr
+
+def encode(arr):
+    s=io.StringIO()
+    np.savetxt(s,arr,delimiter=',',fmt=['%d','%d']+['%.12g']*(len(COLUMNS)-2),newline='\n')
+    return s.getvalue().encode('ascii')
+
+def port_summary(arr,tau_index,speed_index):
+    t=arr[:,tau_index];w=arr[:,speed_index];power=t*w
+    def point(i):
+        return dict(sample_index=int(i),time_s=float(arr[i,2]),torque_Nm=float(t[i]),
+                    speed_rad_s=float(w[i]),power_W=float(power[i]))
+    return dict(min_signed_torque=point(np.argmin(t)),max_signed_torque=point(np.argmax(t)),
+                max_abs_torque=point(np.argmax(np.abs(t))),max_abs_speed=point(np.argmax(np.abs(w))),
+                max_positive_or_least_negative_power=point(np.argmax(power)),
+                min_signed_power=point(np.argmin(power)),
+                has_negative_power=bool(np.any(power<0)),has_positive_power=bool(np.any(power>0)))
+
+def report(evidence_dir,output=None):
+    parent=distal_report(evidence_dir);m=load_model(ROOT/'config/nominal.toml')
+    catalogue=_read(ROOT/'config/belt_catalogue_evidence.json')
+    rows=[];h=hashlib.sha256(HEADER)
+    if output is not None:output.write(HEADER)
+    for c in parent['cases']:
+        alt=model_for(m,c)
+        for b in c['benchmarks']:
+            p,T=b['payload_kg'],b['T_s']
+            for name,delta in MOVES.items():
+                prepared=prepare(alt,p,T,delta)
+                for setting in SETTINGS:
+                    index=len(rows);arr=trace(alt,p,T,setting,prepared,index)
+                    raw=encode(arr);h.update(raw)
+                    if output is not None:output.write(raw)
+                    summaries={name:port_summary(arr,*indices) for name,indices in PORTS.items()}
+                    peak=summaries['j2_remote_ideal']['max_abs_torque']['torque_Nm']
+                    if not math.isclose(abs(peak),b['moves'][name]['sampled_abs_peak_Nm'],rel_tol=1e-10,abs_tol=1e-9):
+                        raise ValueError('distal parent peak mismatch')
+                    rows.append(dict(trace_index=index,parent_case_id=c['parent_case_id'],bearing=c['bearing'],
+                       parent_local_pass=c['parent_local_pass'],payload_kg=p,T_s=T,setting_kg=setting,
+                       matched_setting=setting==p,move=name,sample_count=N,
+                       trace_csv_rows_sha256=hashlib.sha256(raw).hexdigest(),ports=summaries))
+    return dict(study_version=VERSION,status='MODEL_PORT_TRACES_ONLY_OPEN',parent_manifest=distal_manifest(parent),
+                catalogue_sha256=digest(catalogue),columns=list(COLUMNS),trace_count=len(rows),
+                sample_row_count=len(rows)*N,uncompressed_csv_sha256=h.hexdigest(),traces=rows,
+                actual_transmitted_envelope=None,actual_duty_cycle=None,actual_belt_capacity_report=None,
+                command_guard_approved=False,physical_gates='OPEN',
+                limitations=['Primary load-port is generalized inverse dynamics less reflected motor inertia; includes lumped extra inertia and upstream compensation. Motor-port removes motor acceleration from simplified electrical model torque. Neither is a verified individual belt-stage load.',
+                    'Remote torque is ideal rigid-body distal torque, independent of balance setting on a prescribed trajectory. Remote speed is relative to the moving upper carrier, w2-w1; co-rotation has zero relative belt speed even with holding torque.',
+                    'Power values use simultaneous model torque and corresponding port angular speed. Remote relative-frame power is not total absolute mechanical power.',
+                    'Only prescribed outbound moves, not complete out/return/dwell cycles or actual duty/thermal history. Settings 0/3/5 kg are mismatches/sensitivities, not verified feasible commands.',
+                    'Unresolved transmission inertia allocation, losses, belt dynamics, disturbances, faults, actual sprockets, measured tensions and manufacturer approval. No hardware release.'])
+
+def manifest(r):
+    return dict(study_version=VERSION,parent_report_sha256=r['parent_manifest']['canonical_report_sha256'],
+                catalogue_sha256=r['catalogue_sha256'],uncompressed_csv_sha256=r['uncompressed_csv_sha256'],
+                canonical_report_sha256=digest(r))
+
+if __name__=='__main__':
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument('--evidence-dir',type=Path,default=ROOT/'results')
+    p.add_argument('--report',type=Path,required=True)
+    p.add_argument('--manifest',type=Path,required=True)
+    p.add_argument('--trace-gzip',type=Path)
+    a=p.parse_args()
+    if a.trace_gzip:
+        with a.trace_gzip.open('wb') as f:
+            with gzip.GzipFile(filename='',mode='wb',fileobj=f,mtime=0,compresslevel=3) as out:
+                r=report(a.evidence_dir,out)
+    else:r=report(a.evidence_dir)
+    a.report.write_text(json.dumps(r,indent=2,allow_nan=False)+'\n')
+    a.manifest.write_text(json.dumps(manifest(r),indent=2,allow_nan=False)+'\n')

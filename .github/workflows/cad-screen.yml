@@ -9,7 +9,7 @@ permissions:
 jobs:
   screen:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -48,11 +48,14 @@ jobs:
       - run: python cad/test_belt_catalogue_evidence.py
       - run: python cad/test_elbow_bearing_reactions.py
       - run: python cad/elbow_bearing_reactions.py --report results/cad_elbow_bearing_reactions.json --manifest results/cad_elbow_bearing_reactions_manifest.json
+      - run: python cad/test_drive_intake_traces.py
+      - run: python cad/drive_intake_traces.py --report results/cad_drive_intake_traces.json --manifest results/cad_drive_intake_traces_manifest.json --trace-gzip results/cad_drive_intake_traces.csv.gz
       - uses: actions/upload-artifact@v4
         with:
           name: packaging-screen
           path: |
             cad/*.scad
             results/cad_*.json
+            results/cad_drive_intake_traces.csv.gz
             results/pareto_exploration.json
             results/pareto_cost_evidence.json

@@ -662,3 +662,22 @@ moving-link inertia/gravity force/torque and plug demand. Actual belt,
 balancer, brake/support forces, coaxial coupling, bearing/fit, complete
 clearance, strength/fatigue, tool radius, costs and actual material OPEN.
 No nominal change or hardware operation.
+
+### Corrected shoulder load definitions (PR #71 P1)
+
+In absolute-angle coordinates the first generalized torque is not the
+whole-assembly moment about the shoulder. With S=m1*c1+(m2+mt)*L1,
+D=m2*c2+mt*L2, A=I1+m1*c1^2+(m2+mt)*L1^2,
+B=I2+m2*c2^2+mt*L2^2, H=L1*D and hi=hypot(ai,Vi^2),
+Q1=A*a1+H*h2+g*S, Q2=B*a2+H*h1+g*D. A simultaneous virtual rigid
+rotation gives tau1+tau2, hence Qwhole=Q1+Q2 is a sufficient triangle
+bound for the gross moving-mass moment. At rest horizontal it equals
+g*(S+D). Separate report fields for Q1, Q2 and Qwhole replace the
+ambiguous gross_shoulder_torque field. The illustrative full-assembly
+transfer through the upper plug pair now uses Qwhole+0.051*F and 34 mm
+couple spacing, NOT Q1 alone. This is a hypothetical wrench routing,
+not an actual root load bound. Actual independent J2, belt, balancer,
+brake, support and out-of-plane loads remain unknown. Independent
+signed COM Newton–Euler test at static horizontal, simultaneous
+acceleration and counterrotation; normal and stop report arithmetic
+regressions. No changes to existing motor/stop equations or geometry.

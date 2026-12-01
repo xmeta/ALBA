@@ -1,4 +1,4 @@
-"""Shoulder root subset geometry, full-face contact and conditional planar load demand.
+"""Shoulder root subset geometry, partial face contact and conditional planar load demand.
 No actual structural capacity, coaxial transmission geometry or motion release.
 """
 import argparse
@@ -18,7 +18,7 @@ from elbow_bearing_reactions import force_bound
 from uncertain_smooth_stop import bound,POSES,DIRECTIONS
 from focus_equal_task import TASKS
 
-VERSION='alba-shoulder-root-lightweight-v1'
+VERSION='alba-shoulder-root-lightweight-v2'
 VARIANTS=('control','thin_bridge','slot_posts','combined')
 Z=25.
 W=52.
@@ -53,29 +53,53 @@ def geometry(variant):
         plug_face_area_mm2=math.pi*8.8**2,bridge_post_face_mm2=18*t,
         post_slot_section_area_mm2=18*(4 if slot else 8),
         post_slot_section_I_y_mm4=18*(8**3-(4**3 if slot else 0))/12,
+        post_slot_section_I_x_mm4=(4 if slot else 8)*18**3/12,
+        actual_post_torsional_stiffness=None,actual_slot_stress_concentration=None,
         bridge_plate_thickness_cubed_ratio=(t/6)**3,
         actual_join_capacity=None,actual_structural_capacity=None)
 
 def root_load(m,p,V,a):
-    # All-angle inertial/gravity demand on the complete moving links and
-    # payload, excluding motor/base-pulley inertia and external balancer,
-    # belt, brake and support reactions. Triangle combination, not actual.
+    """Separate absolute-angle generalized demands and whole-assembly moment.
+
+    Bounds for moving links and tool/payload only; no base-pulley or
+    motor inertia, belt, balancer, brake, bearing or external wrench.
+    V and a are nonnegative absolute speed/acceleration bounds.
+    """
+    if len(V)!=2 or len(a)!=2 or not all(type(v) in (int,float) and math.isfinite(v) and v>=0 for v in (p,*V,*a)):
+        raise ValueError('invalid planar load box')
     u=m.arm;mt=p+u.tool_mass;M=u.m1+u.m2+mt
     S=u.m1*u.c1+(u.m2+mt)*u.L1;D=u.m2*u.c2+mt*u.L2
     A=u.I1+u.m1*u.c1**2+(u.m2+mt)*u.L1**2
+    B=u.I2+u.m2*u.c2**2+mt*u.L2**2
     H=u.L1*D
-    F=M*9.81+S*math.hypot(a[0],V[0]**2)+D*math.hypot(a[1],V[1]**2)
-    Q=A*a[0]+H*math.hypot(a[1],V[1]**2)+9.81*S
-    N=F/2+(Q+.051*F)*1000/34
-    return dict(planar_moving_mass_force_triangle_N=F,gross_shoulder_torque_triangle_Nm=Q,
-        conditional_plug_axial_force_N=N,conditional_mean_bond_shear_MPa=N/(2*math.pi*8.8*40),
-        conditional_plug_axial_normal_MPa=N/(math.pi*(8.8**2-BORE**2)),
-        actual_complete_shoulder_load=None)
+    h1=math.hypot(a[0],V[0]**2);h2=math.hypot(a[1],V[1]**2)
+    F=M*9.81+S*h1+D*h2
+    Q1=A*a[0]+H*h2+9.81*S
+    Q2=B*a[1]+H*h1+9.81*D
+    # Virtual rigid rotation of both absolute coordinates: tau1+tau2.
+    # Triangle bound, not a claim that maxima occur simultaneously.
+    Qwhole=Q1+Q2
+    # Hypothetical full assembly wrench routed through the two upper
+    # plugs at x=51 mm, with equal direct force sharing and 34 mm couple.
+    # Actual independent J2/belt/balancer paths need not route this wrench
+    # through that interface. This is not a bound on actual joint loading.
+    N=F/2+(Qwhole+.051*F)*1000/34
+    return dict(planar_moving_mass_force_triangle_N=F,
+        gross_first_absolute_generalized_torque_triangle_Nm=Q1,
+        gross_second_absolute_generalized_torque_triangle_Nm=Q2,
+        gross_whole_assembly_moment_about_shoulder_triangle_Nm=Qwhole,
+        hypothetical_full_assembly_transfer=dict(assumed_cut_x_mm=51.,assumed_couple_spacing_mm=34.,
+            cut_moment_triangle_Nm=Qwhole+.051*F,
+            conditional_plug_axial_force_N=N,
+            conditional_mean_bond_shear_MPa=N/(2*math.pi*8.8*40),
+            conditional_plug_axial_normal_MPa=N/(math.pi*(8.8**2-BORE**2))),
+        actual_root_wrench=None,actual_complete_shoulder_load=None)
 
 def report(m,parent,stock,light,cross,axial,insert):
     _compare(regenerate(m,stock,light,cross,axial),parent,'shoulder parent')
     if parent['stock_parent_sha256']!=digest(stock):raise ValueError('stock digest')
     ins={x['case_id']:x for x in insert['cases']}
+    if len(ins)!=len(insert['cases']):raise ValueError('duplicate insert identity')
     src=[('paired',x['parent_case_id'],x) for x in light['cases'] if x['variant']=='pockets_shaft' and x['bearing'] in ('61903-2RS1','61804-2RS1') and ins[x['parent_case_id']]['design_key']['bore_radius_mm']==5.5]
     src.extend(('cross',x['case_id'],x) for x in cross['cases'] if x['design_key']['bearing'] in ('RE 2008','RE 2508') and x['design_key']['ring_z_mm']==0)
     if len(src)!=8 or len({(a,b) for a,b,_ in src})!=8:raise ValueError('focus population')
@@ -117,12 +141,14 @@ def report(m,parent,stock,light,cross,axial,insert):
                 matched_normal_rms_all=all(x['rated_torque_rms_reference_met'] for x in cycles if x['setting_kg']==x['payload_kg']),
                 stop_model_all=all(x['bounds']['sufficient_model_inequalities_met'] for x in stops),
                 actual_qualified=False,actual_full_cost_JPY=None))
-    return dict(study_version=VERSION,shoulder_parent_sha256=digest(parent),case_count=len(results),
+    if len(results)!=32 or len({(x['architecture'],x['case_id'],x['variant']) for x in results})!=32:raise ValueError('result identity')
+    return dict(study_version=VERSION,shoulder_parent_sha256=digest(parent),insert_parent_sha256=digest(insert),case_count=len(results),
         normal_cycle_count=sum(len(x['cycles']) for x in results),stop_condition_count=sum(len(x['stops']) for x in results),
         cases=results,actual_qualified_ids=[],hardware_motion_authorized=False,physical_gates='OPEN',
         limitations=['Only stock subset geometry and planar dynamic hypothesis; separate 50g carrier allocation unchanged. Coaxial shaft/bearings, coupling, mount, complete clearances and actual load path unresolved.',
         'Face areas and local section properties not joint strength. Slot ends sharp in model, actual tool radius, fatigue, stiffness and process unresolved.',
-        'Root load excludes actual belt, balancer, brake and bearing forces, out-of-plane loads. Conditional axial couple assumes equal direct force sharing; no actual force distribution or adhesive capacity.',
+        'Separate first and second absolute-angle gross generalized torque bounds; their sum bounds the gross whole-assembly moment about the shoulder for the moving-mass model only.',
+        'Hypothetical full-assembly wrench transfer to the upper root plug pair uses whole moment plus force shift to x51, with equal direct force sharing. Actual J2/belt/balancer/brake/bearing paths and out-of-plane loads are unknown; actual root wrench and adhesive capacity remain unknown.',
         'No actual geometry release, material, fabrication, purchase, cost or operation.'])
 
 if __name__=='__main__':

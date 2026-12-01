@@ -1,0 +1,67 @@
+# Transmission evidence acquisition and acceptance plan (#2/#17)
+
+**Status: PLAN_ONLY_OPEN. No energized motion or proof test authorized by
+this document.** The responsible qualified engineer must approve the
+test risk assessment, guarded fixture, instrumentation, load limits,
+abort conditions and isolation before each physical step. A failed or
+missing prerequisite blocks progression; no provisional model limit
+becomes a hardware rating.
+
+## 1. Manufacturer preliminary inquiry (draft, not sent)
+
+Ask Gates engineering or its authorized regional representative to
+resolve catalogue observations for 5 mm pitch / 25 mm width:
+J1 30:90, 535 mm; J2 primary 30:75, 500 mm; J2 remote 44:44, 700 mm.
+Include both catalogue identifiers and the unresolved UK page conflict
+from BELT_VENDOR_EVIDENCE.md. Request Japan orderability, exact belt and
+sprocket part numbers/revisions, compatible tooth profiles, drawings
+and dimensional tolerances, material and flange requirements, and
+whether the proposed tooth counts need custom sprockets. Ask what
+input format, duty/shock factors, temperature, life and tension
+measurement methods the engineer requires. Do not request approval
+based on hypothetical model values. Ask for a preliminary consultation,
+then a documented selection after measured inputs are available.
+
+## 2. Measurement records and hold points
+
+Every measurement record needs assembly serial/revision, exact part
+IDs, fixture/drawing revision, calibration certificates and uncertainty,
+time base, units, raw data hash, processing method/version, operator,
+test date, environmental conditions, and reviewer disposition. Record
+out-of-range, saturation, missing samples and rejected runs; do not
+silently discard them. Establish measurement bandwidth and sampling
+from the expected transients and resonance, not an arbitrary fixed rate.
+
+| Hold point | Evidence to collect | Required disposition before next step |
+|---|---|---|
+| H0 component identity | manufacturer reply, actual CAD/drawings, incoming part inspection, actual mass/COM/inertia including ownership of rotating/translating stock | documented compatibility, no unresolved geometry or identity relevant to the fixture |
+| H1 unpowered fixture | guarded fixture risk assessment, isolation, independently verified fixture strength, sensor calibration, span lengths, manufacturer install procedure and sonic tension readings | qualified engineer authorizes bounded fixture-only testing |
+| H2 identified loads | instrument both primary motor/load ports and remote input/output where feasible; independent torque/reaction, absolute link angles and relative speed, span tension, balance setting, temperature, synchronized current/voltage; characterize inertia and friction in both directions and distinguish primary proxy losses | identify uncertainties, residuals, validity range and conservative bounded model; no inferred remote load from motor current alone |
+| H3 sizing and controlled duty | manufacturer-approved selection record with measured synchronized torque/speed, duty, reversing, temperature, life, tension limits, permitted transient loads and actual sprockets | manufacturer capacity and working tension limits established; qualified engineer approves bounded duty test |
+| H4 stops and disturbances | approved risk assessment and independent containment; characterize brake/stop capability, latency, tracking, external load and credible fault cases using staged fixture tests, including loss of power and belt-path failure via safe surrogate where required | validated actual stop/fault envelope and safe state; no extrapolation from ideal ramp or software limits |
+| H5 structural qualification | combined shaft/attachment loads, material/joint allowables and fatigue, bearing life, proof procedure, 1.5/2.0 kN reference reconciliation, recorded permanent set/tooth jump and thermal response | qualified approval of actual proof loads and criteria; no destructive test on unapproved fixture |
+| H6 command guard | independently reviewed admissible state/command envelope including uncertainty, signed transmitted torque and stop reserve, runtime evidence integrity, sensor faults, stale data, invalid configuration, safe response and independent hardware protections | verify fail-closed behavior in simulation and approved fixture before release |
+
+Hold points may need iteration: manufacturer guidance precedes any
+loaded tests; H2 is limited fixture characterization, not full arm
+operation. H4 fault tests must be specifically authorized and need
+not physically reproduce hazardous failures if validated safer
+surrogates establish the necessary evidence.
+
+## 3. Final selection package
+
+Provide measured same-time torque/speed/duty for each stage, including
+loaded and return directions, compensation mismatch, approved normal
+and stopping envelope, uncertainty and measured tensions. Keep
+preliminary model CSV and conditional screens labelled as such.
+Obtain manufacturer-issued versioned sizing inputs and outputs,
+working span limits, tension method, capacity, duty/shock and life
+approval. Record unresolved deviations as OPEN. Do not infer load
+ratings from a catalogue tooth count or a static C0 bearing value.
+Proof reference values are not operating allowables. Neither
+strictly positive span tension nor cut connectivity nor a local CAD
+screen is sufficient to qualify a candidate.
+
+All H0–H6 evidence and acceptance dispositions are currently OPEN;
+no contact, purchase, physical test or actual command authorization
+has been performed. Issue #2 and #17 remain open.

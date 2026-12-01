@@ -49,3 +49,21 @@ The static release-readiness record explicitly blocks hardware motion
 authorization while physical evidence is missing. It is not a safety
 controller or runtime command guard. No fault/jerk/external load,
 manufacturer capacity or actual brake/stop capability is established.
+
+## Review follow-up v3
+
+Cross-tab the both-taut scenarios by ideal cut connectivity and parent
+local geometry screen; preserve candidate IDs, per-scenario exclusion
+reasons, and per-scalar controlling phase (including ties). A candidate
+may be included for one assumption and excluded for another. Counts
+are scenarios, not distinct qualified designs; hardware-qualified IDs
+remain empty. These three predicates are necessary screens only.
+
+The initial benchmark absolute-speed box is explicitly recorded for
+both axes and compared with the configured link speed limit. A separate
+configured-speed linear-stop sensitivity uses the same arbitrary-angle
+formula and tension projection; it is not combined with benchmark
+normal/stop conclusions and establishes neither feasibility nor a fault
+bound. No nominal configuration or operating permission is changed.
+See [TRANSMISSION_VALIDATION_PLAN.md](TRANSMISSION_VALIDATION_PLAN.md)
+for the measurement and manufacturer evidence required before release.

@@ -626,3 +626,22 @@ Bind insert digest to motor report; check independent parent section,
 cut/insert and exact listing metadata. Original bytes still unavailable.
 Actual shoulder geometry, load path, material/FEA/fatigue, fit, cost,
 manufacturer capacity and hardware protection remain OPEN.
+
+## Shoulder root attachment and annular preforms (PR #69 follow-up)
+
+Compare dimension-matched hypothetical hollow preforms to separate solid
+blanks, lots 1/10, OD+2/ID-2/length+2 mm, 2 mm inter-piece kerf. No
+available stock SKU or material price claim. 56 case/lot combinations.
+Shoulder upper root attachment: full 58 mm bridge x -15..43, width
+44/52, bottom z22/25/28, thickness6; posts x43..51, y +/-17 +/-9,
+z -9 to bridge top; OD17.6 plugs L40 into 20/18 tubes at x51,
+solid or ID12 with 5mm solid root, 0.2mm radial adhesive. 12 geometry
+hypotheses, replace only existing 45g root allocation, retain 50g
+carrier/bearing allowance. Recompute mass/COM/I for 28 parents each;
+no updated dynamic claim. Coaxial J1/J2 independent drive and coupling,
+base bearings, fastening, bond, complete geometry and load path OPEN.
+Compare box versus existing proxy capsules with invariant radial/axial
+lower bounds, unresolved lower bounds not collisions; tube joins open.
+No fabrication or motion. Stock regression checks parent dimensions,
+340 stations, totals and explicit direct-match residual classifications;
+aggregate partition is still unresolved, no CAD union mass claim.

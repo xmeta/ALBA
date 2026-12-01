@@ -232,3 +232,26 @@ web/bridge, shaft and adapter compatibility, altered mass/inertia,
 structural stiffness/fatigue, RE-ring alternatives and manufacturing
 cost remain OPEN; these sensitivities do not qualify a Pareto candidate.
 Do not move the real forearm or substitute the pulley from this screen.
+
+## Stock handoff and parent provenance
+
+Axial support trade now regenerates the bearing parent from the reviewed
+chain and checks the provided report/manifest against it, not just each
+other. Width summaries retain the minimum margin and zero-pose violation
+counts. The separate stock handoff uses the generated axial report and
+linked bearing/distal/web/integrated artifacts in the same CI run. It
+focuses on G 530/545 and six existing local-pass stock hypotheses (324
+combinations). Check necessary containment of existing elbow rim, wrap
+and flange stock in the shifted coarse disk. Shoulder stock is unknown.
+Preserve fixed belt lane zero; extend only the terminal adapter annulus
+to meet the shifted bridge face, with unchanged cross-section and
+unchanged bridge stock translated axially. Compute added annular mass,
+polar inertia, ideal torsional compliance ratio and annular contact/
+overlap flags. Recompute fore planar mass/COM/I and ideal force/torque
+bounds and support loads under independent belt reaction hypotheses.
+These are partial redesign hypotheses; no actual tooth/profile fit,
+shaft/retention, bridge fastening, belt alignment, complete external
+clearance, 3D stiffness, cost, fatigue or manufacturing approval. The
+stock handoff trusts the same-run independently checked axial artifact;
+it is not a standalone untrusted-artifact verifier. No Pareto-qualified
+or released candidate. RE ring remains separate and OPEN.

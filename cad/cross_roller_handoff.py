@@ -8,8 +8,10 @@ import itertools
 import json
 import math
 from pathlib import Path
+import sys
 from envelope import ROOT,load_model
-from evidence_contract import load_evidence,digest,_compare
+sys.path.insert(0,str(ROOT/'optimization'))
+from evidence_contract import load_evidence,digest
 from transmission_evidence_ledger import read_json
 from integrated_elbow import components,retained,rectangle,ring_allocation,model_from_rows,MOVES
 from elbow_retention import Annulus,interface

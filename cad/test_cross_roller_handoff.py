@@ -1,9 +1,10 @@
 import math
 import unittest
 from itertools import product
+# Import the subject first so dependencies cannot mask missing path setup.
+from cross_roller_handoff import belt_references
 from envelope import ROOT,load_model
 from transmission_evidence_ledger import read_json
-from cross_roller_handoff import belt_references
 
 class CrossRollerTests(unittest.TestCase):
     def test_belt_reference(self):

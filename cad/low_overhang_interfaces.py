@@ -19,7 +19,7 @@ from transmission_evidence_ledger import read_json
 from elbow_torque_interfaces import contact_properties,cut_minimum
 from elbow_retention import interface
 
-VERSION='alba-low-overhang-interface-v2'
+VERSION='alba-low-overhang-interface-v3'
 TARGET_MM=3.
 FOCUS_WIDTH=44.
 FOCUS_SHIFT=-3.
@@ -64,11 +64,30 @@ def extended_coverage(stations,wrap,boxes,parts,E,g,web):
             if a['name']=='shaft' and b['name']=='upper_bridge':relation='shaft_bridge_join_open'
             if a['name'] in ('adapter','adapter_body') and b['name']=='fore_bridge':relation='adapter_bridge_face_open'
             rows.append(row(a['name'],b['name'],gap,'coaxial radial/axial interval',relation,gap))
-    # Preserve internal stock contacts as unresolved, not clearance passes.
+    # Classify intent independently of whether the ideal volumes touch.
     internal=[]
     for a,b in itertools.combinations(solids,2):
         x=interface(annulus(a),annulus(b))
-        internal.append(dict(**x,owners=[a['owner'],b['owner']],physical_interface_verified=False))
+        names={a['name'],b['name']};owners={a['owner'],b['owner']}
+        if 'wrap_band' in names:
+            other=next(n for n in names if n!='wrap_band')
+            relation=('BELT_TOOTH_ENGAGEMENT_OPEN' if other=='rim' else
+                      'BELT_SIDE_GUIDE_OPEN' if other.startswith('flange_') else 'BELT_NONENGAGEMENT_SEPARATION_OPEN')
+            requirement='actual tooth profile, belt tracking and operating clearances'
+        elif 'bearing' in owners:
+            relation='BEARING_ENVELOPE_INTERFACE_OPEN'
+            requirement='ring-specific abutment, fit, seal clearance and axial retention'
+        elif owners=={'upper','fore'}:
+            relation='CROSS_OWNER_SEPARATION_OPEN'
+            requirement='running separation, tolerance, deflection and thermal stack'
+        elif frozenset(names) in {frozenset(p) for p in web['structural_edges']}:
+            relation='STRUCTURAL_JOIN_OPEN'
+            requirement='actual joining process, preload or bond, strength and fatigue'
+        else:
+            relation='SAME_OWNER_STOCK_RELATION_OPEN'
+            requirement='verify intended material continuity, separation or joining'
+        internal.append(dict(**x,owners=[a['owner'],b['owner']],relation=relation,required_evidence=requirement,
+            physical_interface_verified=False))
     side=[]
     for a in solids:
         if not a['name'].startswith('flange_'):continue

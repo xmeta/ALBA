@@ -109,6 +109,20 @@ def support_reactions(force, z_load, z_a, z_b):
     return -(z_b-z_load)/(z_b-z_a)*f, -(z_load-z_a)/(z_b-z_a)*f
 
 
+def forearm_resultants(m, payload, q, dq, ddq):
+    """Force of distal mass on its ideal support, in co-rotation only."""
+    q,dq,ddq = (np.asarray(x,dtype=float) for x in (q,dq,ddq))
+    if q.ndim != 1 or q.shape != dq.shape or q.shape != ddq.shape:
+        raise ValueError('expected equal one-dimensional trajectories')
+    u=np.column_stack((np.cos(q),np.sin(q)))
+    v=np.column_stack((-np.sin(q),np.cos(q)))
+    acc = -dq[:,None]**2*u + ddq[:,None]*v
+    mass = m.arm.m2+m.arm.tool_mass+payload
+    first_moment = m.arm.m2*(m.arm.L1+m.arm.c2)+(m.arm.tool_mass+payload)*(m.arm.L1+m.arm.L2)
+    F = mass*np.array([0.,-9.81])-first_moment*acc
+    return F
+
+
 def elbow_load_screen(m, layout):
     """Planar forearm + TCP inertial/gravity resultant at offset z.
 
@@ -116,16 +130,14 @@ def elbow_load_screen(m, layout):
     remote-belt proof force at z=0 via triangle inequality, not a predicted
     simultaneous operating load. Model assumes the whole forearm and TCP
     resultant acts at the candidate axial lane; actual load path remains OPEN.
+    Base balancer forces and their bearing reactions are omitted; this is
+    not an upper bound on the actual assembled bearing load.
     """
     rows=[]
     for payload,T in [(3.,.5),(5.,.65)]:
         _,q,dq,ddq,_ = simulate_corotation(m,payload,60.,T)
-        u=np.column_stack((np.cos(q),np.sin(q)))
-        v=np.column_stack((-np.sin(q),np.cos(q)))
-        acc = -dq[:,None]**2*u + ddq[:,None]*v
         mass = m.arm.m2+m.arm.tool_mass+payload
-        first_moment = m.arm.m2*(m.arm.L1+m.arm.c2)+(m.arm.tool_mass+payload)*(m.arm.L1+m.arm.L2)
-        F = mass*np.array([0.,-9.81])-first_moment*acc
+        F = forearm_resultants(m,payload,q,dq,ddq)
         fmax=float(np.max(np.linalg.norm(F,axis=1)))
         z=layout.forearm_z_mm/1000
         for spacing in [20.,30.,40.]:

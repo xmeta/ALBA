@@ -102,6 +102,9 @@ class RemoteTests(unittest.TestCase):
             self.assertEqual(x['hypothesis_count'],864);self.assertAlmostEqual(x['maximum_required_boundary_N'],lo)
             self.assertAlmostEqual(x['minimum_required_boundary_N'],min(q[0] for q in g))
             self.assertEqual(x['open_interval_nonempty'],lo<1000)
+            self.assertEqual(x['strict_reference_upper_N'],1000.)
+            if lo<1000:self.assertAlmostEqual(x['low_span_reserve_supremum_N'],1000-lo)
+            else:self.assertIsNone(x['low_span_reserve_supremum_N'])
             self.assertAlmostEqual(x['open_interval_width_N'],max(0,1000-lo))
             self.assertEqual(x['fixed_grid_common_modes_covering_all'],[P for P in (150,250,400,600,1000,1100) if lo<P<1000])
             self.assertEqual({(y['case_id'],y['downstream_fraction'],y['relative_drag_Nm']) for y in x['limiting_hypotheses']},
@@ -117,7 +120,8 @@ class RemoteTests(unittest.TestCase):
                     self.assertAlmostEqual(y['worst_low_span_at_midpoint_N'],P-lo)
                     self.assertAlmostEqual(y['worst_high_span_at_midpoint_N'],P+lo)
                     self.assertAlmostEqual(y['reference_margin_at_midpoint_N'],2000-2*P)
-                else:self.assertIsNone(y['illustrative_midpoint_N'])
+                else:
+                    for field in ('illustrative_midpoint_N','worst_low_span_at_midpoint_N','worst_high_span_at_midpoint_N','reference_margin_at_midpoint_N'):self.assertIsNone(y[field])
         self.assertEqual(r['actual_qualified_ids'],[])
 
 if __name__=='__main__':unittest.main()

@@ -399,3 +399,20 @@ references are separate numerical indicators. Not actual motor/drive
 rating, thermal, voltage-speed, stop/brake or hardware protection
 qualification. Upper mass and upstream artifacts are same-run data.
 No new manufacturer evidence, joint qualification or cost estimate.
+
+## Focus stop trade (PR #57 follow-up)
+
+Join normal motor cycle records with regenerated remote cases and full-body
+insert demand for the same 16 L30 radius4.5/5.5 candidates. Compute
+candidate-specific and focus intersections separately from the 96-candidate
+intersection. For each payload, speed scope, stop time, drag and setting
+retain all 3 remote inertia splits. Illustrate 10 N strict low-span and
+50 N strict reference margin, not approved values. Sample 101 nodes
+from two initial poses (0,0 and 30,-30 degrees) and four velocity corners;
+retain and flag out-of-relative-joint-range examples. These 13,824 finite
+traces do not cover arbitrary poses or prove stopping. Report source and
+regen peaks/energy and negative shaft mechanical energy separately from
+actual brake capacity. No terminal voltage-speed, thermal, material,
+adhesive, fatigue, cost or hardware approval. Independent normal-cycle
+arithmetic and summary regression added; independent dynamic stop trace
+oracle and full configuration clearance remain OPEN. Same-run parents.

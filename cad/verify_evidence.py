@@ -76,5 +76,12 @@ def main():
             a,b=(json.loads((t/f'abutment-{label}{suffix}').read_text()) for label in ('tracked','regenerated'))
             if a!=b:raise AssertionError('abutment evidence mismatch '+suffix)
             print('PASS derived abutment evidence: '+suffix)
+        for source,label in ((ROOT/'results','tracked'),(t/'results','regenerated')):
+            run('cad/elbow_adapter_relief.py','--evidence-dir',source,
+                '--report',t/f'relief-{label}.json','--manifest',t/f'relief-{label}-manifest.json')
+        for suffix in ('.json','-manifest.json'):
+            a,b=(json.loads((t/f'relief-{label}{suffix}').read_text()) for label in ('tracked','regenerated'))
+            if a!=b:raise AssertionError('adapter relief evidence mismatch '+suffix)
+            print('PASS derived adapter relief evidence: '+suffix)
 
 if __name__=='__main__': main()

@@ -1,4 +1,5 @@
 import math
+from itertools import combinations
 import unittest
 from elbow_abutment import ROOT,report,dimensions,CATALOGUE,output_manifest
 from evidence_contract import digest
@@ -39,4 +40,38 @@ class AbutmentTests(unittest.TestCase):
             self.assertAlmostEqual(contact['axial_face_area_mm2'],math.pi/4*(da**2-(d+2)**2))
             self.assertEqual(c['status'],'CROSS_OWNER_CONTACT_REDESIGN')
         self.assertEqual(output_manifest(self.r)['canonical_report_sha256'],digest(self.r))
+    def test_exact_station_pairs_and_dimensions(self):
+        for c,(d,D,da,Da,s,half,root,end,margin) in zip(self.r['candidates'],
+                ((17,30,19.15,27.9,10,15,-22,15.5,.10),
+                 (20,32,22.8,29.9,12,17,-24,17.5,.75))):
+            r,R=d/2,D/2
+            expected={'shaft':('upper',6,r,root,end),'hub':('fore',R,R+3,-half,half),
+                      'adapter':('fore',r+1,R+3,half,30),
+                      'rim':('fore',31,34.5,-12.5,12.5),'web':('fore',R+3,31,-1.25,1.25),
+                      'inner_spacer':('upper',r,da/2,-s+3.5,s-3.5),
+                      'outer_spacer':('fore',Da/2,R,-s+3.5,s-3.5)}
+            for side,lo,hi,a,b in (('negative',-s-3.5,-s+3.5,-s-5,-s-3.5),
+                                    ('positive',s-3.5,s+3.5,s+3.5,s+5)):
+                expected['bearing_'+side]=('bearing',r,R,lo,hi)
+                expected['inner_collar_'+side]=('upper',r,da/2,a,b)
+                expected['outer_lip_'+side]=('fore',Da/2,R,a,b)
+            self.assertEqual({a['name']:tuple(a[k] for k in ('owner','ri','ro','z0','z1')) for a in c['stations']},expected)
+            self.assertEqual(len(c['stations']),13)
+            self.assertEqual(len(c['interfaces']),78)
+            self.assertEqual({frozenset(x['pair']) for x in c['interfaces']},{frozenset(x) for x in combinations(expected,2)})
+            faces={}
+            for side in ('negative','positive'):
+                for ring,stop,area in (('inner','collar',math.pi/4*(da**2-d**2)),
+                                       ('outer','lip',math.pi/4*(D**2-Da**2))):
+                    for name in (f'{ring}_{stop}_{side}',ring+'_spacer'):
+                        faces[('bearing_'+side,name)]=area
+            actual={(x['bearing'],x['stop']):x['area_mm2'] for x in c['proposed_faces']}
+            self.assertEqual(set(actual),set(faces))
+            for k in faces:self.assertAlmostEqual(actual[k],faces[k])
+            m=c['proposed_diameter_screen']['margins']
+            for k,value in zip(('shaft_min_mm','shaft_max_mm','housing_max_mm','fillet_max_mm'),(margin,margin,.05,.05)):
+                self.assertAlmostEqual(m[k],value)
+            self.assertTrue(dimensions(CATALOGUE[c['bearing']],CATALOGUE[c['bearing']]['da_min']+.05,Da,.2)['passes_listed_limits'])
+            self.assertFalse(dimensions(CATALOGUE[c['bearing']],CATALOGUE[c['bearing']]['da_min']+.049,Da,.2)['passes_listed_limits'])
+
 if __name__=='__main__':unittest.main()

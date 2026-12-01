@@ -1,4 +1,5 @@
 """Assumption ledger, NOT CAD mass properties. SI units in dynamics interface."""
+import argparse
 import json
 import sys
 from dataclasses import replace
@@ -8,9 +9,11 @@ import numpy as np
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'simulation'))
 from alba2_model import load_model,simulate_corotation,electrical_power_series
+from scope import validate_scope
 
 
-def ledger():
+def ledger(m):
+    validate_scope(m)
     # x = distance along owning link; I = COM planar inertia about Z.
     # density and mass allocations are engineering hypotheses; no vendor CAD.
     rows=[]
@@ -38,6 +41,9 @@ def ledger():
 
 
 def evaluate(m,rows,scale):
+    validate_scope(m)
+    if rows != ledger(m):
+        raise ValueError("Ledger does not match the supported nominal configuration")
     def combine(owner):
         rr=[r for r in rows if r['owner']==owner]; mass=sum(r['mass_kg'] for r in rr)*scale
         com=sum(r['mass_kg']*r['x_m'] for r in rr)*scale/mass
@@ -58,8 +64,11 @@ def evaluate(m,rows,scale):
     return dict(allocation_scale=scale,moving_mass_kg=a[0]+b[0],upper_mass_com_I=list(a),forearm_mass_com_I=list(b),extra_inertia_reserve=[e1,e2],benchmarks=benchmarks)
 
 if __name__=='__main__':
-    m=load_model(ROOT/'config/nominal.toml'); rows=ledger()
+    ap=argparse.ArgumentParser(description=__doc__)
+    ap.add_argument('--report',type=Path,default=ROOT/'results/cad_mass_sensitivity.json')
+    args=ap.parse_args()
+    m=load_model(ROOT/'config/nominal.toml'); rows=ledger(m)
     report=dict(scope='Assumed allocation sensitivity; not CAD-derived. Nominal config unchanged.',
                 omitted=['belt relative-motion inertia','actual brakes/shaft/fastener mass and axial-offset adapters','3D bearing and out-of-plane loads','non-coincident payload COM'],ledger=rows,cases=[evaluate(m,rows,x) for x in [1.,1.25,1.5]])
-    (ROOT/'results/cad_mass_sensitivity.json').write_text(json.dumps(report,indent=2)+'\n')
+    args.report.write_text(json.dumps(report,indent=2)+'\n')
     for c in report['cases']: print(c)

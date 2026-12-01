@@ -1,0 +1,54 @@
+"""Regenerate every tracked CAD evidence file and fail on semantic drift."""
+import json
+import math
+import re
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+from envelope import ROOT
+
+FILES=('cad/nominal_pose.scad','cad/offset_folded_pose.scad','results/cad_envelope_screen.json','results/cad_mass_sensitivity.json')
+
+def compare(a,b,path='root'):
+    if type(a) is not type(b):
+        raise AssertionError(f'{path}: type mismatch')
+    if isinstance(a,dict):
+        if a.keys()!=b.keys(): raise AssertionError(f'{path}: key mismatch')
+        for k in a: compare(a[k],b[k],f'{path}.{k}')
+    elif isinstance(a,list):
+        if len(a)!=len(b): raise AssertionError(f'{path}: length mismatch')
+        for i,(x,y) in enumerate(zip(a,b)): compare(x,y,f'{path}[{i}]')
+    elif isinstance(a,float):
+        if not math.isclose(a,b,rel_tol=1e-10,abs_tol=1e-8): raise AssertionError(f'{path}: {a} != {b}')
+    elif a!=b:
+        raise AssertionError(f'{path}: {a!r} != {b!r}')
+
+# Compare full SCAD text with only decimal-coordinate rounding tolerance.
+# All names, topology, integer tokens, and nonnumeric syntax must match.
+DECIMAL=re.compile(r'(?<![\w.])-?\d+\.\d+(?![\w.])')
+def compare_scad(a,b):
+    if DECIMAL.sub('<number>',a)!=DECIMAL.sub('<number>',b):
+        raise AssertionError('SCAD structure mismatch')
+    for i,(x,y) in enumerate(zip(DECIMAL.findall(a),DECIMAL.findall(b))):
+        if abs(float(x)-float(y))>1.1e-6:
+            raise AssertionError(f'SCAD decimal {i}: {x} != {y}')
+
+def main():
+    with tempfile.TemporaryDirectory() as tmp:
+        t=Path(tmp)
+        for p in FILES: (t/p).parent.mkdir(parents=True,exist_ok=True)
+        def run(*args): subprocess.run([sys.executable,*map(str,args)],cwd=ROOT,check=True)
+        run('cad/envelope.py','--q1',30,'--q2',-75,'--scad',t/FILES[0],'--report',t/FILES[2])
+        run('cad/envelope.py','--q1',30,'--q2',-150,'--forearm-z',35,'--scad',t/FILES[1])
+        run('cad/mass_budget.py','--report',t/FILES[3])
+        for p in FILES:
+            a,b=(ROOT/p).read_text(),(t/p).read_text()
+            try:
+                if p.endswith('.json'): compare(json.loads(a),json.loads(b))
+                else: compare_scad(a,b)
+            except AssertionError as exc:
+                raise AssertionError(f'{p}: {exc}') from exc
+            print(f'PASS evidence: {p}')
+
+if __name__=='__main__': main()

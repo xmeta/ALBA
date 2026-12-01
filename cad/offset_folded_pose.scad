@@ -1,8 +1,8 @@
 // ALBA envelope screen, mm; not manufacturing geometry.
 // primary1_output
-color("SteelBlue") hull() { translate([0.000000,0.000000,-156.500000]) cylinder(r=74.619724,h=33.000000,$fn=64); translate([0.000000,0.000000,-156.500000]) cylinder(r=74.619724,h=33.000000,$fn=64); }
+color("SteelBlue") hull() { translate([0.000000,0.000000,-156.500000]) cylinder(r=75.219724,h=33.000000,$fn=64); translate([0.000000,0.000000,-156.500000]) cylinder(r=75.219724,h=33.000000,$fn=64); }
 // primary1_input
-color("SteelBlue") hull() { translate([-92.517609,-53.415066,-156.500000]) cylinder(r=26.873241,h=33.000000,$fn=64); translate([-92.517609,-53.415066,-156.500000]) cylinder(r=26.873241,h=33.000000,$fn=64); }
+color("SteelBlue") hull() { translate([-92.517609,-53.415066,-156.500000]) cylinder(r=27.473241,h=33.000000,$fn=64); translate([-92.517609,-53.415066,-156.500000]) cylinder(r=27.473241,h=33.000000,$fn=64); }
 // motor1
 color("Silver") hull() { translate([-92.517609,-53.415066,-188.500000]) cylinder(r=54.150000,h=28.000000,$fn=64); translate([-92.517609,-53.415066,-188.500000]) cylinder(r=54.150000,h=28.000000,$fn=64); }
 // primary1_span-1
@@ -10,9 +10,9 @@ color("SteelBlue") hull() { translate([-59.755369,39.480132,-152.500000]) cylind
 // primary1_span1
 color("SteelBlue") hull() { translate([4.313113,-71.489733,-152.500000]) cylinder(r=3.600000,h=25.000000,$fn=64); translate([-91.079905,-77.244978,-152.500000]) cylinder(r=3.600000,h=25.000000,$fn=64); }
 // primary2_output
-color("RoyalBlue") hull() { translate([0.000000,0.000000,-81.500000]) cylinder(r=62.683104,h=33.000000,$fn=64); translate([0.000000,0.000000,-81.500000]) cylinder(r=62.683104,h=33.000000,$fn=64); }
+color("RoyalBlue") hull() { translate([0.000000,0.000000,-81.500000]) cylinder(r=63.283104,h=33.000000,$fn=64); translate([0.000000,0.000000,-81.500000]) cylinder(r=63.283104,h=33.000000,$fn=64); }
 // primary2_input
-color("RoyalBlue") hull() { translate([97.930076,-56.539956,-81.500000]) cylinder(r=26.873241,h=33.000000,$fn=64); translate([97.930076,-56.539956,-81.500000]) cylinder(r=26.873241,h=33.000000,$fn=64); }
+color("RoyalBlue") hull() { translate([97.930076,-56.539956,-81.500000]) cylinder(r=27.473241,h=33.000000,$fn=64); translate([97.930076,-56.539956,-81.500000]) cylinder(r=27.473241,h=33.000000,$fn=64); }
 // motor2
 color("Silver") hull() { translate([97.930076,-56.539956,-113.500000]) cylinder(r=54.150000,h=28.000000,$fn=64); translate([97.930076,-56.539956,-113.500000]) cylinder(r=54.150000,h=28.000000,$fn=64); }
 // primary2_span-1
@@ -20,9 +20,9 @@ color("RoyalBlue") hull() { translate([-11.937569,-58.477067,-77.500000]) cylind
 // primary2_span1
 color("RoyalBlue") hull() { translate([44.673841,39.576771,-77.500000]) cylinder(r=3.600000,h=25.000000,$fn=64); translate([115.799612,-40.709247,-77.500000]) cylinder(r=3.600000,h=25.000000,$fn=64); }
 // remote_shoulder_flange
-color("Orange") hull() { translate([0.000000,0.000000,-16.500000]) cylinder(r=38.014087,h=33.000000,$fn=64); translate([0.000000,0.000000,-16.500000]) cylinder(r=38.014087,h=33.000000,$fn=64); }
+color("Orange") hull() { translate([0.000000,0.000000,-16.500000]) cylinder(r=38.614087,h=33.000000,$fn=64); translate([0.000000,0.000000,-16.500000]) cylinder(r=38.614087,h=33.000000,$fn=64); }
 // remote_elbow_flange
-color("Orange") hull() { translate([207.846097,120.000000,-16.500000]) cylinder(r=38.014087,h=33.000000,$fn=64); translate([207.846097,120.000000,-16.500000]) cylinder(r=38.014087,h=33.000000,$fn=64); }
+color("Orange") hull() { translate([207.846097,120.000000,-16.500000]) cylinder(r=38.614087,h=33.000000,$fn=64); translate([207.846097,120.000000,-16.500000]) cylinder(r=38.614087,h=33.000000,$fn=64); }
 // remote_span-1
 color("Gold") hull() { translate([17.507044,-30.323089,-12.500000]) cylinder(r=3.600000,h=25.000000,$fn=64); translate([225.353141,89.676911,-12.500000]) cylinder(r=3.600000,h=25.000000,$fn=64); }
 // remote_span1

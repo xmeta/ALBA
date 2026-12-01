@@ -22,7 +22,521 @@
       "step_deg": 5,
       "poses": 2989,
       "overlap_poses": 1176,
-      "below_3mm_poses": 1666,
+      "below_3mm_poses": 2989,
+      "threshold_mm": 3.0,
+      "min_gap_mm": -19.0,
+      "pair_minima": [
+        {
+          "pair": "fore-1 / motor1",
+          "gap_mm": 151.5,
+          "q1_deg": -120,
+          "q2_deg": -150
+        },
+        {
+          "pair": "fore-1 / motor2",
+          "gap_mm": 76.5,
+          "q1_deg": -105,
+          "q2_deg": 150
+        },
+        {
+          "pair": "fore-1 / primary1_input",
+          "gap_mm": 114.5,
+          "q1_deg": -120,
+          "q2_deg": -150
+        },
+        {
+          "pair": "fore-1 / primary1_output",
+          "gap_mm": 116.7167,
+          "q1_deg": -120,
+          "q2_deg": -150
+        },
+        {
+          "pair": "fore-1 / primary1_span-1",
+          "gap_mm": 118.5,
+          "q1_deg": -120,
+          "q2_deg": -150
+        },
+        {
+          "pair": "fore-1 / primary1_span1",
+          "gap_mm": 118.5,
+          "q1_deg": -115,
+          "q2_deg": -150
+        },
+        {
+          "pair": "fore-1 / primary2_input",
+          "gap_mm": 39.5,
+          "q1_deg": -90,
+          "q2_deg": 150
+        },
+        {
+          "pair": "fore-1 / primary2_output",
+          "gap_mm": 52.4952,
+          "q1_deg": -120,
+          "q2_deg": -150
+        },
+        {
+          "pair": "fore-1 / primary2_span-1",
+          "gap_mm": 43.5,
+          "q1_deg": -20,
+          "q2_deg": -150
+        },
+        {
+          "pair": "fore-1 / primary2_span1",
+          "gap_mm": 43.5,
+          "q1_deg": 0,
+          "q2_deg": -150
+        },
+        {
+          "pair": "fore-1 / remote_elbow_flange",
+          "gap_mm": 2.6751,
+          "q1_deg": -120,
+          "q2_deg": -150
+        },
+        {
+          "pair": "fore-1 / remote_shoulder_flange",
+          "gap_mm": 59.245,
+          "q1_deg": -120,
+          "q2_deg": -150
+        },
+        {
+          "pair": "fore-1 / remote_span-1",
+          "gap_mm": -12.6,
+          "q1_deg": -120,
+          "q2_deg": -150
+        },
+        {
+          "pair": "fore-1 / remote_span1",
+          "gap_mm": -10.6237,
+          "q1_deg": -120,
+          "q2_deg": 150
+        },
+        {
+          "pair": "fore-1 / upper-1",
+          "gap_mm": -19.0,
+          "q1_deg": -120,
+          "q2_deg": -150
+        },
+        {
+          "pair": "fore-1 / upper1",
+          "gap_mm": 4.4115,
+          "q1_deg": -120,
+          "q2_deg": 150
+        },
+        {
+          "pair": "fore1 / motor1",
+          "gap_mm": 151.5,
+          "q1_deg": -120,
+          "q2_deg": -150
+        },
+        {
+          "pair": "fore1 / motor2",
+          "gap_mm": 76.5,
+          "q1_deg": -110,
+          "q2_deg": 145
+        },
+        {
+          "pair": "fore1 / primary1_input",
+          "gap_mm": 114.5,
+          "q1_deg": -110,
+          "q2_deg": -150
+        },
+        {
+          "pair": "fore1 / primary1_output",
+          "gap_mm": 116.7167,
+          "q1_deg": -120,
+          "q2_deg": 150
+        },
+        {
+          "pair": "fore1 / primary1_span-1",
+          "gap_mm": 118.5925,
+          "q1_deg": -110,
+          "q2_deg": -150
+        },
+        {
+          "pair": "fore1 / primary1_span1",
+          "gap_mm": 118.6013,
+          "q1_deg": -90,
+          "q2_deg": -150
+        },
+        {
+          "pair": "fore1 / primary2_input",
+          "gap_mm": 39.5,
+          "q1_deg": -95,
+          "q2_deg": 145
+        },
+        {
+          "pair": "fore1 / primary2_output",
+          "gap_mm": 52.4952,
+          "q1_deg": -120,
+          "q2_deg": 150
+        },
+        {
+          "pair": "fore1 / primary2_span-1",
+          "gap_mm": 43.5,
+          "q1_deg": -100,
+          "q2_deg": 150
+        },
+        {
+          "pair": "fore1 / primary2_span1",
+          "gap_mm": 43.5,
+          "q1_deg": -75,
+          "q2_deg": 145
+        },
+        {
+          "pair": "fore1 / remote_elbow_flange",
+          "gap_mm": 2.6751,
+          "q1_deg": -120,
+          "q2_deg": -150
+        },
+        {
+          "pair": "fore1 / remote_shoulder_flange",
+          "gap_mm": 59.245,
+          "q1_deg": -120,
+          "q2_deg": 150
+        },
+        {
+          "pair": "fore1 / remote_span-1",
+          "gap_mm": -10.6237,
+          "q1_deg": -120,
+          "q2_deg": -150
+        },
+        {
+          "pair": "fore1 / remote_span1",
+          "gap_mm": -12.6,
+          "q1_deg": -120,
+          "q2_deg": 120
+        },
+        {
+          "pair": "fore1 / upper-1",
+          "gap_mm": 4.4115,
+          "q1_deg": -120,
+          "q2_deg": -150
+        },
+        {
+          "pair": "fore1 / upper1",
+          "gap_mm": -19.0,
+          "q1_deg": -120,
+          "q2_deg": 145
+        },
+        {
+          "pair": "motor1 / motor2",
+          "gap_mm": 94.665,
+          "q1_deg": -120,
+          "q2_deg": -150
+        },
+        {
+          "pair": "motor1 / primary2_input",
+          "gap_mm": 134.4966,
+          "q1_deg": -120,
+          "q2_deg": -150
+        },
+        {
+          "pair": "motor1 / primary2_output",
+          "gap_mm": 79.0,
+          "q1_deg": -120,
+          "q2_deg": -150
+        },
+        {
+          "pair": "motor1 / primary2_span-1",
+          "gap_mm": 86.1248,
+          "q1_deg": -120,
+          "q2_deg": -150
+        },
+        {
+          "pair": "motor1 / primary2_span1",
+          "gap_mm": 136.1996,
+          "q1_deg": -120,
+          "q2_deg": -150
+        },
+        {
+          "pair": "motor1 / upper-1",
+          "gap_mm": 150.5,
+          "q1_deg": -120,
+          "q2_deg": -150
+        },
+        {
+          "pair": "motor1 / upper1",
+          "gap_mm": 150.6753,
+          "q1_deg": -120,
+          "q2_deg": -150
+        },
+        {
+          "pair": "motor2 / primary1_input",
+          "gap_mm": 109.3085,
+          "q1_deg": -120,
+          "q2_deg": -150
+        },
+        {
+          "pair": "motor2 / primary1_output",
+          "gap_mm": 10.0,
+          "q1_deg": -120,
+          "q2_deg": -150
+        },
+        {
+          "pair": "motor2 / primary1_span-1",
+          "gap_mm": 127.6401,
+          "q1_deg": -120,
+          "q2_deg": -150
+        },
+        {
+          "pair": "motor2 / primary1_span1",
+          "gap_mm": 39.6098,
+          "q1_deg": -120,
+          "q2_deg": -150
+        },
+        {
+          "pair": "motor2 / upper-1",
+          "gap_mm": 75.5,
+          "q1_deg": -50,
+          "q2_deg": -150
+        },
+        {
+          "pair": "motor2 / upper1",
+          "gap_mm": 75.5,
+          "q1_deg": -75,
+          "q2_deg": -150
+        },
+        {
+          "pair": "primary1_input / primary2_input",
+          "gap_mm": 141.8856,
+          "q1_deg": -120,
+          "q2_deg": -150
+        },
+        {
+          "pair": "primary1_input / primary2_output",
+          "gap_mm": 44.9707,
+          "q1_deg": -120,
+          "q2_deg": -150
+        },
+        {
+          "pair": "primary1_input / primary2_span-1",
+          "gap_mm": 67.6955,
+          "q1_deg": -120,
+          "q2_deg": -150
+        },
+        {
+          "pair": "primary1_input / primary2_span1",
+          "gap_mm": 142.3043,
+          "q1_deg": -120,
+          "q2_deg": -150
+        },
+        {
+          "pair": "primary1_input / upper-1",
+          "gap_mm": 113.5,
+          "q1_deg": -120,
+          "q2_deg": -150
+        },
+        {
+          "pair": "primary1_input / upper1",
+          "gap_mm": 118.4664,
+          "q1_deg": -120,
+          "q2_deg": -150
+        },
+        {
+          "pair": "primary1_output / primary2_input",
+          "gap_mm": 43.2653,
+          "q1_deg": -120,
+          "q2_deg": -150
+        },
+        {
+          "pair": "primary1_output / primary2_output",
+          "gap_mm": 42.0,
+          "q1_deg": -120,
+          "q2_deg": -150
+        },
+        {
+          "pair": "primary1_output / primary2_span-1",
+          "gap_mm": 46.0,
+          "q1_deg": -120,
+          "q2_deg": -150
+        },
+        {
+          "pair": "primary1_output / primary2_span1",
+          "gap_mm": 46.0,
+          "q1_deg": -120,
+          "q2_deg": -150
+        },
+        {
+          "pair": "primary1_output / upper-1",
+          "gap_mm": 113.5,
+          "q1_deg": -120,
+          "q2_deg": -150
+        },
+        {
+          "pair": "primary1_output / upper1",
+          "gap_mm": 113.5,
+          "q1_deg": -120,
+          "q2_deg": -150
+        },
+        {
+          "pair": "primary1_span-1 / primary2_input",
+          "gap_mm": 160.2892,
+          "q1_deg": -120,
+          "q2_deg": -150
+        },
+        {
+          "pair": "primary1_span-1 / primary2_output",
+          "gap_mm": 46.2432,
+          "q1_deg": -120,
+          "q2_deg": -150
+        },
+        {
+          "pair": "primary1_span-1 / primary2_span-1",
+          "gap_mm": 100.0801,
+          "q1_deg": -120,
+          "q2_deg": -150
+        },
+        {
+          "pair": "primary1_span-1 / primary2_span1",
+          "gap_mm": 109.3322,
+          "q1_deg": -120,
+          "q2_deg": -150
+        },
+        {
+          "pair": "primary1_span-1 / upper-1",
+          "gap_mm": 123.0118,
+          "q1_deg": 120,
+          "q2_deg": -150
+        },
+        {
+          "pair": "primary1_span-1 / upper1",
+          "gap_mm": 117.5007,
+          "q1_deg": 120,
+          "q2_deg": -150
+        },
+        {
+          "pair": "primary1_span1 / primary2_input",
+          "gap_mm": 78.5971,
+          "q1_deg": -120,
+          "q2_deg": -150
+        },
+        {
+          "pair": "primary1_span1 / primary2_output",
+          "gap_mm": 46.2432,
+          "q1_deg": -120,
+          "q2_deg": -150
+        },
+        {
+          "pair": "primary1_span1 / primary2_span-1",
+          "gap_mm": 50.0528,
+          "q1_deg": -120,
+          "q2_deg": -150
+        },
+        {
+          "pair": "primary1_span1 / primary2_span1",
+          "gap_mm": 108.8268,
+          "q1_deg": -120,
+          "q2_deg": -150
+        },
+        {
+          "pair": "primary1_span1 / upper-1",
+          "gap_mm": 117.5,
+          "q1_deg": -120,
+          "q2_deg": -150
+        },
+        {
+          "pair": "primary1_span1 / upper1",
+          "gap_mm": 117.5,
+          "q1_deg": -120,
+          "q2_deg": -150
+        },
+        {
+          "pair": "primary2_input / upper-1",
+          "gap_mm": 38.5,
+          "q1_deg": -35,
+          "q2_deg": -150
+        },
+        {
+          "pair": "primary2_input / upper1",
+          "gap_mm": 38.5,
+          "q1_deg": -55,
+          "q2_deg": -150
+        },
+        {
+          "pair": "primary2_output / upper-1",
+          "gap_mm": 38.5,
+          "q1_deg": -120,
+          "q2_deg": -150
+        },
+        {
+          "pair": "primary2_output / upper1",
+          "gap_mm": 38.5,
+          "q1_deg": -120,
+          "q2_deg": -150
+        },
+        {
+          "pair": "primary2_span-1 / upper-1",
+          "gap_mm": 42.5,
+          "q1_deg": -95,
+          "q2_deg": -150
+        },
+        {
+          "pair": "primary2_span-1 / upper1",
+          "gap_mm": 42.5,
+          "q1_deg": -120,
+          "q2_deg": -150
+        },
+        {
+          "pair": "primary2_span1 / upper-1",
+          "gap_mm": 42.5,
+          "q1_deg": -15,
+          "q2_deg": -150
+        },
+        {
+          "pair": "primary2_span1 / upper1",
+          "gap_mm": 42.5,
+          "q1_deg": -30,
+          "q2_deg": -150
+        },
+        {
+          "pair": "remote_elbow_flange / upper-1",
+          "gap_mm": 2.6499,
+          "q1_deg": -120,
+          "q2_deg": -150
+        },
+        {
+          "pair": "remote_elbow_flange / upper1",
+          "gap_mm": 2.6499,
+          "q1_deg": -120,
+          "q2_deg": -150
+        },
+        {
+          "pair": "remote_shoulder_flange / upper-1",
+          "gap_mm": 2.6499,
+          "q1_deg": -120,
+          "q2_deg": -150
+        },
+        {
+          "pair": "remote_shoulder_flange / upper1",
+          "gap_mm": 2.6499,
+          "q1_deg": -120,
+          "q2_deg": -150
+        },
+        {
+          "pair": "remote_span-1 / upper-1",
+          "gap_mm": 3.4141,
+          "q1_deg": -120,
+          "q2_deg": -150
+        },
+        {
+          "pair": "remote_span-1 / upper1",
+          "gap_mm": 39.4141,
+          "q1_deg": -120,
+          "q2_deg": -150
+        },
+        {
+          "pair": "remote_span1 / upper-1",
+          "gap_mm": 39.4141,
+          "q1_deg": -120,
+          "q2_deg": -150
+        },
+        {
+          "pair": "remote_span1 / upper1",
+          "gap_mm": 3.4141,
+          "q1_deg": -120,
+          "q2_deg": -150
+        }
+      ],
       "worst_pairs": [
         {
           "pair": "fore-1 / upper-1",
@@ -49,52 +563,52 @@
           "q2_deg": 120
         },
         {
-          "pair": "fore1 / remote_span-1",
-          "gap_mm": -10.6237,
-          "q1_deg": -40,
-          "q2_deg": -150
-        },
-        {
           "pair": "fore-1 / remote_span1",
           "gap_mm": -10.6237,
-          "q1_deg": 40,
+          "q1_deg": -120,
           "q2_deg": 150
         },
         {
+          "pair": "fore1 / remote_span-1",
+          "gap_mm": -10.6237,
+          "q1_deg": -120,
+          "q2_deg": -150
+        },
+        {
           "pair": "remote_elbow_flange / upper-1",
-          "gap_mm": 3.2499,
-          "q1_deg": 60,
+          "gap_mm": 2.6499,
+          "q1_deg": -120,
           "q2_deg": -150
         },
         {
           "pair": "remote_elbow_flange / upper1",
-          "gap_mm": 3.2499,
-          "q1_deg": -60,
+          "gap_mm": 2.6499,
+          "q1_deg": -120,
           "q2_deg": -150
         },
         {
           "pair": "remote_shoulder_flange / upper-1",
-          "gap_mm": 3.2499,
+          "gap_mm": 2.6499,
           "q1_deg": -120,
           "q2_deg": -150
         },
         {
           "pair": "remote_shoulder_flange / upper1",
-          "gap_mm": 3.2499,
-          "q1_deg": -70,
+          "gap_mm": 2.6499,
+          "q1_deg": -120,
           "q2_deg": -150
         },
         {
           "pair": "fore-1 / remote_elbow_flange",
-          "gap_mm": 3.2751,
-          "q1_deg": -70,
-          "q2_deg": -35
+          "gap_mm": 2.6751,
+          "q1_deg": -120,
+          "q2_deg": -150
         },
         {
           "pair": "fore1 / remote_elbow_flange",
-          "gap_mm": 3.2751,
-          "q1_deg": -95,
-          "q2_deg": -40
+          "gap_mm": 2.6751,
+          "q1_deg": -120,
+          "q2_deg": -150
         }
       ],
       "min_gap_by_q2_mm": {
@@ -114,35 +628,35 @@
         "-85": 1.5106,
         "-80": 2.2614,
         "-75": 2.6326,
-        "-70": 2.7975,
-        "-65": 3.2499,
-        "-60": 3.2499,
-        "-55": 3.2499,
-        "-50": 3.2499,
-        "-45": 3.2499,
-        "-40": 3.2499,
-        "-35": 3.2499,
-        "-30": 3.2499,
-        "-25": 3.2499,
-        "-20": 3.2499,
-        "-15": 3.2499,
-        "-10": 3.2499,
-        "-5": 3.2499,
-        "0": 3.2499,
-        "5": 3.2499,
-        "10": 3.2499,
-        "15": 3.2499,
-        "20": 3.2499,
-        "25": 3.2499,
-        "30": 3.2499,
-        "35": 3.2499,
-        "40": 3.2499,
-        "45": 3.2499,
-        "50": 3.2499,
-        "55": 3.2499,
-        "60": 3.2499,
-        "65": 3.2499,
-        "70": 2.7975,
+        "-70": 2.6499,
+        "-65": 2.6499,
+        "-60": 2.6499,
+        "-55": 2.6499,
+        "-50": 2.6499,
+        "-45": 2.6499,
+        "-40": 2.6499,
+        "-35": 2.6499,
+        "-30": 2.6499,
+        "-25": 2.6499,
+        "-20": 2.6499,
+        "-15": 2.6499,
+        "-10": 2.6499,
+        "-5": 2.6499,
+        "0": 2.6499,
+        "5": 2.6499,
+        "10": 2.6499,
+        "15": 2.6499,
+        "20": 2.6499,
+        "25": 2.6499,
+        "30": 2.6499,
+        "35": 2.6499,
+        "40": 2.6499,
+        "45": 2.6499,
+        "50": 2.6499,
+        "55": 2.6499,
+        "60": 2.6499,
+        "65": 2.6499,
+        "70": 2.6499,
         "75": 2.6326,
         "80": 2.2614,
         "85": 1.5106,
@@ -175,70 +689,84 @@
       "step_deg": 5,
       "poses": 2989,
       "overlap_poses": 0,
-      "below_3mm_poses": 0,
-      "worst_pairs": [
+      "below_3mm_poses": 2989,
+      "threshold_mm": 3.0,
+      "min_gap_mm": 2.6499,
+      "pair_minima": [
         {
-          "pair": "remote_elbow_flange / upper-1",
-          "gap_mm": 3.2499,
-          "q1_deg": 60,
-          "q2_deg": -150
-        },
-        {
-          "pair": "remote_elbow_flange / upper1",
-          "gap_mm": 3.2499,
-          "q1_deg": -60,
-          "q2_deg": -150
-        },
-        {
-          "pair": "remote_shoulder_flange / upper-1",
-          "gap_mm": 3.2499,
+          "pair": "fore-1 / motor1",
+          "gap_mm": 186.5,
           "q1_deg": -120,
           "q2_deg": -150
         },
         {
-          "pair": "remote_shoulder_flange / upper1",
-          "gap_mm": 3.2499,
-          "q1_deg": -70,
-          "q2_deg": -150
+          "pair": "fore-1 / motor2",
+          "gap_mm": 111.5,
+          "q1_deg": -105,
+          "q2_deg": 150
         },
         {
-          "pair": "remote_span-1 / upper-1",
-          "gap_mm": 3.4141,
-          "q1_deg": 55,
-          "q2_deg": -150
-        },
-        {
-          "pair": "remote_span1 / upper1",
-          "gap_mm": 3.4141,
-          "q1_deg": -55,
-          "q2_deg": -150
-        },
-        {
-          "pair": "motor2 / primary1_output",
-          "gap_mm": 10.0,
+          "pair": "fore-1 / primary1_input",
+          "gap_mm": 149.5,
           "q1_deg": -120,
+          "q2_deg": -150
+        },
+        {
+          "pair": "fore-1 / primary1_output",
+          "gap_mm": 151.2045,
+          "q1_deg": -120,
+          "q2_deg": -150
+        },
+        {
+          "pair": "fore-1 / primary1_span-1",
+          "gap_mm": 153.5,
+          "q1_deg": -120,
+          "q2_deg": -150
+        },
+        {
+          "pair": "fore-1 / primary1_span1",
+          "gap_mm": 153.5,
+          "q1_deg": -115,
+          "q2_deg": -150
+        },
+        {
+          "pair": "fore-1 / primary2_input",
+          "gap_mm": 74.5,
+          "q1_deg": -90,
+          "q2_deg": 150
+        },
+        {
+          "pair": "fore-1 / primary2_output",
+          "gap_mm": 82.1325,
+          "q1_deg": -120,
+          "q2_deg": -150
+        },
+        {
+          "pair": "fore-1 / primary2_span-1",
+          "gap_mm": 78.5,
+          "q1_deg": -20,
+          "q2_deg": -150
+        },
+        {
+          "pair": "fore-1 / primary2_span1",
+          "gap_mm": 78.5,
+          "q1_deg": 0,
           "q2_deg": -150
         },
         {
           "pair": "fore-1 / remote_elbow_flange",
-          "gap_mm": 10.0487,
-          "q1_deg": -70,
-          "q2_deg": -35
-        },
-        {
-          "pair": "fore1 / remote_elbow_flange",
-          "gap_mm": 10.0487,
-          "q1_deg": -95,
-          "q2_deg": -40
-        },
-        {
-          "pair": "fore-1 / remote_span-1",
-          "gap_mm": 13.5,
+          "gap_mm": 9.8694,
           "q1_deg": -120,
           "q2_deg": -150
         },
         {
-          "pair": "fore1 / remote_span-1",
+          "pair": "fore-1 / remote_shoulder_flange",
+          "gap_mm": 60.0018,
+          "q1_deg": -120,
+          "q2_deg": -150
+        },
+        {
+          "pair": "fore-1 / remote_span-1",
           "gap_mm": 13.5,
           "q1_deg": -120,
           "q2_deg": -150
@@ -248,70 +776,570 @@
           "gap_mm": 13.5,
           "q1_deg": -120,
           "q2_deg": 130
+        },
+        {
+          "pair": "fore-1 / upper-1",
+          "gap_mm": 16.0,
+          "q1_deg": -120,
+          "q2_deg": -150
+        },
+        {
+          "pair": "fore-1 / upper1",
+          "gap_mm": 16.597,
+          "q1_deg": -120,
+          "q2_deg": 150
+        },
+        {
+          "pair": "fore1 / motor1",
+          "gap_mm": 186.5,
+          "q1_deg": -120,
+          "q2_deg": -150
+        },
+        {
+          "pair": "fore1 / motor2",
+          "gap_mm": 111.5,
+          "q1_deg": -110,
+          "q2_deg": 145
+        },
+        {
+          "pair": "fore1 / primary1_input",
+          "gap_mm": 149.5,
+          "q1_deg": -110,
+          "q2_deg": -150
+        },
+        {
+          "pair": "fore1 / primary1_output",
+          "gap_mm": 151.2045,
+          "q1_deg": -120,
+          "q2_deg": 150
+        },
+        {
+          "pair": "fore1 / primary1_span-1",
+          "gap_mm": 153.5714,
+          "q1_deg": -110,
+          "q2_deg": -150
+        },
+        {
+          "pair": "fore1 / primary1_span1",
+          "gap_mm": 153.5782,
+          "q1_deg": -90,
+          "q2_deg": -150
+        },
+        {
+          "pair": "fore1 / primary2_input",
+          "gap_mm": 74.5,
+          "q1_deg": -95,
+          "q2_deg": 145
+        },
+        {
+          "pair": "fore1 / primary2_output",
+          "gap_mm": 82.1325,
+          "q1_deg": -120,
+          "q2_deg": 150
+        },
+        {
+          "pair": "fore1 / primary2_span-1",
+          "gap_mm": 78.5,
+          "q1_deg": -100,
+          "q2_deg": 150
+        },
+        {
+          "pair": "fore1 / primary2_span1",
+          "gap_mm": 78.5,
+          "q1_deg": -75,
+          "q2_deg": 145
+        },
+        {
+          "pair": "fore1 / remote_elbow_flange",
+          "gap_mm": 9.8694,
+          "q1_deg": -120,
+          "q2_deg": -150
+        },
+        {
+          "pair": "fore1 / remote_shoulder_flange",
+          "gap_mm": 60.0018,
+          "q1_deg": -120,
+          "q2_deg": 150
+        },
+        {
+          "pair": "fore1 / remote_span-1",
+          "gap_mm": 13.5,
+          "q1_deg": -120,
+          "q2_deg": -150
+        },
+        {
+          "pair": "fore1 / remote_span1",
+          "gap_mm": 13.5,
+          "q1_deg": -120,
+          "q2_deg": 95
+        },
+        {
+          "pair": "fore1 / upper-1",
+          "gap_mm": 16.597,
+          "q1_deg": -120,
+          "q2_deg": -150
+        },
+        {
+          "pair": "fore1 / upper1",
+          "gap_mm": 16.0,
+          "q1_deg": -120,
+          "q2_deg": 125
+        },
+        {
+          "pair": "motor1 / motor2",
+          "gap_mm": 94.665,
+          "q1_deg": -120,
+          "q2_deg": -150
+        },
+        {
+          "pair": "motor1 / primary2_input",
+          "gap_mm": 134.4966,
+          "q1_deg": -120,
+          "q2_deg": -150
+        },
+        {
+          "pair": "motor1 / primary2_output",
+          "gap_mm": 79.0,
+          "q1_deg": -120,
+          "q2_deg": -150
+        },
+        {
+          "pair": "motor1 / primary2_span-1",
+          "gap_mm": 86.1248,
+          "q1_deg": -120,
+          "q2_deg": -150
+        },
+        {
+          "pair": "motor1 / primary2_span1",
+          "gap_mm": 136.1996,
+          "q1_deg": -120,
+          "q2_deg": -150
+        },
+        {
+          "pair": "motor1 / upper-1",
+          "gap_mm": 150.5,
+          "q1_deg": -120,
+          "q2_deg": -150
+        },
+        {
+          "pair": "motor1 / upper1",
+          "gap_mm": 150.6753,
+          "q1_deg": -120,
+          "q2_deg": -150
+        },
+        {
+          "pair": "motor2 / primary1_input",
+          "gap_mm": 109.3085,
+          "q1_deg": -120,
+          "q2_deg": -150
+        },
+        {
+          "pair": "motor2 / primary1_output",
+          "gap_mm": 10.0,
+          "q1_deg": -120,
+          "q2_deg": -150
+        },
+        {
+          "pair": "motor2 / primary1_span-1",
+          "gap_mm": 127.6401,
+          "q1_deg": -120,
+          "q2_deg": -150
+        },
+        {
+          "pair": "motor2 / primary1_span1",
+          "gap_mm": 39.6098,
+          "q1_deg": -120,
+          "q2_deg": -150
+        },
+        {
+          "pair": "motor2 / upper-1",
+          "gap_mm": 75.5,
+          "q1_deg": -50,
+          "q2_deg": -150
+        },
+        {
+          "pair": "motor2 / upper1",
+          "gap_mm": 75.5,
+          "q1_deg": -75,
+          "q2_deg": -150
+        },
+        {
+          "pair": "primary1_input / primary2_input",
+          "gap_mm": 141.8856,
+          "q1_deg": -120,
+          "q2_deg": -150
+        },
+        {
+          "pair": "primary1_input / primary2_output",
+          "gap_mm": 44.9707,
+          "q1_deg": -120,
+          "q2_deg": -150
+        },
+        {
+          "pair": "primary1_input / primary2_span-1",
+          "gap_mm": 67.6955,
+          "q1_deg": -120,
+          "q2_deg": -150
+        },
+        {
+          "pair": "primary1_input / primary2_span1",
+          "gap_mm": 142.3043,
+          "q1_deg": -120,
+          "q2_deg": -150
+        },
+        {
+          "pair": "primary1_input / upper-1",
+          "gap_mm": 113.5,
+          "q1_deg": -120,
+          "q2_deg": -150
+        },
+        {
+          "pair": "primary1_input / upper1",
+          "gap_mm": 118.4664,
+          "q1_deg": -120,
+          "q2_deg": -150
+        },
+        {
+          "pair": "primary1_output / primary2_input",
+          "gap_mm": 43.2653,
+          "q1_deg": -120,
+          "q2_deg": -150
+        },
+        {
+          "pair": "primary1_output / primary2_output",
+          "gap_mm": 42.0,
+          "q1_deg": -120,
+          "q2_deg": -150
+        },
+        {
+          "pair": "primary1_output / primary2_span-1",
+          "gap_mm": 46.0,
+          "q1_deg": -120,
+          "q2_deg": -150
+        },
+        {
+          "pair": "primary1_output / primary2_span1",
+          "gap_mm": 46.0,
+          "q1_deg": -120,
+          "q2_deg": -150
+        },
+        {
+          "pair": "primary1_output / upper-1",
+          "gap_mm": 113.5,
+          "q1_deg": -120,
+          "q2_deg": -150
+        },
+        {
+          "pair": "primary1_output / upper1",
+          "gap_mm": 113.5,
+          "q1_deg": -120,
+          "q2_deg": -150
+        },
+        {
+          "pair": "primary1_span-1 / primary2_input",
+          "gap_mm": 160.2892,
+          "q1_deg": -120,
+          "q2_deg": -150
+        },
+        {
+          "pair": "primary1_span-1 / primary2_output",
+          "gap_mm": 46.2432,
+          "q1_deg": -120,
+          "q2_deg": -150
+        },
+        {
+          "pair": "primary1_span-1 / primary2_span-1",
+          "gap_mm": 100.0801,
+          "q1_deg": -120,
+          "q2_deg": -150
+        },
+        {
+          "pair": "primary1_span-1 / primary2_span1",
+          "gap_mm": 109.3322,
+          "q1_deg": -120,
+          "q2_deg": -150
+        },
+        {
+          "pair": "primary1_span-1 / upper-1",
+          "gap_mm": 123.0118,
+          "q1_deg": 120,
+          "q2_deg": -150
+        },
+        {
+          "pair": "primary1_span-1 / upper1",
+          "gap_mm": 117.5007,
+          "q1_deg": 120,
+          "q2_deg": -150
+        },
+        {
+          "pair": "primary1_span1 / primary2_input",
+          "gap_mm": 78.5971,
+          "q1_deg": -120,
+          "q2_deg": -150
+        },
+        {
+          "pair": "primary1_span1 / primary2_output",
+          "gap_mm": 46.2432,
+          "q1_deg": -120,
+          "q2_deg": -150
+        },
+        {
+          "pair": "primary1_span1 / primary2_span-1",
+          "gap_mm": 50.0528,
+          "q1_deg": -120,
+          "q2_deg": -150
+        },
+        {
+          "pair": "primary1_span1 / primary2_span1",
+          "gap_mm": 108.8268,
+          "q1_deg": -120,
+          "q2_deg": -150
+        },
+        {
+          "pair": "primary1_span1 / upper-1",
+          "gap_mm": 117.5,
+          "q1_deg": -120,
+          "q2_deg": -150
+        },
+        {
+          "pair": "primary1_span1 / upper1",
+          "gap_mm": 117.5,
+          "q1_deg": -120,
+          "q2_deg": -150
+        },
+        {
+          "pair": "primary2_input / upper-1",
+          "gap_mm": 38.5,
+          "q1_deg": -35,
+          "q2_deg": -150
+        },
+        {
+          "pair": "primary2_input / upper1",
+          "gap_mm": 38.5,
+          "q1_deg": -55,
+          "q2_deg": -150
+        },
+        {
+          "pair": "primary2_output / upper-1",
+          "gap_mm": 38.5,
+          "q1_deg": -120,
+          "q2_deg": -150
+        },
+        {
+          "pair": "primary2_output / upper1",
+          "gap_mm": 38.5,
+          "q1_deg": -120,
+          "q2_deg": -150
+        },
+        {
+          "pair": "primary2_span-1 / upper-1",
+          "gap_mm": 42.5,
+          "q1_deg": -95,
+          "q2_deg": -150
+        },
+        {
+          "pair": "primary2_span-1 / upper1",
+          "gap_mm": 42.5,
+          "q1_deg": -120,
+          "q2_deg": -150
+        },
+        {
+          "pair": "primary2_span1 / upper-1",
+          "gap_mm": 42.5,
+          "q1_deg": -15,
+          "q2_deg": -150
+        },
+        {
+          "pair": "primary2_span1 / upper1",
+          "gap_mm": 42.5,
+          "q1_deg": -30,
+          "q2_deg": -150
+        },
+        {
+          "pair": "remote_elbow_flange / upper-1",
+          "gap_mm": 2.6499,
+          "q1_deg": -120,
+          "q2_deg": -150
+        },
+        {
+          "pair": "remote_elbow_flange / upper1",
+          "gap_mm": 2.6499,
+          "q1_deg": -120,
+          "q2_deg": -150
+        },
+        {
+          "pair": "remote_shoulder_flange / upper-1",
+          "gap_mm": 2.6499,
+          "q1_deg": -120,
+          "q2_deg": -150
+        },
+        {
+          "pair": "remote_shoulder_flange / upper1",
+          "gap_mm": 2.6499,
+          "q1_deg": -120,
+          "q2_deg": -150
+        },
+        {
+          "pair": "remote_span-1 / upper-1",
+          "gap_mm": 3.4141,
+          "q1_deg": -120,
+          "q2_deg": -150
+        },
+        {
+          "pair": "remote_span-1 / upper1",
+          "gap_mm": 39.4141,
+          "q1_deg": -120,
+          "q2_deg": -150
+        },
+        {
+          "pair": "remote_span1 / upper-1",
+          "gap_mm": 39.4141,
+          "q1_deg": -120,
+          "q2_deg": -150
+        },
+        {
+          "pair": "remote_span1 / upper1",
+          "gap_mm": 3.4141,
+          "q1_deg": -120,
+          "q2_deg": -150
+        }
+      ],
+      "worst_pairs": [
+        {
+          "pair": "remote_elbow_flange / upper-1",
+          "gap_mm": 2.6499,
+          "q1_deg": -120,
+          "q2_deg": -150
+        },
+        {
+          "pair": "remote_elbow_flange / upper1",
+          "gap_mm": 2.6499,
+          "q1_deg": -120,
+          "q2_deg": -150
+        },
+        {
+          "pair": "remote_shoulder_flange / upper-1",
+          "gap_mm": 2.6499,
+          "q1_deg": -120,
+          "q2_deg": -150
+        },
+        {
+          "pair": "remote_shoulder_flange / upper1",
+          "gap_mm": 2.6499,
+          "q1_deg": -120,
+          "q2_deg": -150
+        },
+        {
+          "pair": "remote_span-1 / upper-1",
+          "gap_mm": 3.4141,
+          "q1_deg": -120,
+          "q2_deg": -150
+        },
+        {
+          "pair": "remote_span1 / upper1",
+          "gap_mm": 3.4141,
+          "q1_deg": -120,
+          "q2_deg": -150
+        },
+        {
+          "pair": "fore-1 / remote_elbow_flange",
+          "gap_mm": 9.8694,
+          "q1_deg": -120,
+          "q2_deg": -150
+        },
+        {
+          "pair": "fore1 / remote_elbow_flange",
+          "gap_mm": 9.8694,
+          "q1_deg": -120,
+          "q2_deg": -150
+        },
+        {
+          "pair": "motor2 / primary1_output",
+          "gap_mm": 10.0,
+          "q1_deg": -120,
+          "q2_deg": -150
+        },
+        {
+          "pair": "fore-1 / remote_span-1",
+          "gap_mm": 13.5,
+          "q1_deg": -120,
+          "q2_deg": -150
+        },
+        {
+          "pair": "fore-1 / remote_span1",
+          "gap_mm": 13.5,
+          "q1_deg": -120,
+          "q2_deg": 130
+        },
+        {
+          "pair": "fore1 / remote_span-1",
+          "gap_mm": 13.5,
+          "q1_deg": -120,
+          "q2_deg": -150
         }
       ],
       "min_gap_by_q2_mm": {
-        "-150": 3.2499,
-        "-145": 3.2499,
-        "-140": 3.2499,
-        "-135": 3.2499,
-        "-130": 3.2499,
-        "-125": 3.2499,
-        "-120": 3.2499,
-        "-115": 3.2499,
-        "-110": 3.2499,
-        "-105": 3.2499,
-        "-100": 3.2499,
-        "-95": 3.2499,
-        "-90": 3.2499,
-        "-85": 3.2499,
-        "-80": 3.2499,
-        "-75": 3.2499,
-        "-70": 3.2499,
-        "-65": 3.2499,
-        "-60": 3.2499,
-        "-55": 3.2499,
-        "-50": 3.2499,
-        "-45": 3.2499,
-        "-40": 3.2499,
-        "-35": 3.2499,
-        "-30": 3.2499,
-        "-25": 3.2499,
-        "-20": 3.2499,
-        "-15": 3.2499,
-        "-10": 3.2499,
-        "-5": 3.2499,
-        "0": 3.2499,
-        "5": 3.2499,
-        "10": 3.2499,
-        "15": 3.2499,
-        "20": 3.2499,
-        "25": 3.2499,
-        "30": 3.2499,
-        "35": 3.2499,
-        "40": 3.2499,
-        "45": 3.2499,
-        "50": 3.2499,
-        "55": 3.2499,
-        "60": 3.2499,
-        "65": 3.2499,
-        "70": 3.2499,
-        "75": 3.2499,
-        "80": 3.2499,
-        "85": 3.2499,
-        "90": 3.2499,
-        "95": 3.2499,
-        "100": 3.2499,
-        "105": 3.2499,
-        "110": 3.2499,
-        "115": 3.2499,
-        "120": 3.2499,
-        "125": 3.2499,
-        "130": 3.2499,
-        "135": 3.2499,
-        "140": 3.2499,
-        "145": 3.2499,
-        "150": 3.2499
+        "-150": 2.6499,
+        "-145": 2.6499,
+        "-140": 2.6499,
+        "-135": 2.6499,
+        "-130": 2.6499,
+        "-125": 2.6499,
+        "-120": 2.6499,
+        "-115": 2.6499,
+        "-110": 2.6499,
+        "-105": 2.6499,
+        "-100": 2.6499,
+        "-95": 2.6499,
+        "-90": 2.6499,
+        "-85": 2.6499,
+        "-80": 2.6499,
+        "-75": 2.6499,
+        "-70": 2.6499,
+        "-65": 2.6499,
+        "-60": 2.6499,
+        "-55": 2.6499,
+        "-50": 2.6499,
+        "-45": 2.6499,
+        "-40": 2.6499,
+        "-35": 2.6499,
+        "-30": 2.6499,
+        "-25": 2.6499,
+        "-20": 2.6499,
+        "-15": 2.6499,
+        "-10": 2.6499,
+        "-5": 2.6499,
+        "0": 2.6499,
+        "5": 2.6499,
+        "10": 2.6499,
+        "15": 2.6499,
+        "20": 2.6499,
+        "25": 2.6499,
+        "30": 2.6499,
+        "35": 2.6499,
+        "40": 2.6499,
+        "45": 2.6499,
+        "50": 2.6499,
+        "55": 2.6499,
+        "60": 2.6499,
+        "65": 2.6499,
+        "70": 2.6499,
+        "75": 2.6499,
+        "80": 2.6499,
+        "85": 2.6499,
+        "90": 2.6499,
+        "95": 2.6499,
+        "100": 2.6499,
+        "105": 2.6499,
+        "110": 2.6499,
+        "115": 2.6499,
+        "120": 2.6499,
+        "125": 2.6499,
+        "130": 2.6499,
+        "135": 2.6499,
+        "140": 2.6499,
+        "145": 2.6499,
+        "150": 2.6499
       },
       "status": "SCREEN_ONLY_OPEN"
     }

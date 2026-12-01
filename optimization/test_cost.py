@@ -40,6 +40,17 @@ class CostTests(unittest.TestCase):
             with self.assertRaises(ValueError):load_prices(p)
             x=copy.deepcopy(d);x['observations'].append(x['observations'][0]);p.write_text(json.dumps(x))
             with self.assertRaises(ValueError):load_prices(p)
+    def test_strict_price_schema(self):
+        d=json.loads(PRICE_PATH.read_text())
+        with tempfile.TemporaryDirectory() as t:
+            p=Path(t)/'p.json'
+            for v in (True,1.0,float('nan'),float('inf')):
+                x=copy.deepcopy(d);x['basis']['lot_robots']=v;p.write_text(json.dumps(x))
+                with self.assertRaises(ValueError):load_prices(p)
+            for section in (None,'basis','observations'):
+                x=copy.deepcopy(d);target=x if section is None else x[section] if section=='basis' else x[section][0]
+                target['unexpected']=0;p.write_text(json.dumps(x))
+                with self.assertRaises(ValueError):load_prices(p)
     def test_missing_observation_stays_unknown(self):
         d=json.loads(PRICE_PATH.read_text());d['observations']=[]
         with tempfile.TemporaryDirectory() as t:

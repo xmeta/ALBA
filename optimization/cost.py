@@ -45,12 +45,21 @@ def load_prices(path):
             if k in result: raise ValueError('duplicate property: '+k)
             result[k]=v
         return result
-    d=json.loads(path.read_text(),object_pairs_hook=strict_pairs)
+    def reject_constant(value): raise ValueError('nonfinite JSON constant: '+value)
+    d=json.loads(path.read_text(),object_pairs_hook=strict_pairs,parse_constant=reject_constant)
+    if type(d) is not dict or set(d)!={'schema_version','basis','observations'} or type(d['basis']) is not dict or set(d['basis'])!=set(BASIS) or type(d['observations']) is not list:
+        raise ValueError('invalid price schema')
+    if any(type(d['basis'][k]) is not type(v) for k,v in BASIS.items()):
+        raise ValueError('invalid basis type')
     if d['schema_version']!='alba-price-observations-v1' or d['basis']!=BASIS:
         raise ValueError('incompatible price protocol')
     date.fromisoformat(d['basis']['accessed'])
     by_key={}; ids=set()
     for x in d['observations']:
+        if type(x) is not dict or set(x)!={'id','manufacturer','sku','seller','seller_item','package_qty','package_price_JPY','url','source_note','availability'} or type(x['url']) is not str:
+            raise ValueError('invalid observation schema')
+        if not all(type(x[f]) is str for f in ('id','manufacturer','sku','seller','seller_item','source_note','availability')):
+            raise ValueError('invalid observation types')
         k=(x['manufacturer'],x['sku'])
         if k in by_key or x['id'] in ids or k not in {(v[0],v[1]) for v in MATCH.values()}:
             raise ValueError('duplicate or unsupported price identity')

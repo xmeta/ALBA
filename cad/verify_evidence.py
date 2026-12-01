@@ -8,7 +8,7 @@ import tempfile
 from pathlib import Path
 from envelope import ROOT
 
-FILES=('cad/nominal_pose.scad','cad/offset_folded_pose.scad','results/cad_envelope_screen.json','results/cad_mass_sensitivity.json','cad/refined_folded_pose.scad','results/cad_refined_layout.json','cad/elbow_stack_section.scad','results/cad_elbow_stack.json','results/cad_lightweight_elbow.json','results/cad_fork_elbow.json','results/cad_moment_elbow.json','results/cad_system_trade.json','results/pareto_exploration.json','results/pareto_cost_evidence.json')
+FILES=('cad/nominal_pose.scad','cad/offset_folded_pose.scad','results/cad_envelope_screen.json','results/cad_mass_sensitivity.json','cad/refined_folded_pose.scad','results/cad_refined_layout.json','cad/elbow_stack_section.scad','results/cad_elbow_stack.json','results/cad_lightweight_elbow.json','results/cad_fork_elbow.json','results/cad_moment_elbow.json','results/cad_system_trade.json','results/pareto_exploration.json','results/pareto_cost_evidence.json','results/cad_integrated_elbow.json')
 
 def compare(a,b,path='root'):
     if type(a) is not type(b):
@@ -50,6 +50,7 @@ def main():
         run('cad/system_trade.py','--report',t/FILES[11])
         run('optimization/explore.py','--evidence-dir',t/'results','--report',t/FILES[12])
         run('optimization/cost.py','--evidence-dir',t/'results','--report',t/FILES[13])
+        run('cad/integrated_elbow.py','--evidence-dir',t/'results','--report',t/FILES[14])
         for p in FILES:
             a,b=(ROOT/p).read_text(),(t/p).read_text()
             try:

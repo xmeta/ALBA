@@ -198,3 +198,37 @@ primary centers. Preserve that legacy nominal reference separately;
 this study uses exact pitch-circle J1 centers, including an exact
 535 mm comparison, and exposes the difference rather than silently
 changing the established CAD or claiming exact equality.
+
+## Asymmetric axial-stack and load-lane trade (PR #49 follow-up)
+
+The separate domestic_axial_trade.py study strengthens the four
+fore/remote-end bounds: distance to the elbow disk center is invariant
+under rotation about that center; distance to the shoulder disk is at
+least max(0,L1 minus the farthest fore capsule endpoint radius from the
+elbow). Subtract both radii, then combine this planar bound with the
+invariant axial gap using the monotone signed clearance function. All
+other 81 pair bounds are unchanged. A zero-pose actual proxy gap is an
+upper bound on the minimum over angles, not a proof of clearance; a
+below-target witness is a failure of the proxy target at that pose.
+
+Test 10 catalogue candidates, three full widths and independent shoulder
+and elbow proxy-center shifts of -3/0/+3 mm (270 cases). The shifts are
+hypotheses, not catalogue offsets or relocated belt force lanes. Compute
+a sufficient positive forearm offset >=30 mm, then round up to a 0.5 mm
+exploration grid. A sufficient offset is not a necessary physical
+minimum; all 85 represented pairs are rechecked. The existing 1 mm debit
+is not a tolerance analysis. Report J2's retained approximate center
+separately from exact pitch geometry.
+
+Read the paired-support report and matching manifest produced by the
+existing CI step. For its 48 stock/benchmark cases retain the old
+mass/force bound, support/root geometry and belt force lane zero. Project
+only the effect of fore force lane changes at two independent hypothetical
+belt reactions (800 and 2000 N); neither asserts tension feasibility or
+actual combined operating loads. Report incremental reactions and root
+bending/stress relative to 30 mm. Source digest checks are not a new
+physical verification. Actual wider/asymmetric pulley, bearing retention,
+web/bridge, shaft and adapter compatibility, altered mass/inertia,
+structural stiffness/fatigue, RE-ring alternatives and manufacturing
+cost remain OPEN; these sensitivities do not qualify a Pareto candidate.
+Do not move the real forearm or substitute the pulley from this screen.

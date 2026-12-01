@@ -606,3 +606,23 @@ full BOM, machining, shipping and actual qualification remain OPEN.
 Recompute common report, verify parent task identities, reviewed counts
 and summary point identities. Lower boundary reference is not a
 componentwise infimum (ratio is supremum). No nominal change.
+
+## Short-shaft elasticity and annular stock takeoff (PR #68 follow-up)
+
+Retain same 28 candidates and comparison point. For short root segments,
+add independent illustrative Poisson ratios .27/.30 and shear factors
+.5/.75/1, using V L/(kappa G A) with G=E/(2(1+nu)); combine with
+Euler–Bernoulli local bending and project through a virtual rigid
+continuation to common z31 plane. Neither local result nor projection
+is a physical bound or TCP stiffness. Full Fa=100 N/A axial normal
+sensitivity only; actual path, combined stress and torsion unknown.
+Take off each dimensioned solid annular station as a separate cylindrical
+blank, OD +2 mm and length +2 mm, calculate net and gross volume/mass
+and arithmetic removed volume. No selected raw stock, machining time,
+price, integrated stock union, tooth/fastener features or complete BOM.
+Shoulder carrier/bearings and root block/insert retain 95 g allocation;
+separate their budget from the remaining gap, not a removal proposal.
+Bind insert digest to motor report; check independent parent section,
+cut/insert and exact listing metadata. Original bytes still unavailable.
+Actual shoulder geometry, load path, material/FEA/fatigue, fit, cost,
+manufacturer capacity and hardware protection remain OPEN.

@@ -19,7 +19,12 @@
       "D_mm": 36,
       "B_mm": 8,
       "C0_N": 3100,
-      "mass_kg": 0.04
+      "mass_kg": 0.04,
+      "private_home_delivery": false,
+      "shipping_surcharge_possible": true,
+      "returnable": false,
+      "raw_source_sha256": null,
+      "actual_stock": null
     },
     {
       "sku": "RE2508UUC0",
@@ -34,7 +39,12 @@
       "D_mm": 41,
       "B_mm": 8,
       "C0_N": 3830,
-      "mass_kg": 0.05
+      "mass_kg": 0.05,
+      "private_home_delivery": false,
+      "shipping_surcharge_possible": true,
+      "returnable": false,
+      "raw_source_sha256": null,
+      "actual_stock": null
     }
   ],
   "source_note": "Exact product pages crawled today, displayed tax-included prices. No checkout, stock or supplier confirmation. Both pages exclude delivery to private homes; actual purchase channel unresolved. Exact suffix not approved. Raw bytes/hash not acquired.",

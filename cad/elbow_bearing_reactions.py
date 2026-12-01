@@ -14,13 +14,42 @@ from elbow_distal_loads import report as distal_report,manifest as distal_manife
 from integrated_elbow import resultant_series,MOVES
 from system_trade import trajectory
 from dataclasses import replace
-from evidence_contract import digest
+from evidence_contract import digest,_read
+from elbow_web_relocation import report as web_report,manifest as web_manifest
+from elbow_adapter_relief import report as relief_report
 
-VERSION='alba-paired-support-reaction-v1'
-# Locked geometry of the two previous SKF seeds, not catalog load limits.
-GEOMETRY={'61903-2RS1':(10.,-22.,8.5,6.),'61804-2RS1':(12.,-24.,10.,6.)}
+VERSION='alba-paired-support-reaction-v2'
 FORE_Z=30.
 BELT_Z=0.
+
+def geometry(c,web,relief,seed):
+    """Derive from validated stock stations; reject unsupported asymmetric lanes."""
+    if (c['parent_case_id']!=web['case_id'] or
+        c['parent_relief_id']!=web['design_key']['parent_relief_id'] or
+        c['parent_relief_id']!=relief['relief_id'] or
+        c['parent_concept_id']!=relief['design_key']['parent_concept_id'] or
+        c['parent_concept_id']!=seed['concept_id'] or
+        len({c['bearing'],web['bearing'],relief['bearing'],seed['design_key']['bearing']})!=1 or
+        c['adapter_mode']!=web['adapter_mode'] or c['adapter_mode']!=relief['mode']):
+        raise ValueError('geometry parent identity mismatch')
+    stations={a['name']:a for a in web['stations']}
+    prior={a['name']:a for a in relief['stations']}
+    if len(stations)!=len(web['stations']) or len(prior)!=len(relief['stations']):
+        raise ValueError('duplicate station')
+    for name in ('shaft','bearing_negative','bearing_positive'):
+        if any(stations[name][k]!=prior[name][k] for k in ('owner','ri','ro','z0','z1')):
+            raise ValueError('modified support station')
+    shaft=stations['shaft'];a=stations['bearing_negative'];b=stations['bearing_positive']
+    z0=(a['z0']+a['z1'])/2;z1=(b['z0']+b['z1'])/2
+    key=seed['design_key']
+    bridge,=[x for x in seed['attachment_boxes'] if x['name']=='fore_bridge']
+    if not (shaft['owner']=='upper' and a['owner']==b['owner']=='bearing' and
+            z0==-z1 and z1>0 and shaft['z0']<z0 and shaft['z1']>=b['z1'] and
+            shaft['ro']==a['ri']==b['ri'] and 0<=shaft['ri']<shaft['ro'] and
+            key['spacing_mm']==2*z1 and key['shaft_id_mm']==2*shaft['ri'] and
+            bridge['owner']=='fore' and bridge['box_mm'][4]==FORE_Z and FORE_Z>z1):
+        raise ValueError('unsupported support geometry')
+    return z1,shaft['z0'],shaft['ro'],shaft['ri']
 
 def weights(z,s):
     return ((s-z)/(2*s),(s+z)/(2*s))
@@ -92,13 +121,20 @@ def report(evidence_dir):
     if tension['parent_manifest']!=distal_manifest(distal):raise ValueError('parent evidence mismatch')
     m=load_model(ROOT/'config/nominal.toml')
     by={(x['parent_case_id'],x['payload_kg'],x['T_s']):x for x in tension['cases']}
+    web=web_report(evidence_dir);rel=relief_report(evidence_dir)
+    if distal['parent_manifest']!=web_manifest(web):raise ValueError('web parent mismatch')
+    ws={x['case_id']:x for x in web['cases']};rs={x['relief_id']:x for x in rel['cases']}
+    integrated=_read(ROOT/'results/cad_integrated_elbow.json')
+    if distal['integrated_parent_sha256']!=digest(integrated):raise ValueError('integrated parent mismatch')
+    seeds={x['concept_id']:x for x in integrated['candidates']}
+    if len(ws)!=len(web['cases']) or len(rs)!=len(rel['cases']) or len(seeds)!=len(integrated['candidates']):raise ValueError('duplicate parent identity')
     cases=[]
     for c in distal['cases']:
-        geom=GEOMETRY[c['bearing']]
+        geom=geometry(c,ws[c['parent_case_id']],rs[c['parent_relief_id']],seeds[c['parent_concept_id']])
         for b in c['benchmarks']:
             t=by[c['parent_case_id'],b['payload_kg'],b['T_s']]
             if t['bearing']!=c['bearing']:raise ValueError('bearing identity mismatch')
-            cases.append(dict(parent_case_id=c['parent_case_id'],bearing=c['bearing'],
+            cases.append(dict(parent_case_id=c['parent_case_id'],parent_relief_id=c['parent_relief_id'],parent_concept_id=c['parent_concept_id'],bearing=c['bearing'],
                 adapter_mode=c['adapter_mode'],web_mode=c['web_mode'],side_gap_mm=c['side_gap_mm'],
                 payload_kg=b['payload_kg'],T_s=b['T_s'],parent_local_pass=c['parent_local_pass'],
                 support_z_mm=[-geom[0],geom[0]],root_z_mm=geom[1],shaft_radii_mm=list(geom[2:]),

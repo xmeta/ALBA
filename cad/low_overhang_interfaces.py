@@ -16,8 +16,10 @@ from elbow_web_relocation import row as annulus
 from elbow_drive_interfaces import distance,span_interval,box_interval,interval_gap
 from evidence_contract import digest,_compare
 from transmission_evidence_ledger import read_json
+from elbow_torque_interfaces import contact_properties,cut_minimum
+from elbow_retention import interface
 
-VERSION='alba-low-overhang-interface-v1'
+VERSION='alba-low-overhang-interface-v2'
 TARGET_MM=3.
 FOCUS_WIDTH=44.
 FOCUS_SHIFT=-3.
@@ -36,6 +38,85 @@ def row(a,b,lower,method,relation,witness=None):
                         'REPRESENTED_GAP_AT_LEAST_3MM' if lower>=TARGET_MM else
                         'REPRESENTED_TARGET_VIOLATION_AT_ZERO' if witness is not None and witness<TARGET_MM else
                         'REPRESENTED_GAP_UNPROVEN'))
+
+def extended_coverage(stations,wrap,boxes,parts,E,g,web):
+    """Inventory every annular station vs external proxy/box, without silent exemptions."""
+    solids=[asdict(a) for a in stations]+[wrap]
+    rows=[]
+    for a in solids:
+        for p in parts:
+            if p.name=='remote_elbow_flange':
+                rows.append(dict(pair=[a['name'],p.name],relation='coarse_duplicate_envelope_open',
+                    lower_bound_mm=None,zero_pose_distance_mm=None,status='NOT_INDEPENDENT_SOLIDS_OPEN'))
+                continue
+            pi=span_interval(p,E)
+            fixed=p.group in ('primary1','primary2','motor1','motor2')
+            value=axial_gap(a,pi) if fixed else distance(a,pi)['distance_mm']
+            relation='separation_required'
+            if p.group=='remote_span':
+                if a['name'] in ('rim','wrap_band'):relation='belt_engagement_open'
+                elif a['name'].startswith('flange_'):relation='belt_entry_side_guide_open'
+            rows.append(row(a['name'],p.name,value,'axial only' if fixed else 'coaxial radial/axial interval',
+                            relation,None if fixed else value))
+        for b in boxes:
+            gap=distance(a,box_interval(b,E))['distance_mm']
+            relation='separation_required'
+            if a['name']=='shaft' and b['name']=='upper_bridge':relation='shaft_bridge_join_open'
+            if a['name'] in ('adapter','adapter_body') and b['name']=='fore_bridge':relation='adapter_bridge_face_open'
+            rows.append(row(a['name'],b['name'],gap,'coaxial radial/axial interval',relation,gap))
+    # Preserve internal stock contacts as unresolved, not clearance passes.
+    internal=[]
+    for a,b in itertools.combinations(solids,2):
+        x=interface(annulus(a),annulus(b))
+        internal.append(dict(**x,owners=[a['owner'],b['owner']],physical_interface_verified=False))
+    side=[]
+    for a in solids:
+        if not a['name'].startswith('flange_'):continue
+        for p in parts:
+            if p.group!='remote_span':continue
+            v=distance(a,span_interval(p,E))
+            side.append(dict(pair=[a['name'],p.name],**v,raw_external_3mm_margin_mm=v['distance_mm']-3,
+                hypothetical_side_residual_mm=v['axial_gap_mm']-.25,
+                hypothetical_side_target_margin_mm=v['axial_gap_mm']-.25-.50,
+                actual_tracking_verified=False))
+    sep=[r for r in rows if r['relation']=='separation_required']
+    return dict(coarse_85_pair_bounds=g['adjusted']['pair_bounds'],
+        coarse_target_before_debit_mm=4.,coarse_hypothetical_debit_mm=1.,
+        stock_raw_target_mm=3.,stock_external_checks=rows,
+        stock_external_unresolved=[r for r in sep if r['status']!='REPRESENTED_GAP_AT_LEAST_3MM'],
+        internal_annular_contacts=internal,belt_entry_checks=side,
+        prior_web_external_checks=web['external_checks'],
+        prior_belt_side_gaps=web['belt_side_gaps'],
+        prior_checks_are_historical_not_current_passes=True,
+        unmodeled=['actual shoulder stock and attachment','actual teeth and belt tracking',
+                   'fasteners, inserts, bond and tube wall geometry','bearing internal geometry and fit',
+                   'base, brakes, balancer, cables, guard and tool'],
+        complete_assembly_coverage=False,physical_gates='OPEN')
+
+def bridge_path(stations,bridge,terminal,web,benchmarks):
+    by={a.name:asdict(a) for a in stations}
+    edges=[contact_properties(by[a],by[b]) for a,b in web['structural_edges']]
+    nodes=sorted({n for e in edges for n in e['pair']}|{'rim',terminal,'fore_bridge'})
+    a=by[terminal];x0,x1,y0,y1,z0,z1=bridge['box_mm']
+    if not (a['z1']==z0 and x0<=-a['ro'] and x1>=a['ro'] and y0<=-a['ro'] and y1>=a['ro']):
+        raise ValueError('bridge annular face no longer enclosed')
+    # The full ideal face lies inside the bridge rectangle. No actual
+    # fastener, bonded area or frictional contact is established.
+    face=contact_properties(a,dict(name='fore_bridge',ri=a['ri'],ro=a['ro'],z0=z0,z1=z1))
+    edges.append(face)
+    cut=cut_minimum(nodes,edges,'rim','fore_bridge');K=cut['minimum_moment_sum_mm3']
+    demand=[]
+    for b in benchmarks:
+        T=b['ideal_distal_torque_box_bound_Nm'];F=b['ideal_distal_force_box_bound_N']
+        demand.append(dict(payload_kg=b['payload_kg'],T_s=b['T_s'],ideal_distal_box_torque_Nm=T,
+            conditional_if_full_torque_crosses_bridge_face_MPa=T*1000/face['radial_first_moment_mm3'],
+            conditional_if_full_torque_crosses_network_MPa=T*1000/K if K else None,
+            conditional_uniform_transverse_face_traction_MPa=F/face['area_mm2'],
+            actual_joint_capacity=None))
+    return dict(nodes=nodes,edges=edges,source='rim',sink='fore_bridge',**cut,
+        bridge_face=face,conditional_benchmark_demands=demand,
+        tube_path_connected_verified=False,actual_load_transfer_verified=False,
+        actual_joint_strength=None,physical_gates='OPEN')
 
 def evaluate(m,h,g,web,seed):
     k=h['design_key'];z=k['fore_z_mm'];E=m.arm.L1*1000
@@ -106,6 +187,8 @@ def evaluate(m,h,g,web,seed):
         dimensioned_stock=dict(extended_adapter=ar,shifted_bridge=bridge,annular_stations=[asdict(a) for a in stations],
             belt_wrap=web['wrap'],belt_force_lane_mm=0.,shoulder_stock=None),
         fore_tube_join_hypotheses=joins,checks=checks,separation_pair_count=len(separation),
+        coverage=extended_coverage(stations,web['wrap'],boxes,parts,E,g,web),
+        ideal_rim_to_bridge_path=bridge_path(stations,bridge,name,web,h['benchmarks']),
         unresolved_separation_pair_count=len(unresolved),unresolved_separation_pairs=unresolved,
         minimum_separation_lower_bound_mm=min(x['lower_bound_mm'] for x in separation),
         all_represented_separation_targets_met=not unresolved,
@@ -135,6 +218,7 @@ def report(handoff,axial,web,seed,m):
     return dict(study_version=VERSION,scope='LOW_OVERHANG_IDEAL_STOCK_INTERFACES_ONLY_OPEN',
         handoff_sha256=digest(handoff),case_count=len(out),cases=out,
         all_represented_separation_targets_met_count=sum(x['all_represented_separation_targets_met'] for x in out),
+        full_stock_external_unresolved_counts=[dict(case_id=x['case_id'],count=len(x['coverage']['stock_external_unresolved'])) for x in out],
         actual_qualified_ids=[],hardware_motion_authorized=False,physical_gates='OPEN')
 
 if __name__=='__main__':

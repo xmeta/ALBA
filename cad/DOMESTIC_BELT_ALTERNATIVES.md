@@ -281,3 +281,27 @@ actual tooth engagement or tracking, bearing fit, fastener, material
 strength/fatigue, 3D stiffness, actual load path or manufacturing cost
 approval. Same-run parent data and regenerated geometry/handoff are
 checked, not a general authenticated artifact service. No design release.
+
+## Low-overhang coverage and bridge load path (PR #52 follow-up)
+
+Keep the 85 coarse pairs (4 mm target before hypothetical 1 mm debit),
+690 added directional checks and a separate inventory of every elbow
+station and belt wrap versus every external proxy and attachment box.
+Re-evaluate those pairs at the 31 mm layout; preserve previous web/side
+checks as historical context, not current passes. Distinguish 3 mm raw
+stock separation from 0.75 mm side-gap hypothesis (0.25 mm debit and
+0.50 mm target); engagement, guide, duplicate coarse envelopes and
+intended joins remain OPEN. Internal annular contacts and unmodeled
+parts are explicitly listed. Not full assembly coverage.
+
+Extend the ideal rim-to-adapter contact graph to the bridge through its
+full ideal annular end face (positive area, rectangular footprint
+containment). Recompute necessary tangential traction cut demands and
+separate hypothetical uniform transverse face traction for benchmark
+loads. Neither is an achievable joint capacity or combined stress.
+Actual tube attachment is not established: projection overlaps are not
+bonded or bolted area; actual wall, insert, engagement, hole pattern,
+fastener/preload and fatigue evidence are required. No physical or
+procurement gate closes. Integration tests check exact old added-pair
+identities, minima and counts, independent extension mass, coverage
+population and bridge-face moment formula. No real joint selection.

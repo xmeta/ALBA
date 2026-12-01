@@ -570,3 +570,20 @@ running mean values or allowable span loads; actual installation-to-
 operation relation must be identified and validated with the supplier.
 Original PDF bytes/hash not acquired. No purchase, hardware motion or
 nominal change. Physical gates remain OPEN.
+
+## Common operating mean bearing comparison (PR #66 follow-up)
+
+Compare twelve cross-roller hypotheses, eight paired controls and eight
+paired pocket/shaft variants. Same tasks, 48 reserve/axial/reference
+intervals and five fixed P values (300/350/400/500/600 N), 1344 intervals
+and 6720 fixed comparisons. SKF official single-row deep-groove load
+formula https://www.skf.com/hr/products/rolling-bearings/ball-bearings/deep-groove-ball-bearings/loads
+(accessed 2026-12-02): max(Fr,0.6Fr+0.5Fa), independent full hypothetical
+axial load on each bearing, individual C0, not actual load sharing.
+Cross-roller formula unchanged. Both branches give strict analytic
+upper boundaries for paired supports. Excluded lower endpoint is an
+infimum only for nonempty intervals. Preserve failing fixed points and
+compare common P, not candidate-specific midpoint alone. No actual
+installation tension, fatigue, friction, bearing capacity, combined
+stress, complete geometry, price or release. Validate initial tension
+metadata and the reviewed 452/576 nonempty count. Actual gates OPEN.

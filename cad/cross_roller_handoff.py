@@ -26,7 +26,7 @@ from system_trade import distal_coefficients
 from elbow_bearing_reactions import force_bound
 
 VERSION='alba-cross-roller-handoff-v1'
-REPORT_REVISION=2
+REPORT_REVISION=3
 RATIO_REFERENCES=(2.,3.,5.)
 SPAN_RESERVES=(10.,25.,50.,100.)
 AXIAL_HYPOTHESES=(0.,50.,100.)
@@ -44,6 +44,14 @@ def belt_references(m,ref,domestic):
         kg=x['unit_mass_kg']*25/10*.7
         out.append(dict(**x,nominal_size_reference_mass_kg=kg,delta_from_70g_allocation_kg=kg-.07,actual_installed_mass_kg=None))
     return out
+
+def validate_initial_tension_reference(ref):
+    a=ref['initial_tension_reference']
+    if ref['document_number']!='25CAr0222' or ref['revision']!='2025-08' or type(a['printed_page']) is not int or a['printed_page']!=15 or type(a['width_mm']) is not int or a['width_mm']!=25:raise ValueError('initial tension provenance')
+    if a['ranges_N']!={'S5M':[164,220],'G':[247,330],'EX':[247,330]} or any(type(v) is not int for row in a['ranges_N'].values() for v in row):raise ValueError('initial tension table')
+    expected=[(200,1.5),(500,1.3),(1000,1.15),(None,1)]
+    if [(x['max_rpm'],x['factor']) for x in a['G_speed_correction']]!=expected or any(type(x['factor']) not in (int,float) or (x['max_rpm'] is not None and type(x['max_rpm']) is not int) for x in a['G_speed_correction']):raise ValueError('speed correction table')
+    if a['scope']!='standard use static initial tension only; separate calculation needed for different conditions; not operating mean tension or load limit' or a['G_correction_scope']!='Mega Torque G excluding MTS3M only; not applied to EX' or a['actual_installation_tension_N'] is not None or a['actual_running_mean_relation'] is not None:raise ValueError('initial tension scope')
 
 def stock(m,c,cat):
     # Rebuild from reviewed moment source, at new z31 lane, 0.75 mm side
@@ -133,13 +141,18 @@ def external_screen(m,rotor,boxes,footprints,g):
         minimum_represented_lower_mm=min(x['lower_mm'] for x in separated),
         scope='station versus external proxy or attachment only; wrap/spans/box-pairs and actual bearing internals not complete',actual_clearance=None)
 
+def finite_nonnegative(*values):
+    if any(type(x) not in (int,float) or not math.isfinite(x) or x<0 for x in values):raise ValueError('invalid nonnegative demand')
+
 def support_at(P,F,cat,z,root,axial=0.):
     """Independent triangle demand, not a bearing selection calculation."""
+    finite_nonnegative(P,F,axial,cat['C0_N'],cat['dp'],cat['d'])
+    if cat['C0_N']<=0 or cat['dp']<=0 or cat['d']<=6 or not all(type(x) in (int,float) and math.isfinite(x) for x in (z,root)):raise ValueError('invalid support geometry')
     R=2*P;M=R*abs(z)+F*abs(31-z);Mr=R*abs(root)+F*abs(31-root)
     eq=R+F+2*M/cat['dp']+.44*axial
     r=cat['d']/2;ri=r-3
     return dict(radial_triangle_N=R+F,tilting_moment_triangle_Nm=M/1000,
-        equivalent_radial_screen_N=eq,reference_C0_over_screen=cat['C0_N']/eq,
+        equivalent_radial_screen_N=eq,reference_C0_over_screen=cat['C0_N']/eq if eq>0 else None,
         unnotched_root_bending_MPa=Mr/(math.pi*(r**4-ri**4)/(4*r)),
         actual_bearing_capacity=None)
 
@@ -149,9 +162,13 @@ def tension_trade(m,conditions,cat,z,root):
     All inequalities are sufficient for the specified reference model only.
     """
     radius=m.belts.remote_teeth*m.belts.pitch/(2*math.pi)
+    if not conditions:raise ValueError('empty conditions')
+    for x in conditions:finite_nonnegative(x['bounds']['combined_remote_bound_Nm'],x['bounds']['combined_force_bound_N'])
     Q=max(x['bounds']['combined_remote_bound_Nm'] for x in conditions)
     F=max(x['bounds']['combined_force_bound_N'] for x in conditions)
     B=Q/(2*radius);upper=(m.belts.remote_proof_reaction-REACTION_RESERVE)/2
+    support_at(0.,F,cat,z,root)
+    if radius<=0 or upper<=0:raise ValueError('invalid tension reference')
     slope=2*(1+2*abs(z)/cat['dp'])
     rows=[]
     for slack,axial,ratio in itertools.product(SPAN_RESERVES,AXIAL_HYPOTHESES,(None,*RATIO_REFERENCES)):
@@ -166,7 +183,8 @@ def tension_trade(m,conditions,cat,z,root):
             strict_ratio_reference=ratio,open_lower_N=lo,open_upper_N=hi,
             ratio_upper_boundary_N=ratio_upper,nonempty=lo<hi,
             width_N=max(0.,hi-lo),illustrative_midpoint_N=P,
-            demand_infimum_at_excluded_lower=support_at(lo,F,cat,z,root,axial),
+            demand_at_excluded_lower_boundary=support_at(lo,F,cat,z,root,axial),
+            feasible_demand_infimum=support_at(lo,F,cat,z,root,axial) if lo<hi else None,
             midpoint_worst_support=support_at(P,F,cat,z,root,axial) if P is not None else None,
             midpoint_worst_low_span_N=P-B if P is not None else None,
             midpoint_worst_high_span_N=P+B if P is not None else None,
@@ -213,6 +231,7 @@ def task_demands(m,rows,geometry,cat,z):
 def report(m,evidence_dir,light,axial,ref,domestic,prices,proc):
     src,_=load_evidence(evidence_dir);moment=src['moment']
     refs=belt_references(m,ref,domestic)
+    validate_initial_tension_reference(ref)
     _,_,tube=price_inputs(prices,proc)
     thk=[x for x in prices['observations'] if x['sku']=='RE3010UUC0']
     if len(thk)!=1 or type(thk[0]['package_qty']) is not int or thk[0]['package_qty']<=0 or type(thk[0]['package_price_JPY']) is not int or thk[0]['package_price_JPY']<0:raise ValueError('ring price observation mismatch')

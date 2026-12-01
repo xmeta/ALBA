@@ -1,10 +1,11 @@
 import copy
+from collections import Counter
 import json
 import math
 import tempfile
 import unittest
 from pathlib import Path
-from domestic_belt_screen import ROOT,report,geometry,listing_status
+from domestic_belt_screen import ROOT,report,geometry,listing_status,digest
 
 class DomesticTests(unittest.TestCase):
     def test_population_and_geometry(self):
@@ -12,6 +13,11 @@ class DomesticTests(unittest.TestCase):
         expected={'S5M':(525,530,545,550),'G':(525,530,545,550),'EX':(525,550)}
         self.assertEqual({x['candidate_id'] for x in r['candidates']},{f'{f}-J1-{L}' for f,ls in expected.items() for L in ls})
         self.assertEqual(len(r['candidates']),10)
+        self.assertEqual(len(r['source_observations']),4)
+        for obs in r['source_observations']:
+            self.assertIsNone(obs['original_bytes_sha256'])
+            self.assertEqual(obs['normalized_observation_sha256'],digest(obs['extracted_observation']))
+            self.assertTrue(obs['locator'])
         nc=r['nominal_consistency']
         for k in ('remote_length_derived_center_mm','configured_remote_center_mm','arm_L1_mm'):self.assertAlmostEqual(nc[k],240.)
         self.assertEqual(nc['primary_ratios'],{'j1':{'teeth_ratio':3.,'configured_ratio':3.},'j2_primary':{'teeth_ratio':2.5,'configured_ratio':2.5}})
@@ -20,6 +26,19 @@ class DomesticTests(unittest.TestCase):
         for c in r['candidates']:
             self.assertFalse(c['supplier_approved']);self.assertEqual(c['physical_gates'],'OPEN')
             self.assertTrue(all(v is None for v in c['unknowns'].values()))
+            quote=c['quote_request'];lines=quote['lines']
+            self.assertFalse(quote['actual_quote_received'])
+            self.assertEqual(len(lines),9)
+            self.assertEqual(len({x['line_id'] for x in lines}),9)
+            self.assertEqual(Counter(x['pulley_teeth'] for x in lines if x['part_kind']=='pulley'),{30:2,44:2,75:1,90:1})
+            self.assertEqual(Counter(x['stage'] for x in lines),{'j1':3,'j2_primary':3,'j2_remote':3})
+            for line in lines:
+                self.assertEqual(line['quantities_by_arm_count'],{'1':1,'10':10})
+                self.assertIsNone(line['actual_sku']);self.assertIsNone(line['unit_price_jpy']);self.assertIsNone(line['actual_drawing'])
+                if line['part_kind']=='belt':self.assertEqual(line['length_mm'],c['stages'][line['stage']]['length_mm'])
+            for n,lot in zip((1,10),quote['lot_conditions']):
+                self.assertEqual((lot['arm_count'],lot['belt_count'],lot['pulley_count']),(n,3*n,6*n))
+                self.assertIsNone(lot['total_jpy']);self.assertIsNone(lot['tooling_jpy'])
             for key,g in c['stages'].items():
                 z1,z2=g['pulley_teeth'];R1=5*z1/(2*math.pi);R2=5*z2/(2*math.pi);C=g['center_mm']
                 alpha=math.asin((R2-R1)/C)
@@ -67,6 +86,9 @@ class DomesticTests(unittest.TestCase):
                 lambda x:x['families']['G']['pulley_reference'].update(made_to_order=1),
                 lambda x:x['families']['G']['pulley_reference']['reference_44T'].update(outer_diameter_mm=float('nan')),
                 lambda x:x['families']['EX'].update(url='https://example.com/fake'),
+                lambda x:x['families']['S5M'].update(url=x['families']['EX']['url']),
+                lambda x:x['families']['G']['pulley_reference'].update(url=x['families']['G']['url']),
+                lambda x:x['families']['G']['pulley_reference']['reference_44T'].update(pitch_diameter_mm=70.50),
                 lambda x:x['families'].update(extra={})):
                 bad=copy.deepcopy(cfg);change(bad);path.write_text(json.dumps(bad))
                 with self.assertRaises(ValueError):report(path)
@@ -92,7 +114,9 @@ class DomesticTests(unittest.TestCase):
                             ('remote_length = 0.700','remote_length = 0.705'),
                             ('N1 = 3.0','N1 = 3.1'),
                             ('N2 = 2.5','N2 = 2.4'),
-                            ('primary_width = 0.025','primary_width = true')):
+                            ('primary_width = 0.025','primary_width = true'),
+                            ('primary_pitch_circle_clearance_min = 0.005','primary_pitch_circle_clearance_min = true'),
+                            ('minimum_teeth_in_mesh = 10.0','minimum_teeth_in_mesh = true')):
                 self.assertIn(old,nominal)
                 path.write_text(nominal.replace(old,new,1))
                 with self.assertRaises(ValueError):report(nominal_path=path)

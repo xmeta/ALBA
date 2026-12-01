@@ -5,11 +5,10 @@ import json
 import math
 import tomllib
 from datetime import date
-from urllib.parse import urlparse
 from pathlib import Path
 
 ROOT=Path(__file__).resolve().parents[1]
-VERSION='alba-domestic-belt-screen-v2'
+VERSION='alba-domestic-belt-screen-v3'
 
 def digest(x):
     return hashlib.sha256(json.dumps(x,sort_keys=True,separators=(',',':'),allow_nan=False).encode()).hexdigest()
@@ -25,11 +24,14 @@ def unique_positive_ints(x):
         raise ValueError('invalid or duplicate positive integer list')
     return set(x)
 
-def official_url(x):
-    if not isinstance(x,str):raise ValueError('invalid source URL')
-    u=urlparse(x)
-    if u.scheme!='https' or u.netloc!='product.mitsuboshi.com' or not u.path.startswith('/industry/timing-belt/'):
-        raise ValueError('unexpected source URL')
+SIZE_URLS={
+    'S5M':'https://product.mitsuboshi.com/industry/timing-belt/in_ti_08/size_s5m/',
+    'G':'https://product.mitsuboshi.com/industry/timing-belt/in_ti_06/size_mts5m/',
+    'EX':'https://product.mitsuboshi.com/industry/timing-belt/in_ti_07/size_mts5m/'}
+G_PULLEY_URL='https://product.mitsuboshi.com/industry/timing-belt/in_ti_06/p_size_mts5m/'
+
+def official_url(x,expected):
+    if x!=expected:raise ValueError('source URL does not match family and evidence role')
 
 def read_config(path):
     def pairs(items):
@@ -56,7 +58,7 @@ def read_config(path):
     for key,f in cfg['families'].items():
         exact_keys(f,('family','url','observed_lengths_mm','j1_lengths_mm','pulley_reference'))
         if f['family']!=names[key]:raise ValueError('family identity mismatch')
-        official_url(f['url'])
+        official_url(f['url'],SIZE_URLS[key])
         lengths=unique_positive_ints(f['observed_lengths_mm']);j1=unique_positive_ints(f['j1_lengths_mm'])
         if not j1<=lengths or any(not math.isclose(L/cfg['pitch_mm'],round(L/cfg['pitch_mm']),rel_tol=0,abs_tol=1e-9) for L in lengths):
             raise ValueError('invalid catalogue length membership')
@@ -66,7 +68,7 @@ def read_config(path):
             continue
         if key!='G':raise ValueError('unverified family pulley reference')
         exact_keys(ref,('url','listed_required_teeth','not_listed_required_teeth','made_to_order','reference_25mm','reference_44T'))
-        official_url(ref['url'])
+        official_url(ref['url'],G_PULLEY_URL)
         listed=unique_positive_ints(ref['listed_required_teeth']);absent=unique_positive_ints(ref['not_listed_required_teeth'])
         if listed&absent:raise ValueError('contradictory tooth observations')
         if ref['made_to_order'] is not True:raise ValueError('unexpected orderability observation')
@@ -77,6 +79,8 @@ def read_config(path):
         d=ref['reference_44T'];a=ref['reference_25mm']
         if not d['outer_diameter_mm']<d['pitch_diameter_mm']<d['flange_outer_diameter_mm'] or not cfg['width_mm']<=a['tooth_face_mm']<=a['LA_mm']<=a['LB_mm']:
             raise ValueError('inconsistent reference geometry')
+        if not math.isclose(d['pitch_diameter_mm'],44*cfg['pitch_mm']/math.pi,rel_tol=0,abs_tol=.005+1e-12):
+            raise ValueError('reference 44T pitch diameter inconsistent with catalogue rounding')
     return cfg
 
 def listing_status(ref,z):
@@ -106,6 +110,43 @@ def geometry(p,z1,z2,L,gap_min,mesh_min):
                 pitch_gap_screen=gap>=gap_min,ideal_mesh_screen=mesh>=mesh_min,
                 actual_clearance=None,actual_mesh_capacity=None)
 
+def observation_records(cfg):
+    """Hash normalized observations, NOT downloaded original HTML bytes."""
+    rows=[]
+    for key,f in cfg['families'].items():
+        obs=dict(family_key=key,evidence_role='belt_size_table',url=f['url'],
+                 locator='size table; 25 mm width and observed length subset',
+                 extracted_observation=dict(family=f['family'],width_mm=cfg['width_mm'],lengths_mm=f['observed_lengths_mm']))
+        rows.append(obs)
+        if f['pulley_reference'] is not None:
+            ref=f['pulley_reference']
+            rows.append(dict(family_key=key,evidence_role='pulley_reference',url=ref['url'],
+                locator='orderability notice; dimension table 1 row 0250; dimension table 2 required tooth observations and 44T row',
+                extracted_observation={k:v for k,v in ref.items() if k!='url'}))
+    for row in rows:
+        row['observation_date']=cfg['observation_date'];row['source_revision']=cfg['source_revision']
+        row['original_bytes_sha256']=None
+        row['normalized_observation_sha256']=digest(row['extracted_observation'])
+    return rows
+
+def quote_schedule(stages,width,pitch):
+    """One candidate per quote; separate mechanical positions even for equal teeth."""
+    lines=[]
+    for stage,g in stages.items():
+        lines.append(dict(line_id=stage+'-belt',stage=stage,part_kind='belt',length_mm=g['length_mm'],
+                          pitch_mm=pitch,width_mm=width,pulley_teeth=None,position='span',
+                          actual_sku=None,actual_drawing=None,unit_price_jpy=None))
+        for position,z in zip(('input','output'),g['pulley_teeth']):
+            lines.append(dict(line_id=stage+'-pulley-'+position,stage=stage,part_kind='pulley',length_mm=None,
+                              pitch_mm=pitch,width_mm=width,pulley_teeth=z,position=position,
+                              actual_sku=None,actual_drawing=None,unit_price_jpy=None))
+    for line in lines:line['quantities_by_arm_count']={'1':1,'10':10}
+    return dict(scope='ONE_CANDIDATE_ONLY_NOT_A_PURCHASE_ORDER',lines=lines,
+                lot_conditions=[dict(arm_count=n,belt_count=3*n,pulley_count=6*n,
+                    tooling_jpy=None,engineering_jpy=None,minimum_order_quantity=None,lead_time=None,
+                    tax_jpy=None,shipping_jpy=None,quote_valid_until=None,total_jpy=None) for n in (1,10)],
+                actual_quote_received=False)
+
 def report(config_path=ROOT/'config/domestic_belt_candidates.json',nominal_path=ROOT/'config/nominal.toml'):
     cfg=read_config(config_path);nominal_bytes=nominal_path.read_bytes();nom=tomllib.loads(nominal_bytes.decode('utf-8'))
     b=nom['belts'];p=cfg['pitch_mm'];width=cfg['width_mm']
@@ -113,7 +154,9 @@ def report(config_path=ROOT/'config/domestic_belt_candidates.json',nominal_path=
         raise ValueError('invalid nominal dimensions')
     if not math.isclose(p,b['pitch']*1000,rel_tol=0,abs_tol=1e-9) or any(not math.isclose(width,b[k]*1000,rel_tol=0,abs_tol=1e-9) for k in ('primary_width','remote_width')):
         raise ValueError('nominal comparison mismatch')
-    gap=nom['geometry']['primary_pitch_circle_clearance_min']*1000;mesh=b['minimum_teeth_in_mesh']
+    gap_m=nom['geometry']['primary_pitch_circle_clearance_min'];mesh=b['minimum_teeth_in_mesh']
+    if not positive(gap_m) or not positive(mesh):raise ValueError('invalid nominal screen thresholds')
+    gap=gap_m*1000
     specs={'j1':(b['primary_small_teeth'],b['j1_large_teeth'],b['j1_length']*1000),
            'j2_primary':(b['primary_small_teeth'],b['j2_large_teeth'],b['j2_length']*1000),
            'j2_remote':(b['remote_teeth'],b['remote_teeth'],b['remote_length']*1000)}
@@ -150,11 +193,13 @@ def report(config_path=ROOT/'config/domestic_belt_candidates.json',nominal_path=
                 stages[k]=g
             rows.append(dict(candidate_id=f'{key}-J1-{L}',family=f['family'],source_url=f['url'],
                 stages=stages,reference_pulley_observation=f['pulley_reference'],unknowns=cfg['unknowns'],
+                quote_request=quote_schedule(stages,width,p),
                 supplier_approved=False,physical_gates='OPEN'))
     ids=[x['candidate_id'] for x in rows]
     if len(ids)!=len(set(ids)):raise ValueError('duplicate candidate identity')
     return dict(study_version=VERSION,status='CATALOGUE_GEOMETRY_ONLY_OPEN',source_observation_date=cfg['observation_date'],
                 source_revision=cfg['source_revision'],config_sha256=digest(cfg),
+                source_observations=observation_records(cfg),
                 nominal_file_sha256=hashlib.sha256(nominal_bytes).hexdigest(),
                 nominal_consistency=dict(remote_length_derived_center_mm=remote,configured_remote_center_mm=b['remote_center']*1000,
                     arm_L1_mm=nom['arm']['L1']*1000,primary_ratios=ratios),

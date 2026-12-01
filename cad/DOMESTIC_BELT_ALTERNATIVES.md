@@ -63,3 +63,17 @@ while 545 mm has 11.683 mm at the cost of larger center distance.
 Small-pulley wrap also varies. These are not actual clearances or mesh
 capacity. Keep all listed alternatives for comparative inquiry, rather
 than rank by unverified price or mass. No nominal replacement.
+
+## Strict catalogue contract and mounting handoff (screen v2)
+
+Reject duplicate JSON keys, nonfinite or wrongly typed dimensions,
+unknown fields, unlisted or duplicate candidate lengths, contradictory
+pulley tooth observations and non-null unverified physical values.
+Unobserved tooth counts are NOT_CHECKED, not confirmed absent. Compare
+derived remote center against both nominal remote_center and arm.L1,
+and primary tooth ratios against N1/N2; reject mismatches. Preserve the
+signed ideal center change and its magnitude, with actual mount range,
+tensioning travel and clearance unknown. A zero ideal change does not
+establish physical interchangeability. See [MITSUBOSHI_PRELIMINARY_INQUIRY_JA.md](MITSUBOSHI_PRELIMINARY_INQUIRY_JA.md)
+for a supplier-ready unsent inquiry, including the official industrial
+product contact channel and separate commercial quote requirements.

@@ -4,13 +4,86 @@ import hashlib
 import json
 import math
 import tomllib
+from datetime import date
+from urllib.parse import urlparse
 from pathlib import Path
 
 ROOT=Path(__file__).resolve().parents[1]
-VERSION='alba-domestic-belt-screen-v1'
+VERSION='alba-domestic-belt-screen-v2'
 
 def digest(x):
     return hashlib.sha256(json.dumps(x,sort_keys=True,separators=(',',':'),allow_nan=False).encode()).hexdigest()
+
+def exact_keys(obj,keys):
+    if not isinstance(obj,dict) or set(obj)!=set(keys):raise ValueError('unexpected or missing fields')
+
+def positive(x):
+    return type(x) in (int,float) and math.isfinite(x) and x>0
+
+def unique_positive_ints(x):
+    if not isinstance(x,list) or not x or any(type(v) is not int or v<=0 for v in x) or len(set(x))!=len(x):
+        raise ValueError('invalid or duplicate positive integer list')
+    return set(x)
+
+def official_url(x):
+    if not isinstance(x,str):raise ValueError('invalid source URL')
+    u=urlparse(x)
+    if u.scheme!='https' or u.netloc!='product.mitsuboshi.com' or not u.path.startswith('/industry/timing-belt/'):
+        raise ValueError('unexpected source URL')
+
+def read_config(path):
+    def pairs(items):
+        out={}
+        for k,v in items:
+            if k in out:raise ValueError('duplicate JSON key')
+            out[k]=v
+        return out
+    def reject(x):raise ValueError('nonfinite JSON constant')
+    cfg=json.loads(path.read_text(encoding='utf-8'),object_pairs_hook=pairs,parse_constant=reject)
+    exact_keys(cfg,('schema_version','observation_date','source_revision','manufacturer','pitch_mm','width_mm',
+                    'nominal_comparison_only','families','unknowns'))
+    if cfg['schema_version']!='alba-domestic-belt-candidates-v1' or cfg['manufacturer']!='Mitsuboshi' or cfg['nominal_comparison_only'] is not True:
+        raise ValueError('unexpected catalogue scope')
+    if not isinstance(cfg['observation_date'],str) or date.fromisoformat(cfg['observation_date']).isoformat()!=cfg['observation_date']:
+        raise ValueError('invalid observation date')
+    if cfg['source_revision'] is not None and (not isinstance(cfg['source_revision'],str) or not cfg['source_revision'].strip()):
+        raise ValueError('invalid source revision')
+    if not all(positive(cfg[k]) for k in ('pitch_mm','width_mm')):raise ValueError('invalid belt dimensions')
+    exact_keys(cfg['unknowns'],('actual_sku','actual_pulley_drawing','actual_mass_kg','actual_inertia_kgm2','price_jpy','lead_time','capacity','installed_tension'))
+    if any(v is not None for v in cfg['unknowns'].values()):raise ValueError('unverified physical evidence')
+    names={'S5M':'Super Torque G S5M','G':'Mega Torque G MTS5M','EX':'Mega Torque EX MTS5M'}
+    exact_keys(cfg['families'],names)
+    for key,f in cfg['families'].items():
+        exact_keys(f,('family','url','observed_lengths_mm','j1_lengths_mm','pulley_reference'))
+        if f['family']!=names[key]:raise ValueError('family identity mismatch')
+        official_url(f['url'])
+        lengths=unique_positive_ints(f['observed_lengths_mm']);j1=unique_positive_ints(f['j1_lengths_mm'])
+        if not j1<=lengths or any(not math.isclose(L/cfg['pitch_mm'],round(L/cfg['pitch_mm']),rel_tol=0,abs_tol=1e-9) for L in lengths):
+            raise ValueError('invalid catalogue length membership')
+        ref=f['pulley_reference']
+        if ref is None:
+            if key=='G':raise ValueError('missing G reference')
+            continue
+        if key!='G':raise ValueError('unverified family pulley reference')
+        exact_keys(ref,('url','listed_required_teeth','not_listed_required_teeth','made_to_order','reference_25mm','reference_44T'))
+        official_url(ref['url'])
+        listed=unique_positive_ints(ref['listed_required_teeth']);absent=unique_positive_ints(ref['not_listed_required_teeth'])
+        if listed&absent:raise ValueError('contradictory tooth observations')
+        if ref['made_to_order'] is not True:raise ValueError('unexpected orderability observation')
+        for name,fields in (('reference_25mm',('LA_mm','LB_mm','tooth_face_mm')),
+                            ('reference_44T',('pitch_diameter_mm','outer_diameter_mm','flange_outer_diameter_mm'))):
+            exact_keys(ref[name],fields)
+            if not all(positive(v) for v in ref[name].values()):raise ValueError('invalid reference dimensions')
+        d=ref['reference_44T'];a=ref['reference_25mm']
+        if not d['outer_diameter_mm']<d['pitch_diameter_mm']<d['flange_outer_diameter_mm'] or not cfg['width_mm']<=a['tooth_face_mm']<=a['LA_mm']<=a['LB_mm']:
+            raise ValueError('inconsistent reference geometry')
+    return cfg
+
+def listing_status(ref,z):
+    if ref is not None:
+        if z in ref['listed_required_teeth']:return 'LISTED_REFERENCE_NOT_CONFIRMED_ORDERABLE'
+        if z in ref['not_listed_required_teeth']:return 'NOT_LISTED_CONFIRM_CUSTOM'
+    return 'NOT_CHECKED'
 
 def geometry(p,z1,z2,L,gap_min,mesh_min):
     if not all(type(x) in (int,float) and math.isfinite(x) and x>0 for x in (p,z1,z2,L,gap_min,mesh_min)):
@@ -34,16 +107,25 @@ def geometry(p,z1,z2,L,gap_min,mesh_min):
                 actual_clearance=None,actual_mesh_capacity=None)
 
 def report(config_path=ROOT/'config/domestic_belt_candidates.json',nominal_path=ROOT/'config/nominal.toml'):
-    cfg=json.loads(config_path.read_text());nom=tomllib.loads(nominal_path.read_text())
-    if cfg['schema_version']!='alba-domestic-belt-candidates-v1':raise ValueError('schema mismatch')
+    cfg=read_config(config_path);nominal_bytes=nominal_path.read_bytes();nom=tomllib.loads(nominal_bytes.decode('utf-8'))
     b=nom['belts'];p=cfg['pitch_mm'];width=cfg['width_mm']
-    if not math.isclose(p,b['pitch']*1000) or any(not math.isclose(width,b[k]*1000) for k in ('primary_width','remote_width')):
+    if not all(positive(b[k]) for k in ('pitch','primary_width','remote_width','j1_length','j2_length','remote_length','remote_center')) or not positive(nom['arm']['L1']):
+        raise ValueError('invalid nominal dimensions')
+    if not math.isclose(p,b['pitch']*1000,rel_tol=0,abs_tol=1e-9) or any(not math.isclose(width,b[k]*1000,rel_tol=0,abs_tol=1e-9) for k in ('primary_width','remote_width')):
         raise ValueError('nominal comparison mismatch')
     gap=nom['geometry']['primary_pitch_circle_clearance_min']*1000;mesh=b['minimum_teeth_in_mesh']
     specs={'j1':(b['primary_small_teeth'],b['j1_large_teeth'],b['j1_length']*1000),
            'j2_primary':(b['primary_small_teeth'],b['j2_large_teeth'],b['j2_length']*1000),
            'j2_remote':(b['remote_teeth'],b['remote_teeth'],b['remote_length']*1000)}
     nominal={k:geometry(p,*v,gap,mesh) for k,v in specs.items()}
+    remote=nominal['j2_remote']['center_mm']
+    for value in (b['remote_center']*1000,nom['arm']['L1']*1000):
+        if not math.isclose(remote,value,rel_tol=0,abs_tol=1e-9):raise ValueError('nominal remote center mismatch')
+    ratios={}
+    for stage,name in (('j1','N1'),('j2_primary','N2')):
+        z1,z2,_=specs[stage];ratio=z2/z1;configured=nom['drive'][name]
+        if not positive(configured) or not math.isclose(ratio,configured,rel_tol=0,abs_tol=1e-12):raise ValueError('nominal drive ratio mismatch')
+        ratios[stage]=dict(teeth_ratio=ratio,configured_ratio=configured)
     # Primary pitch gap target applies to primary stages only.
     nominal['j2_remote']['pitch_gap_screen']=None;nominal['j2_remote']['pitch_circle_gap_margin_mm']=None
     rows=[]
@@ -57,15 +139,25 @@ def report(config_path=ROOT/'config/domestic_belt_candidates.json',nominal_path=
                 if k=='j2_remote':g['pitch_gap_screen']=None;g['pitch_circle_gap_margin_mm']=None
                 g['center_delta_from_nominal_mm']=g['center_mm']-nominal[k]['center_mm']
                 ref=f['pulley_reference']
-                g['pulley_tooth_listing']=[dict(teeth=z,status=('LISTED_REFERENCE_NOT_CONFIRMED_ORDERABLE' if z in ref['listed_required_teeth'] else 'NOT_LISTED_CONFIRM_CUSTOM') if ref else 'NOT_CHECKED') for z in (z1,z2)]
+                g['pulley_tooth_listing']=[dict(teeth=z,status=listing_status(ref,z)) for z in (z1,z2)]
+                shift=g['center_delta_from_nominal_mm']
+                g['mounting_requirements']=dict(ideal_center_change_mm=shift,ideal_center_change_magnitude_mm=abs(shift),
+                    nominal_center_change_needed=not math.isclose(shift,0.,rel_tol=0,abs_tol=1e-9),
+                    actual_mount_adjustment_range_mm=None,actual_tensioning_travel_mm=None,
+                    actual_mount_clearance_verified=False,
+                    required_checks=['shaft/support mounting coordinates','tooth and flange envelope','adjustment and installation travel','assembly tolerance and loaded span clearance'])
                 g['actual_pulley_geometry']=None;g['actual_mass_kg']=None;g['actual_inertia_kgm2']=None;g['price_jpy']=None
                 stages[k]=g
             rows.append(dict(candidate_id=f'{key}-J1-{L}',family=f['family'],source_url=f['url'],
                 stages=stages,reference_pulley_observation=f['pulley_reference'],unknowns=cfg['unknowns'],
                 supplier_approved=False,physical_gates='OPEN'))
+    ids=[x['candidate_id'] for x in rows]
+    if len(ids)!=len(set(ids)):raise ValueError('duplicate candidate identity')
     return dict(study_version=VERSION,status='CATALOGUE_GEOMETRY_ONLY_OPEN',source_observation_date=cfg['observation_date'],
                 source_revision=cfg['source_revision'],config_sha256=digest(cfg),
-                nominal_file_sha256=hashlib.sha256(nominal_path.read_bytes()).hexdigest(),
+                nominal_file_sha256=hashlib.sha256(nominal_bytes).hexdigest(),
+                nominal_consistency=dict(remote_length_derived_center_mm=remote,configured_remote_center_mm=b['remote_center']*1000,
+                    arm_L1_mm=nom['arm']['L1']*1000,primary_ratios=ratios),
                 nominal_geometry=nominal,primary_gap_target_mm=gap,ideal_mesh_target=mesh,
                 candidates=rows,actual_selected_candidate_id=None,physical_gates='OPEN')
 

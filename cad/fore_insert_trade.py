@@ -149,7 +149,9 @@ def evaluate(m,case,h,g,seed,length,bore_radius):
     for sign in (-1,1):
         joins.append(dict(pad='pad'+str(sign),tube='fore'+str(sign),relation='INTENDED_PAD_TUBE_END_OPEN',
             nominal_end_plane_x_mm=X,opposite_tube_planar_gap_mm=2*Y-2*OUTER,actual_contact_verified=False))
-        joins.append(dict(plug='plug'+str(sign),tube='fore'+str(sign),relation='INTENDED_BONDED_BORE_OPEN',
+        plug_names=[('plug'+str(sign))] if bore_radius==0 else ['plug_root'+str(sign),'plug_hollow'+str(sign)]
+        joins.append(dict(plug_group_id='plug'+str(sign),plug_primitive_names=plug_names,
+            adhesive_primitive_name='adhesive'+str(sign),tube='fore'+str(sign),relation='INTENDED_BONDED_BORE_OPEN',
             radial_adhesive_gap_mm=BORE-PLUG,opposite_bore_gap_mm=2*Y-2*BORE,
             nominal_remaining_tube_length_mm=188-X-length,actual_contact_verified=False))
     # Use updated full distal ideal rigid-body benchmark as a conditional
@@ -174,6 +176,7 @@ def evaluate(m,case,h,g,seed,length,bore_radius):
             moves[name]=dict(sample_count=len(tau),full_distal_force_local_x_range_N=extrema(fx),
                 full_distal_force_local_y_range_N=extrema(fy),full_distal_torque_range_Nm=extrema(tau),
                 conditional_shifted_moment_range_Nm=extrema(moment),conditional_axial_plug_ranges_N=[extrema(left),extrema(right)],
+                axial_plug_y_order_mm=[-Y,Y],positive_axial_force_direction='positive fore local x on distal body',
                 sampled_force_peak_N=float(np.max(np.linalg.norm(f,axis=1))))
         s,root,ro=(10.,-22.,8.5) if case['bearing']=='61903-2RS1' else (12.,-24.,10.)
         support=dict(support_z_mm=[-s,s],root_z_mm=root,shaft_radii_mm=[ro,6.])
@@ -219,7 +222,7 @@ def report(low,handoff,axial,web,seed,m):
         g,=[g for g in axial['cases'] if g['candidate_id']==k['candidate_id'] and g['remote_end_full_width_mm']==44 and g['shoulder_proxy_center_z_mm']==g['elbow_proxy_center_z_mm']==-3]
         for L,R in itertools.product(LENGTHS,BORE_RADII):rows.append(evaluate(m,c,h,g,ss[h['parent_concept_id']],L,R))
     if len(rows)!=96 or len({r['case_id'] for r in rows})!=96:raise ValueError('focus population changed')
-    return dict(study_version=VERSION,parent_low_overhang_sha256=digest(low),case_count=len(rows),cases=rows,
+    return dict(study_version=VERSION,report_revision=2,parent_low_overhang_sha256=digest(low),case_count=len(rows),cases=rows,
         scope='IDEAL_PAD_AND_INSERT_STOCK_CONDITIONAL_LOAD_ONLY_OPEN',actual_qualified_ids=[],
         limitations=['Tube wall and bore dimensions are existing mass hypotheses, not supplier drawings.',
                      'Integral pads and blind hollow inserts with solid root assumed; actual tool access, fillets, transition, joining and cost unknown.',

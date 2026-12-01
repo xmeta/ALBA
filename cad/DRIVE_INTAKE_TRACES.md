@@ -58,3 +58,14 @@ Before publication, stream-decompress gzip and verify header, row
 ordering, row counts, each block digest, full digest and manifest.
 Negative fixtures cover missing, modified, reordered, extra and
 truncated data. No actual capacity, guard or physical gate change.
+
+## Review follow-up v3
+
+Cycle node grids, static dwell values and closed-path work identities are
+regressed for all traces. Work now integrates the piecewise-linear signed
+power interpolant, splitting at each zero crossing. Keep the earlier
+clipped-sample trapezoids and their differences as separate fields. This
+is a change of quadrature definition, not a convergence/error bound on
+continuous physics; RMS still integrates sampled torque squared.
+See [REMOTE_INERTIA_DRAG.md](REMOTE_INERTIA_DRAG.md) for the conditional
+inertia partition and relative drag model, not a measured transmission.

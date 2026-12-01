@@ -139,5 +139,12 @@ def main():
             a,b=(json.loads((t/f'intake-{label}{suffix}').read_text()) for label in ('tracked','regenerated'))
             if a!=b:raise AssertionError('drive intake evidence mismatch '+suffix)
             print('PASS derived drive intake evidence: '+suffix)
+        for source,label in ((ROOT/'results','tracked'),(t/'results','regenerated')):
+            run('cad/remote_inertia_drag.py','--evidence-dir',source,
+                '--report',t/f'drag-{label}.json','--manifest',t/f'drag-{label}-manifest.json')
+        for suffix in ('.json','-manifest.json'):
+            a,b=(json.loads((t/f'drag-{label}{suffix}').read_text()) for label in ('tracked','regenerated'))
+            if a!=b:raise AssertionError('remote inertia drag evidence mismatch '+suffix)
+            print('PASS derived remote inertia drag evidence: '+suffix)
 
 if __name__=='__main__': main()

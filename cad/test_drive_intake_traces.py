@@ -5,7 +5,7 @@ from pathlib import Path
 import math
 import unittest
 import numpy as np
-from drive_intake_traces import ROOT,report,manifest,model_for,prepare,trace,encode,PORTS,N,COLUMNS,HEADER,verify_gzip,cycle_array,port_summary
+from drive_intake_traces import ROOT,report,manifest,model_for,prepare,trace,encode,PORTS,N,COLUMNS,HEADER,verify_gzip,cycle_array,port_summary,split_linear_work
 from elbow_distal_loads import report as distal_report
 from envelope import load_model
 from evidence_contract import digest
@@ -67,8 +67,9 @@ class IntakeTests(unittest.TestCase):
             expected=(0 if row['move']=='corotation' else 2 if row['move']=='counterrotation' else 1)*1.875*math.pi/3/row['T_s']
             self.assertAlmostEqual(speed,expected)
             key=(row['parent_case_id'],row['payload_kg'],row['move'])
-            if key in groups:self.assertEqual(remote,groups[key])
-            groups[key]=remote
+            cycle_remote=row['hypothetical_cycle']['ports']['j2_remote_ideal']
+            if key in groups:self.assertEqual((remote,cycle_remote),groups[key])
+            groups[key]=(remote,cycle_remote)
         self.assertIsNone(r['actual_transmitted_envelope'])
         self.assertIsNone(r['actual_belt_capacity_report'])
         self.assertFalse(r['command_guard_approved'])
@@ -103,6 +104,12 @@ class IntakeTests(unittest.TestCase):
                         self.assertAlmostEqual(cs['cycles_per_min'],20. if p==3. else 10.)
                         self.assertAlmostEqual(cs['moving_time_fraction'],2*T/duration)
                         self.assertIsNone(cs['actual_duty_cycle'])
+                        expected_times=[T*k/1000 for k in range(1001)]+[T+dwell]+[T+dwell+T*k/1000 for k in range(1,1001)]+[duration]
+                        np.testing.assert_allclose(cyc[:,2],expected_times,rtol=0,atol=1e-14)
+                        for k in (0,1000,1001,2001,2002):
+                            np.testing.assert_array_equal(cyc[k,[5,6,7,8,13,14,16]],[0.]*7)
+                        for i,j in ((1000,1001),(2001,2002)):
+                            np.testing.assert_array_equal(cyc[i,3:],cyc[j,3:])
                         np.testing.assert_allclose(cyc[1000,3:9],cyc[1001,3:9])
                         np.testing.assert_allclose(cyc[-2,3:9],cyc[-1,3:9])
                         np.testing.assert_allclose(cyc[1002:-1,3:5],arr[-2::-1,3:5])
@@ -114,7 +121,27 @@ class IntakeTests(unittest.TestCase):
                             times=cyc[:,2].tolist();torques=cyc[:,i].tolist();speeds=cyc[:,j].tolist()
                             power=[a*b for a,b in zip(torques,speeds)]
                             def integral(y):return math.fsum((b-a)*(f+g)/2 for a,b,f,g in zip(times,times[1:],y,y[1:]))
-                            pos=integral([max(p,0.) for p in power]);neg=integral([max(-p,0.) for p in power])
+                            clip_pos=integral([max(p,0.) for p in power]);clip_neg=integral([max(-p,0.) for p in power])
+                            # Independent scalar integration of positive/negative triangles.
+                            pp=[];nn=[]
+                            for ta,tb,pa,pb in zip(times,times[1:],power,power[1:]):
+                                d=tb-ta
+                                if pa*pb<0:
+                                    zero=ta+d*abs(pa)/(abs(pa)+abs(pb))
+                                    pp.append((zero-ta)*pa/2 if pa>0 else (tb-zero)*pb/2)
+                                    nn.append(-(zero-ta)*pa/2 if pa<0 else -(tb-zero)*pb/2)
+                                else:
+                                    pp.append(d*(max(pa,0)+max(pb,0))/2)
+                                    nn.append(d*(max(-pa,0)+max(-pb,0))/2)
+                            pos=math.fsum(pp);neg=math.fsum(nn)
+                            self.assertAlmostEqual(z['clipped_sample_trapezoid_positive_J'],clip_pos,places=10)
+                            self.assertAlmostEqual(z['clipped_sample_trapezoid_negative_J'],clip_neg,places=10)
+                            self.assertAlmostEqual(z['clipped_minus_split_positive_J'],clip_pos-pos,places=10)
+                            self.assertAlmostEqual(z['clipped_minus_split_negative_J'],clip_neg-neg,places=10)
+                            self.assertAlmostEqual(pos-neg,integral(power),places=10)
+                            if n.endswith('_load') or n=='j2_remote_ideal':self.assertAlmostEqual(pos-neg,0.,places=9)
+                            else:self.assertGreaterEqual(pos-neg,-1e-9)
+                            if name=='corotation' and n=='j2_remote_ideal':self.assertEqual((pos,neg),(0.,0.))
                             self.assertAlmostEqual(z['time_weighted_rms_torque_Nm'],math.sqrt(integral([t*t for t in torques])/duration),places=10)
                             self.assertAlmostEqual(z['positive_mechanical_energy_J'],pos,places=10)
                             self.assertAlmostEqual(z['negative_mechanical_energy_magnitude_J'],neg,places=10)
@@ -148,6 +175,13 @@ class IntakeTests(unittest.TestCase):
                                     loss=coeff*abs(load)*math.copysign(1,vel) if abs(vel)>1e-8 else 0.
                                     rprimary.append((load+loss)/ratio)
                                 np.testing.assert_allclose(returned[3:], [q1,q2,-w1,-w2,a1,a2,*rprimary,*loads,-m.drive.N1*w1,-m.drive.N2*w2,distal,w1-w2,*balance,*extras],rtol=1e-10,atol=1e-9)
+
+    def test_split_work_crossing(self):
+        for a,b in ((2.,-1.),(-1.,2.)):
+            pos,neg=split_linear_work(np.array([a,b]),np.array([3.]))
+            self.assertAlmostEqual(pos,2.)
+            self.assertAlmostEqual(neg,.5)
+        self.assertEqual(split_linear_work(np.array([0.,2.,0.]),np.array([1.,2.])),(3.,0.))
 
     def test_gzip_validation_negative_cases(self):
         # Small fixture with production block size and metadata format.

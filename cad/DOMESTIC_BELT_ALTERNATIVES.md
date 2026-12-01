@@ -463,3 +463,20 @@ no material allowable or actual joint capacity. Finite ray common summary
 is not a global command region. Actual uncertainty, latency, jerk and
 tracking, brakes/holding, voltage-speed, thermal, full collision geometry,
 materials/fatigue, supplier/cost evidence remain OPEN. No release.
+
+## Equal-task procurement handoff (PR #60 follow-up)
+
+Separate normal RMS flags from smooth-stop inequalities. At the same
+illustrative ray speeds 3kg/4 rad/s/.2 s and 5kg/3 rad/s/.3 s compare
+16 designs, all three settings, two poses and 16 rays (3072 rows),
+using one common-mode midpoint per candidate over both tasks. Not a
+command setting. Compare mass, nominal root and plug demands, average
+bond shear and partial purchase observations only. A partial front is
+not an actual qualified or complete-cost front; normal setting mismatch
+remains visible. Record exact public CFRP and adhesive listing leads,
+existing bearing prices and catalog-reference sources; no checkout,
+stock, material allowable, quote, or supplier approval. The CFRP blank
+purchase is one full 1 m item, not a prorated cost; coupon stock and all
+other components/machining remain unpriced. Draft inquiry only. Retain
+all physical gates OPEN; nonzero initial acceleration/actual measured
+latency/jerk/holding and real load and material qualification remain open.

@@ -1,11 +1,42 @@
 import hashlib
+import gzip
+import tempfile
+from pathlib import Path
 import math
 import unittest
 import numpy as np
-from drive_intake_traces import ROOT,report,manifest,model_for,prepare,trace,encode,PORTS,N,COLUMNS
+from drive_intake_traces import ROOT,report,manifest,model_for,prepare,trace,encode,PORTS,N,COLUMNS,HEADER,verify_gzip,cycle_array,port_summary
 from elbow_distal_loads import report as distal_report
 from envelope import load_model
 from evidence_contract import digest
+
+def check_extrema(test,arr,summary,raw=None):
+    # Python min/max over explicit scalar values, first exact tie wins.
+    rounded=raw.splitlines() if raw is not None else None
+    for name,(i,j) in PORTS.items():
+        s=summary[name]
+        t=[float(x) for x in arr[:,i]];w=[float(x) for x in arr[:,j]]
+        powers=[a*b for a,b in zip(t,w)]
+        expected={'min_signed_torque':min(range(len(t)),key=t.__getitem__),
+                  'max_signed_torque':max(range(len(t)),key=t.__getitem__),
+                  'max_abs_torque':max(range(len(t)),key=lambda k:abs(t[k])),
+                  'max_abs_speed':max(range(len(t)),key=lambda k:abs(w[k])),
+                  'max_positive_or_least_negative_power':max(range(len(t)),key=powers.__getitem__),
+                  'min_signed_power':min(range(len(t)),key=powers.__getitem__)}
+        for field,k in expected.items():
+            point=s[field]
+            test.assertEqual(point['sample_index'],k)
+            for key,value in (('time_s',arr[k,2]),('torque_Nm',t[k]),('speed_rad_s',w[k]),('power_W',powers[k])):
+                test.assertEqual(point[key],value)
+            if rounded is not None:
+                values=[float(v) for v in rounded[k].split(b',')]
+                test.assertEqual(values[1],k)
+                # CSV uses 12 significant digits; extrema chosen on unrounded
+                # values, never reselect a rounded near-tie.
+                for a,b in ((values[2],point['time_s']),(values[i],t[k]),(values[j],w[k]),(values[i]*values[j],powers[k])):
+                    test.assertTrue(math.isclose(a,b,rel_tol=2e-11,abs_tol=1e-12))
+        test.assertEqual(s['has_positive_power'],any(p>0 for p in powers))
+        test.assertEqual(s['has_negative_power'],any(p<0 for p in powers))
 
 class IntakeTests(unittest.TestCase):
     @classmethod
@@ -61,7 +92,34 @@ class IntakeTests(unittest.TestCase):
                     for setting in (0.,3.,5.):
                         record=next(x for x in self.r['traces'] if (x['parent_case_id'],x['payload_kg'],x['move'],x['setting_kg'])==(c['parent_case_id'],p,name,setting))
                         arr=trace(m,p,T,setting,prepared,record['trace_index'])
-                        self.assertEqual(hashlib.sha256(encode(arr)).hexdigest(),record['trace_csv_rows_sha256'])
+                        raw=encode(arr)
+                        self.assertEqual(hashlib.sha256(raw).hexdigest(),record['trace_csv_rows_sha256'])
+                        check_extrema(self,arr,record['ports'],raw)
+                        dwell=1. if p==3. else 2.35
+                        cyc=cycle_array(m,p,T,dwell,setting,prepared,record['trace_index'],arr)
+                        cs=record['hypothetical_cycle'];duration=2*(T+dwell)
+                        self.assertEqual(cs['sampled_node_count'],2003)
+                        self.assertAlmostEqual(cs['cycle_time_s'],3. if p==3. else 6.)
+                        self.assertAlmostEqual(cs['cycles_per_min'],20. if p==3. else 10.)
+                        self.assertAlmostEqual(cs['moving_time_fraction'],2*T/duration)
+                        self.assertIsNone(cs['actual_duty_cycle'])
+                        np.testing.assert_allclose(cyc[1000,3:9],cyc[1001,3:9])
+                        np.testing.assert_allclose(cyc[-2,3:9],cyc[-1,3:9])
+                        np.testing.assert_allclose(cyc[1002:-1,3:5],arr[-2::-1,3:5])
+                        np.testing.assert_allclose(cyc[1002:-1,5:7],-arr[-2::-1,5:7])
+                        np.testing.assert_allclose(cyc[1002:-1,7:9],arr[-2::-1,7:9])
+                        check_extrema(self,cyc,{n:z['extrema'] for n,z in cs['ports'].items()})
+                        for n,(i,j) in PORTS.items():
+                            z=cs['ports'][n]
+                            times=cyc[:,2].tolist();torques=cyc[:,i].tolist();speeds=cyc[:,j].tolist()
+                            power=[a*b for a,b in zip(torques,speeds)]
+                            def integral(y):return math.fsum((b-a)*(f+g)/2 for a,b,f,g in zip(times,times[1:],y,y[1:]))
+                            pos=integral([max(p,0.) for p in power]);neg=integral([max(-p,0.) for p in power])
+                            self.assertAlmostEqual(z['time_weighted_rms_torque_Nm'],math.sqrt(integral([t*t for t in torques])/duration),places=10)
+                            self.assertAlmostEqual(z['positive_mechanical_energy_J'],pos,places=10)
+                            self.assertAlmostEqual(z['negative_mechanical_energy_magnitude_J'],neg,places=10)
+                            self.assertAlmostEqual(z['net_mechanical_energy_J'],pos-neg,places=10)
+                            self.assertAlmostEqual(z['mean_absolute_mechanical_power_W'],(pos+neg)/duration,places=10)
                         for k in (0,137,500,863,1000):
                             u=k/1000
                             q1,q2=[math.radians(d)*(10*u**3-15*u**4+6*u**5) for d in delta]
@@ -80,5 +138,40 @@ class IntakeTests(unittest.TestCase):
                                 primary.append((load+loss)/ratio)
                             expected=[record['trace_index'],k,T*u,q1,q2,w1,w2,a1,a2,*primary,*loads,m.drive.N1*w1,m.drive.N2*w2,distal,w2-w1,*balance,*extras]
                             np.testing.assert_allclose(arr[k],expected,rtol=1e-10,atol=1e-9)
+                            # Return visits the same state with reversed velocity;
+                            # recompute directional loss independently.
+                            if k<1000:
+                                returned=cyc[2001-k]
+                                rprimary=[]
+                                for load,vel,ratio in zip(loads,(-w1,-w2),(m.drive.N1,m.drive.N2)):
+                                    coeff=1/m.drive.efficiency-1 if load*vel>=0 else 1-m.drive.efficiency
+                                    loss=coeff*abs(load)*math.copysign(1,vel) if abs(vel)>1e-8 else 0.
+                                    rprimary.append((load+loss)/ratio)
+                                np.testing.assert_allclose(returned[3:], [q1,q2,-w1,-w2,a1,a2,*rprimary,*loads,-m.drive.N1*w1,-m.drive.N2*w2,distal,w1-w2,*balance,*extras],rtol=1e-10,atol=1e-9)
+
+    def test_gzip_validation_negative_cases(self):
+        # Small fixture with production block size and metadata format.
+        arr=np.zeros((N,len(COLUMNS)));arr[:,1]=np.arange(N)
+        raw=encode(arr)
+        record=dict(trace_index=0,sample_count=N,trace_csv_rows_sha256=hashlib.sha256(raw).hexdigest())
+        report=dict(study_version='fixture',parent_manifest=dict(canonical_report_sha256='parent'),
+                    catalogue_sha256='catalogue',trace_count=1,sample_row_count=N,traces=[record],
+                    uncompressed_csv_sha256=hashlib.sha256(HEADER+raw).hexdigest())
+        mf=manifest(report)
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/'trace.gz'
+            def write(data):path.write_bytes(gzip.compress(data,mtime=0))
+            write(HEADER+raw)
+            self.assertEqual(verify_gzip(path,report,mf)['sample_row_count'],N)
+            lines=raw.splitlines(keepends=True)
+            changed=lines[0].replace(b',0,0,',b',0,1,',1)
+            self.assertNotEqual(changed,lines[0])
+            for data in (b'bad\n'+raw,HEADER+b''.join(lines[:-1]),HEADER+lines[1]+lines[0]+b''.join(lines[2:]),HEADER+changed+b''.join(lines[1:]),HEADER+raw+lines[0]):
+                write(data)
+                with self.assertRaises(ValueError):verify_gzip(path,report,mf)
+            write(HEADER+raw);path.write_bytes(path.read_bytes()[:-5])
+            with self.assertRaises((EOFError,OSError,ValueError)):verify_gzip(path,report,mf)
+            write(HEADER+raw)
+            with self.assertRaises(ValueError):verify_gzip(path,report,{**mf,'canonical_report_sha256':'wrong'})
 
 if __name__=='__main__':unittest.main()

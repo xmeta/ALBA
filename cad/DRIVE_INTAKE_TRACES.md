@@ -33,3 +33,28 @@ not actual duty cycle, continuous power rating, return/dwell thermal
 history or verified reachable command envelope. Actual stage inertia,
 loss distribution, fault and external loads, real pulleys and vendor
 sizing/measurement remain OPEN. No guard, proof, rating or selection.
+
+## Cycle sensitivity and review follow-up v2
+
+The outbound CSV remains unchanged in scope. Every trace now has a
+separate nominal cycle summary: outbound T, static far dwell D,
+time-reversed return T, static home dwell D. T/D = .50/1.00 or
+.65/2.35 s (3 or 6 s cycles). The gross ideal rigid-body terms are
+velocity-even, so reverse q, a, gross and distal arrays, negate and
+reverse w, and recompute motor-port direction-dependent losses. Keep
+both dwell boundaries with zero velocity and acceleration, 2003 unique
+nonuniform time nodes per cycle. Integrate squared torque, positive
+and negative mechanical power separately by trapezoids. Report RMS
+torque, positive/negative mechanical energy and average absolute power.
+These are sampled estimates, not electrical recovery, temperature or
+actual duty. The return/dwell nodes are reconstructed in CI; the
+published CSV still contains only the outbound 576,576 rows.
+
+All 576 outbound and cycle summaries check first exact tie indices
+and simultaneous values at each extremum. Compare outbound CSV
+values at those indices with rounding tolerance (12 significant digits,
+relative 2e-11 / absolute 1e-12), do not reselect rounded ties.
+Before publication, stream-decompress gzip and verify header, row
+ordering, row counts, each block digest, full digest and manifest.
+Negative fixtures cover missing, modified, reordered, extra and
+truncated data. No actual capacity, guard or physical gate change.

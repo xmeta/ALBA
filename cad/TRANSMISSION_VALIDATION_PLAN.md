@@ -151,3 +151,27 @@ Full digest index covers configuration/fixture, approval originals, gate
 evidence (including FAIL), and incidents, with role, locator and context.
 Exact byte quarantine remains; altered or derived content still requires
 human review. No physical gates or actual authorization change.
+
+## External checkpoint publication protocol (not an implemented service)
+
+Use a single independently administered registry namespace for this
+project, with a one-time create-if-absent genesis. Do not use the
+submitted ledger or an arbitrary local file as the trusted latest pin.
+Before accepting a candidate, obtain the current pin from that registry,
+validate the predecessor and input, and preserve immutable copies of
+the input ledger, original artifact bytes, intake report and candidate
+checkpoint. Re-open the archived bytes, recompute all recorded hashes
+and rerun the validator against the archived ledger/artifacts and
+predecessor; compare the complete report, not only the checkpoint.
+Record the archive manifest hash, reviewer disposition and access
+controls independently. Publish the candidate digest and archive
+reference only via atomic compare-and-swap against the exact predecessor
+pin and sequence. If the comparison fails, retain the losing proposal as
+a non-current archive, retrieve the new latest pin, reconcile cumulative
+incidents and revalidate; never overwrite the winning pin. An archive
+failure blocks publication. Genesis initialization also requires atomic
+create-if-absent and independent review. Backup/restore must reconcile
+against the independently retained latest sequence/digest and never
+reset to genesis. This is an operational requirement, not an implemented
+CAS, trusted store, authentication, or rollback-resistance claim.
+Neither a valid checkpoint nor registry publication authorizes motion.

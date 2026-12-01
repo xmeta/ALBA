@@ -104,5 +104,12 @@ def main():
             a,b=(json.loads((t/f'web-{label}{suffix}').read_text()) for label in ('tracked','regenerated'))
             if a!=b:raise AssertionError('web relocation evidence mismatch '+suffix)
             print('PASS derived web relocation evidence: '+suffix)
+        for source,label in ((ROOT/'results','tracked'),(t/'results','regenerated')):
+            run('cad/elbow_torque_interfaces.py','--evidence-dir',source,
+                '--report',t/f'torque-{label}.json','--manifest',t/f'torque-{label}-manifest.json')
+        for suffix in ('.json','-manifest.json'):
+            a,b=(json.loads((t/f'torque-{label}{suffix}').read_text()) for label in ('tracked','regenerated'))
+            if a!=b:raise AssertionError('torque interface evidence mismatch '+suffix)
+            print('PASS derived torque interface evidence: '+suffix)
 
 if __name__=='__main__': main()

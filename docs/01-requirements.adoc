@@ -1,0 +1,88 @@
+== 要求仕様と最適化軸
+
+=== 最適化目的
+
+「最強」を単一の最大速度・最大可搬質量として定義しない。本機のprimary objectiveは次式で表す。
+
+[stem]
+++++
+J = \frac{m_{payload,HD}}{m_{moving\ arm}}
+++++
+
+ただし以下をhard constraintとする。
+
+* reach 440 mm
+* high-dynamic payload 3.0 kg + nominal tool 0.15 kg
+* medium-speed payload 5.0 kg + nominal tool 0.15 kg
+* moving-arm mechanical mass target <= 0.55 kg (CAD未確定; preliminary 0.50 kg + 0.05 kg reserve)
+* high-dynamic benchmark: 60 deg / 0.50 s
+* medium benchmark: 60 deg / 0.65 s
+* equivalent transmission torsional stiffness > 5 kNm/rad
+* first torsional mode > 120 Hz target
+* backdrive torque < 0.4 Nm target
+* guarded-performance TCP ceiling 5 m/s
+* joint-side absolute sensing
+* no moving J2 motor mass
+* passive holding support without relying on motor current for the payload majority term
+
+したがって目標比は
+
+[stem]
+++++
+\frac{3.0}{0.55}=5.45,\qquad
+\frac{5.0}{0.55}=9.09
+++++
+
+である。
+
+=== 性能モード
+
+[cols="2,2,4"]
+|===
+|Mode |Payload |用途
+|High Dynamic |3.0 kg |高速pick/place、研究用dynamic manipulation
+|Medium |5.0 kg |速度を抑えた搬送、保持、位置決め
+|Teach/Impedance |条件依存 |低速direct teaching、接触作業
+|Performance |条件依存 |guarded cell内で最大性能を使用
+|===
+
+人体協働性はbackdrivabilityから自動的に導出しない。高速モードと人協働モードを明確に分離する。
+
+=== 連続デューティ要求
+
+単発軌道だけで熱性能を評価しない。最低限、以下をcontinuous qualification dutyとする。
+
+.High-Dynamic thermal duty
+* payload: 3.0 kg + tool 0.15 kg
+* 0 -> 60 deg: 0.50 s minimum-jerk
+* endpoint dwell: 1.00 s
+* 60 -> 0 deg: 0.50 s minimum-jerk
+* endpoint dwell: 1.00 s
+* 20 cycles/min
+
+.Medium thermal duty
+* payload: 5.0 kg + tool 0.15 kg
+* 0 -> 60 deg: 0.65 s
+* endpoint dwell: 2.35 s
+* return: 0.65 s
+* endpoint dwell: 2.35 s
+* 10 cycles/min
+
+各試験は25 +/- 5 degC ambientで最低45分、かつstator温度上昇率が10分あたり0.5 degC未満の状態を20分継続するまで行う。thermal derating、encoder fault、belt slip、接着部ずれ、異常振動を許容しない。
+
+=== 性能主張の扱い
+
+* 「5 m/s」はguarded performance ceilingであり、常用速度保証ではない。
+* 「3 kg / 0.50 s」はrigid-body nominal benchmarkであり、releaseには柔軟系・熱・belt capacity gateの通過を要する。
+* 最大payload、最大速度、最大加速度を同時達成できるとは仮定しない。
+
+=== Quantified manufacturability constraints
+
+* primary-pulley pitch-circle clearance >=5 mm (both drives)
+* ZFL virtual anchor minimum separation >=20 mm over payload 0--5 kg
+* remote-belt vs spar proxy clearance >=3 mm, subject to 3D CAD and dynamic vibration clearance
+* load-side base brakes >=25 Nm/axis static rating (intact belts)
+* motor-speed software ceiling >=application requirement but <=12.566 rad/s/link baseline
+* peak 48V bus electrical draw cap 2.6 kW in controller supervisor
+
+現時点では4 DoF以上への転用や危険区域外での高速人協働性能を仕様に含めない。

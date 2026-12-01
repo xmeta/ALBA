@@ -1,0 +1,133 @@
+[arm]
+L1 = 0.24
+L2 = 0.20
+m1 = 0.26
+m2 = 0.24
+c1 = 0.12
+c2 = 0.10
+I1 = 0.0001248
+I2 = 0.0000800
+tool_mass = 0.15
+moving_arm_mass_target = 0.55
+
+[motor]
+rated_torque = 4.0
+peak_torque = 12.0
+rated_speed_rpm = 2000.0
+no_load_speed_rpm = 2550.0
+rotor_inertia = 0.000529
+motor_constant = 0.53
+kt = 0.2
+rated_current = 20.0
+peak_current = 62.0
+
+[drive]
+N1 = 3.0
+N2 = 2.5
+efficiency = 0.95
+extra_inertia1 = 0.0020
+extra_inertia2 = 0.0040
+
+[belts]
+pitch = 0.005
+primary_small_teeth = 30
+j1_large_teeth = 90
+j2_large_teeth = 75
+remote_teeth = 44
+j1_length = 0.535
+j2_length = 0.500
+remote_length = 0.700
+remote_center = 0.240
+primary_width = 0.025
+remote_width = 0.025
+slack_fraction_low = 0.10
+slack_fraction_high = 0.30
+primary_proof_reaction = 1500.0
+remote_proof_reaction = 2000.0
+minimum_teeth_in_mesh = 10.0
+
+[balancer]
+payload_compensation_fraction = 0.95
+spring_rate1 = 5000.0
+spring_rate2 = 5000.0
+moving_anchor_radius1 = 0.060
+moving_anchor_radius2 = 0.060
+carriage_max = 0.070
+spring_pack_proof_force = 900.0
+
+[power]
+bus_nominal_voltage = 48.0
+bus_max_voltage = 50.4
+controller_max_voltage = 54.0
+inverter_efficiency = 0.95
+continuous_power = 2000.0
+pulse_power = 2600.0
+continuous_current = 45.0
+pulse_current = 60.0
+main_fuse_current = 60.0
+regen_sink_power = 1500.0
+
+[duty]
+hd_payload = 3.0
+hd_move_deg = 60.0
+hd_move_time = 0.50
+hd_dwell_time = 1.00
+hd_cycles_per_min = 20.0
+medium_payload = 5.0
+medium_move_deg = 60.0
+medium_move_time = 0.65
+medium_dwell_time = 2.35
+medium_cycles_per_min = 10.0
+thermal_min_duration_min = 45.0
+thermal_slope_limit_c_per_10min = 0.5
+ambient_nominal_c = 25.0
+ambient_tolerance_c = 5.0
+
+[joint]
+q2_min_deg = -150.0
+q2_max_deg = 150.0
+cable_flex_life_cycles = 1000000
+
+[bond]
+provisional_average_shear_allowable_mpa = 5.0
+coupon_min_rt_mpa = 10.0
+coupon_mean_rt_mpa = 12.0
+conditioned_retention_fraction = 0.70
+bond_overlap_mm = 40.0
+thermal_cycle_count = 100
+humidity_hours = 168.0
+
+[targets]
+equivalent_torsional_stiffness = 5000.0
+first_torsional_mode_hz = 120.0
+backdrive_torque = 0.4
+hd_payload_to_moving_mass = 5.45
+medium_payload_to_moving_mass = 9.09
+dynamic_tcp_rms_target_m = 0.0010
+dynamic_tcp_peak_target_m = 0.0030
+dynamic_settling_target_s = 0.15
+
+[benchmark]
+payload = 3.0
+move_deg = 60.0
+move_time = 0.5
+
+[geometry]
+# Pitch circle clearance is necessary but not sufficient for 3D non-interference.
+primary_pitch_circle_clearance_min = 0.005
+virtual_anchor_min_gap = 0.020
+link_belt_separation_min = 0.003
+upper_spar_center_offset = 0.018
+upper_spar_radius = 0.010
+remote_belt_radial_thickness = 0.0036
+
+[holding_brakes]
+# Load-side base brakes; only effective with intact belt paths.
+phi1_static_rated_Nm = 25.0
+phi2_static_rated_Nm = 25.0
+
+[limits]
+link_absolute_speed_rad_s = 12.566370614359172
+minimum_bus_voltage = 40.0
+# hard instantaneous electric draw ceiling; dynamic control must respect this.
+peak_total_bus_power_W = 2600.0

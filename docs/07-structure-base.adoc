@@ -1,0 +1,102 @@
+== CFRP構造、接合、ベース
+
+=== Moving structure
+
+Upper arm:
+
+* CFRP tube OD20 / ID18 x2
+* span 240 mm
+* chordsを主曲げ方向に離して配置
+* CFRP shear websでclosed box化
+
+Forearm:
+
+* CFRP tube OD18 / ID16 x2
+* span 200 mm
+* lightweight closed section
+
+J2 remote beltはpulley pitch radiusのため運動面内でtube chord外側を通る。end-effector harnessは別のprotected central channelへ配置し、belt/wiring干渉を防ぐ。
+
+=== CFRP - 7075 bonded joints
+
+接着剤baselineはtoughened structural epoxy、例として3M Scotch-Weld DP420 Black classとする。ただしvendor datasheet shear strengthをそのままdesign allowableに使用しない。
+
+initial sizing用provisional average shear allowable:
+
+[stem]
+++++
+\tau_{allow,provisional}=5\;MPa
+++++
+
+OD20 mm、overlap 40 mmの名目接着面積は
+
+[stem]
+++++
+A=\pi DL\approx2513\;mm^2
+++++
+
+なので平均せん断だけなら12.6 kN相当となる。しかし実接合ではpeel/free-edge stress、CFRP interlaminar failure、surface preparationが支配し得るため、この値をjoint ratingには使わない。
+
+=== Coupon qualification
+
+production processと同一のCFRP、7075、表面処理、bond-line spacer、adhesive cureを使う。
+
+minimum prototype acceptance:
+
+* room-temperature individual coupon >= 10 MPa apparent lap-shear
+* RT coupon mean >= 12 MPa
+* thermal conditioning後strength retention >= 70%
+* humidity conditioning後strength retention >= 70%
+* no adhesive-interface contamination or cohesive void indication
+
+conditioning baseline:
+
+* -10 to +60 degC thermal cycle: 100 cycles
+* 60 degC / 90%RH: 168 h
+
+最終design allowableはcoupon populationとfailure modeから更新し、provisional 5 MPaを超えて引き上げる場合は統計的根拠を必要とする。
+
+=== Joint FEA criteria
+
+FEAでは平均接着せん断だけでなく以下を確認する。
+
+* bond-line peel/free-edge stress
+* 7075 bearing stress / local yielding
+* CFRP tube ovalization
+* end-block prying
+* belt eccentricityによるtorsion
+* bearing seat deformation
+
+primary proof load 1.5 kN、remote J2 proof load 2.0 kNを使用する。
+
+=== Base architecture
+
+RO100 Lite class drawing envelopeはphi108.3 x 28 mmをbaselineとする。2基はcoaxial sandwichを避け、staggered arrangementでbase backboneへ搭載する。
+
+base backboneは次を兼用する。
+
+* motor cartridge structural support
+* shoulder spindle support
+* heat spreader
+* belt guard attachment datum
+
+plate thicknessは10--15 mmを固定値とせず、bearing-seat deformationとmotor air-gap alignmentを含むFEAで決定する。
+
+=== Nominal mass and inertia budget
+
+計算用仮質量を上腕0.26 kg、前腕0.24 kgとし、moving-arm構造質量は0.50 kgとする。0.55 kgは予算上限目標であり、CAD検証済み値ではない。
+
+モータ以外の非点質量成分の補正用に
+
+[stem]
+++++
+J_{extra,1}=0.0020\;kg\,m^2,\qquad J_{extra,2}=0.0040\;kg\,m^2
+++++
+
+の保守的proxyを置く。これは実測またはCAD mass-propertiesによる確定値ではない。更新時にはリンクCOM周り慣性との二重計上を防ぐため部品別慣性台帳を作る。
+
+=== Remote belt and twin-spar geometric conflict risk
+
+44T pulley pitch radiusは35.01 mm。上腕tube centersが運動面で±18 mm、tube外径20 mmならtube envelope半幅は28 mm。remote beltの直線spanはpitch半径約±35 mm近傍を通るため、tubeより外側にある。**beltがchord間のcentral neutral-channel内へ完全収納されるとは主張しない。**
+
+belt thickness約3.6 mmを保守的に内側へ見込むと、pitch-circle based clearance proxyは約3.4 mmにすぎない。pulley flange、web、belt vibration、bond filletを含む3D sweepで検証する。

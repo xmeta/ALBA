@@ -1,0 +1,12 @@
+constraint,measurement,unit,validation_scope
+J1_primary.center_m,0.10661844359814907,m,2D pitch-circle necessary screening
+J1_primary.pitch_circle_clearance_m,0.011125477743011855,m,2D pitch-circle necessary screening
+J1_primary.teeth_in_mesh,10.565954875997257,teeth,2D pitch-circle necessary screening
+J2_primary.center_m,0.11302837962741552,m,2D pitch-circle necessary screening
+J2_primary.pitch_circle_clearance_m,0.029472034504170463,m,2D pitch-circle necessary screening
+J2_primary.teeth_in_mesh,11.92152778346049,teeth,2D pitch-circle necessary screening
+remote_spar.2D_clearance,0.0034140874802169804,m,2D proxy only; CAD required
+balancer_axis1.min_distance,0.022722,m,ideal full angular and payload range
+brake_axis1.static_margin,1.9236261923404592,x,intact belt only
+balancer_axis2.min_distance,0.028934999999999992,m,ideal full angular and payload range
+brake_axis2.static_margin,2.4178557681334345,x,intact belt only

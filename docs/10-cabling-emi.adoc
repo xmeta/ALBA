@@ -1,0 +1,67 @@
+== 配線、ケーブル疲労、EMI
+
+=== 基本方針
+
+motors/controllersがbase固定であるため、大電流3-phase motor wiringをmoving armへ通さない。moving harnessには主に以下を収容する。
+
+* elbow joint encoder
+* end-effector power
+* end-effector data
+* optional force/tactile/tool sensors
+
+=== Shoulder routing
+
+baseから上腕へは、shoulder hollow spindleまたはjoint center近傍のprotected conduitを通す。
+
+* primary/remote belt tooth zoneへ露出させない
+* belt guardと独立したstrain reliefを持つ
+* conductor bundleをbearing rotating surfaceへ接触させない
+* service loopはjoint neutral axis近傍へ配置
+
+=== Upper-arm routing
+
+CFRP twin-spar間のprotected central channelを使用する。
+
+* J2 belt spanからmechanical separatorを設ける
+* inspection可能
+* harness質量をmoving mass model/CADへ含める
+* sharp CFRP edgesにはgrommet/linerを設ける
+
+=== Elbow service loop
+
+baselineは有限回転jointとする。
+
+* q2 mechanical range: -150 to +150 deg baseline
+* controlled loop radiusをCAD上で定義
+* cable manufacturer minimum dynamic bend radiusを下回らない
+* pulley/belt/hard-stopのpinch zoneへ入らない
+* rotating and fixed sidesの両側にstrain relief
+
+連続回転が必要になった場合はservice loopを延長して代用せず、slip ring / rotary electrical interfaceを別設計する。
+
+=== Cable qualification
+
+moving cableはhigh-flex robotic cableを使用し、選定したbend radiusとfull joint amplitudeで
+
+[stem]
+++++
+N_{flex}\ge10^6\;cycles
+++++
+
+をqualification requirementとする。
+
+試験後に以下を満たす。
+
+* conductor resistance drift within specified engineering tolerance
+* insulation failureなし
+* jacket crack/abrasionなし
+* encoder CRC / communication error増加なし
+* intermittent openなし
+
+=== EMI / grounding
+
+* encoder/differential dataとtool powerを可能な限り分離
+* shielded differential interfaceを優先
+* shield termination方針をsystem schematicで一意化
+* motor/controller high-dV/dt loopはbase内で最短化
+* encoder ground returnをmotor phase current returnと共有しない

@@ -1,0 +1,105 @@
+== Payload-Adaptive Passive Balancer
+
+=== 目的
+
+balancerはpayload gravityの95%のみをnominal targetとして支持する。
+
+* link self-weightはactive modelへ残す
+* tool 0.15 kgはactive modelへ残す
+* friction/hysteresisはactive residualへ残す
+* payload estimate errorはmotor torqueで吸収する
+
+これにより機構を過度に複雑化しない。
+
+=== Hidden-free-length emulator
+
+理想zero-free-length relationを実在引張ばねへ直接要求しない。実ばねのfree lengthをbase内に格納し、low-friction guide pulley/string routingでvirtual anchor Bから見た等価変位を作る。
+
+virtual anchor Bはjoint centerそのものではなく、joint center Oからoffset bを持つ。moving anchor Aはradius aに置く。
+
+ideal geometryでは
+
+[stem]
+++++
+\tau_s=kab\cos\phi
+++++
+
+となる向きを選ぶ。
+
+=== Adaptive anchor
+
+nominal:
+
+* k1=k2=5000 N/m
+* a1=a2=60 mm
+* carriage stroke 0--70 mm
+* payload compensation fraction rho=0.95
+
+5 kg payloadでは
+
+* b1 approximately 37.28 mm
+* b2 approximately 31.07 mm
+
+となる。
+
+=== Carriage drive and lock
+
+carriageはlow-lead trapezoidal screwで低速調整する。ただしscrew frictionのみを安全保持に使用しない。
+
+必須:
+
+* spring-applied / power-released mechanical clamp
+* clamp locked state sensor
+* carriage position sensor
+* mechanical end stops
+* low-speed adjustment only
+
+=== Adjustment sequence
+
+. armをguarded calibration poseへ移動
+. joint motorsがgravity residualをactive hold
+. performance mode inhibit
+. clamp locked confirmation
+. clamp release actuator energize
+. lock-open confirmation後のみcarriage motion
+. target bへ低速移動
+. motion stop
+. release actuator de-energize -> clamp spring-engage
+. lock-closed confirmation
+. payload residual identification
+. performance mode再許可
+
+=== Power loss during adjustment
+
+電源・logic・communicationsのいずれを喪失しても、release actuatorはde-energizeされ、clampはspring forceでengageする。
+
+low-lead screwはclamp engagementまでのsecondary restraintとする。
+
+再起動後はbalancer stateを未知として扱い、carriage position、clamp state、payload estimateを再検証するまで高速動作を禁止する。
+
+=== Anchor proximity constraint
+
+理想仮想ばね長は
+
+[stem]
+++++
+l=\sqrt{a^2+b^2-2ab\cos(\phi-\beta)}
+++++
+
+である。全許容payloadと全joint poseにわたる保守的な必要条件として
+
+[stem]
+++++
+\min_{\phi,m_p}|AB|\ge20\;mm
+++++
+
+を設定する。全角範囲を想定すれば stem:[\min |AB|=|a-b|] であり、payload連続域中に stem:[a=b] を通過する配置は棄却する。
+
+本設計では最大5kgで
+
+* J1: stem:[b_1=37.28] mm、最短アンカー距離22.72 mm
+* J2: stem:[b_2=31.07] mm、最短アンカー距離28.93 mm
+
+となる。ばね力の最大理想値はJ1約486 N、J2約455 N。spring pack / cable guide / clampのproof targetを900 N/axis以上とする。
+
+IMPORTANT: 20 mmは仮想アンカー点同士の必要最小距離であり、有限径プーリー・端末金具・摩擦・ケーブル交差を含む3D非干渉保証ではない。pulley guide, termination geometry, travel stopsとともにCADで必ず検証する。

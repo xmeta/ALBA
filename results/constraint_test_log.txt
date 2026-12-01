@@ -1,0 +1,20 @@
+test_brakes_cover_full_unbalanced_static_gravity (test_constraints.ConstraintTests.test_brakes_cover_full_unbalanced_static_gravity) ... ok
+test_geometry_margin_not_merely_no_pitch_overlap (test_constraints.ConstraintTests.test_geometry_margin_not_merely_no_pitch_overlap) ... ok
+test_infeasible_weak_spring_full_payload_range_fails (test_constraints.ConstraintTests.test_infeasible_weak_spring_full_payload_range_fails) ... ok
+test_intersecting_primary_sprockets_fail (test_constraints.ConstraintTests.test_intersecting_primary_sprockets_fail) ... ok
+test_motor_speed_shapes (test_constraints.ConstraintTests.test_motor_speed_shapes) ... ok
+test_nominal_geometry_passes (test_constraints.ConstraintTests.test_nominal_geometry_passes) ... ok
+test_power_limit_derates_on_low_bus_voltage (test_constraints.ConstraintTests.test_power_limit_derates_on_low_bus_voltage) ... ok
+test_regen_sink_limit (test_constraints.ConstraintTests.test_regen_sink_limit) ... ok
+test_remote_belt_spar_projection_rejects_clearance (test_constraints.ConstraintTests.test_remote_belt_spar_projection_rejects_clearance) ... ok
+test_rotor_acceleration_power_model_separated (test_constraints.ConstraintTests.test_rotor_acceleration_power_model_separated) ... ok
+test_speed_limit_blocks_unbounded_command (test_constraints.ConstraintTests.test_speed_limit_blocks_unbounded_command) ... ok
+test_spring_proof_margin (test_constraints.ConstraintTests.test_spring_proof_margin) ... ok
+test_torque_velocity_power_identification (test_constraints.ConstraintTests.test_torque_velocity_power_identification) ... ok
+test_total_bus_power_cap_blocks_high_power_command (test_constraints.ConstraintTests.test_total_bus_power_cap_blocks_high_power_command) ... ok
+test_transmission_energy_dissipation_nonnegative (test_constraints.ConstraintTests.test_transmission_energy_dissipation_nonnegative) ... ok
+
+----------------------------------------------------------------------
+Ran 15 tests in 0.005s
+
+OK

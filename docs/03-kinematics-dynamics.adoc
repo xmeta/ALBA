@@ -1,0 +1,122 @@
+== 運動学と完全動力学
+
+=== Forward kinematics
+
+[stem]
+++++
+x=L_1\cos\phi_1+L_2\cos\phi_2
+++++
+
+[stem]
+++++
+z=L_1\sin\phi_1+L_2\sin\phi_2
+++++
+
+Jacobianは
+
+[stem]
+++++
+J(\phi)=
+\begin{bmatrix}
+-L_1\sin\phi_1 & -L_2\sin\phi_2\\
+ L_1\cos\phi_1 &  L_2\cos\phi_2
+\end{bmatrix}.
+++++
+
+=== 慣性行列
+
+payloadとtoolの合計tip massを
+
+[stem]
+++++
+m_t=m_p+m_{tool}
+++++
+
+とする。
+
+[stem]
+++++
+M_\phi=
+\begin{bmatrix}
+A & H\cos(\phi_1-\phi_2)\\
+H\cos(\phi_1-\phi_2) & B
+\end{bmatrix}
+++++
+
+ここで
+
+[stem]
+++++
+A=I_1+m_1c_1^2+(m_2+m_t)L_1^2+N_1^2J_m+J_{extra,1}
+++++
+
+[stem]
+++++
+B=I_2+m_2c_2^2+m_tL_2^2+N_2^2J_m+J_{extra,2}
+++++
+
+[stem]
+++++
+H=m_2L_1c_2+m_tL_1L_2.
+++++
+
+したがって重力は分離しても、off-diagonal inertia termは残る。
+
+=== Coriolis / centrifugal term
+
+[stem]
+++++
+h(\phi,\dot\phi)=
+\begin{bmatrix}
+H\sin(\phi_1-\phi_2)\dot\phi_2^2\\
+-H\sin(\phi_1-\phi_2)\dot\phi_1^2
+\end{bmatrix}.
+++++
+
+=== Gravity
+
+[stem]
+++++
+g_\phi=
+\begin{bmatrix}
+g[m_1c_1+(m_2+m_t)L_1]\cos\phi_1\\
+g[m_2c_2+m_tL_2]\cos\phi_2
+\end{bmatrix}.
+++++
+
+payload-only balancerは
+
+[stem]
+++++
+\tau_b=\rho
+\begin{bmatrix}
+m_pgL_1\cos\phi_1\\
+m_pgL_2\cos\phi_2
+\end{bmatrix},\quad \rho=0.95
+++++
+
+をnominal targetとする。
+
+=== Inverse dynamics
+
+command output torqueは
+
+[stem]
+++++
+u=M_\phi\ddot\phi+h+g_\phi-\tau_b+u_{fb}+u_{friction}
+++++
+
+とする。
+
+rigid-body feed-forwardは1 kHz nominalで評価するが、実機servo bandwidthはFRFで得た最初のelastic modeより十分低く設定する。
+
+=== Cartesian effective mass
+
+衝突方向unit vector nに対して
+
+[stem]
+++++
+m_{eff}=\frac{1}{n^TJM^{-1}J^Tn}
+++++
+
+を使う。単一の「衝突等価質量」ではなく、姿勢・方向依存量として扱う。

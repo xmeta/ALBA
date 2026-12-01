@@ -1,0 +1,66 @@
+ALBA-2 nominal numerical summary
+================================
+Optimization axis
+  high-dynamic payload / moving-arm-mass target: 5.45
+  medium payload / moving-arm-mass target:        9.09
+
+Motor output rated torque [Nm]: J1=11.400, J2=9.500
+Motor output peak torque  [Nm]: J1=34.200, J2=28.500
+
+3 kg + 0.15 kg tool, 60 deg / 0.50 s
+  output peak [Nm]: 10.349, 7.902
+  motor peak  [Nm]: 3.629, 3.325
+  motor RMS   [Nm]: 2.273, 2.134
+  phase-current peak [A]: 18.15, 16.63
+  estimated DC-bus peak draw: 126.0 W / 2.63 A @ 48 V
+  estimated DC-bus peak regen: -12.0 W / -0.25 A
+
+5 kg + 0.15 kg tool, 60 deg / 0.65 s
+  output peak [Nm]: 10.023, 7.726
+  motor peak  [Nm]: 3.516, 3.252
+  motor RMS   [Nm]: 2.174, 2.057
+  phase-current peak [A]: 17.58, 16.26
+  estimated DC-bus peak draw: 110.9 W / 2.31 A
+
+Power-system envelope
+  two motors at simultaneous rated torque & rated speed, first-order estimate:
+    bus power: 1877.6 W
+    bus current @ 48 V: 39.1 A
+  required bus continuous: >= 2000 W / 45 A
+  required short pulse:    >= 2600 W / 60 A
+  NOTE: motor phase current is not DC-bus current. Total power cap is enforced in the commanded torque-speed envelope.
+
+Primary belt geometry / peak load envelope
+  small sprocket: 30T
+  J1: 30T:90T, belt 5MGT-535-25
+    center distance [mm]: 106.62
+    small-sprocket teeth in mesh: 10.57
+    pitch-circle clearance [mm]: 11.13
+  J2 primary: 30T:75T, belt 5MGT-500-25
+    center distance [mm]: 113.03
+    small-sprocket teeth in mesh: 11.92
+    pitch-circle clearance [mm]: 29.47
+  primary Te at 12 Nm motor [N]: 502.7
+  primary shaft-reaction sensitivity [N]: 603.2-804.2
+  exact tooth/root capacity release status: OPEN -- manufacturer sizing required.
+
+J2 remote belt
+  44T:44T, 700-5MGT-25, C=240 mm
+  Te at 28.5 Nm [N]: 814.0
+  shaft-reaction sensitivity [N]: 976.7-1302.3
+  NOTE: force envelopes are not installation-tension prescriptions.
+
+Balancer at 5 kg payload
+  virtual anchor b [mm]: J1=37.28, J2=31.07
+  ideal maximum spring force [N]: J1=486.4, J2=455.3
+  conservative full-payload-range anchor minimum gap [mm]: J1=22.72, J2=28.93
+  base load-side brakes [Nm]: J1=25.0, J2=25.0; unbalanced gravity [Nm]: [12.996 10.34 ]
+
+Cyclic thermal qualification targets (model only; bench thermal saturation is authority)
+  HD: 20.0 cycles/min; motor RMS 1.335/1.237 Nm; avg Cu 6.34/5.45 W
+  Medium: 10.0 cycles/min; motor RMS 1.078/0.986 Nm; avg Cu 4.14/3.46 W
+
+CFRP/Al bond initial-sizing reference
+  20 mm OD x 40 mm overlap, provisional 5.0 MPa average shear:
+  nominal average-shear capacity per tube = 12.6 kN
+  NOTE: coupon qualification and peel/free-edge FEA govern; this is not an adhesive guarantee.

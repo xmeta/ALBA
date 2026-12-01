@@ -1,0 +1,54 @@
+= ALBA-2 engineering reference package
+
+== Purpose
+
+Design source for a 440-mm vertical-planar 2R absolute-link-balanced arm. The design is a bench/prototype reference, **not** a fabrication release or safety certification. Physical release gates remain OPEN until independently documented evidence is available.
+
+== Key engineering parameters
+
+* Absolute-link coordinates phi1=q1, phi2=q1+q2.
+* RO100-class frameless BLDC x2 in base; primary ratios 3.0:1 / 2.5:1.
+* J1 primary: 30T:90T, 5MGT-535-25, C about 106.62 mm.
+* J2 primary: 30T:75T, 5MGT-500-25, C about 113.03 mm.
+* J2 remote: 44T:44T, 5MGT-700-25, C=240 mm.
+* Payload-only gravity balancing at 95%, ideal effective spring k=5000 N/m and a=60mm.
+* 25 Nm independent normally-applied static holding brakes on phi1 and phi2 base output hubs; effective only with intact belts.
+* Full-load geometric anchor min separation 22.72 mm / 28.93 mm; finite parts CAD validation still OPEN.
+* m1=0.26 kg / m2=0.24 kg nominal proxies plus extra joint inertia 0.002/0.004 kgm²; NOT CAD-frozen.
+
+== Package contents
+
+* `ALBA-2.adoc` + `docs/`: standalone integrated engineering specification
+* `config/nominal.toml`: all reference parameters and constraint values
+* `simulation/alba2_model.py`: 2R model, exact open-belt geometry, power/loss mapping
+* `simulation/constraint_report.py`: 2D constraints as JSON/CSV
+* `simulation/test_constraints.py`: negative-case and energy-balance tests
+* `simulation/test_model.py`: baseline regression tests
+* `simulation/run_all.py`: numerical analysis and thermal-duty outputs
+* `simulation/optimize_balancer.py`, `optimize_drive.py`: bounded design sweeps
+* `results/`: generated evidence, test logs, hardware release status
+* `bom/bom.csv`: materials and critical gate dependencies
+
+== Reproduce
+
+Requires Python 3.11+ and numpy.
+
+[source,shell]
+----
+cd simulation
+python -m unittest discover -p 'test_constraints.py' -v
+python test_model.py
+python constraint_report.py
+python run_all.py
+python optimize_balancer.py
+python optimize_drive.py
+----
+
+Optional Asciidoctor build:
+
+[source,shell]
+----
+./scripts/build.sh
+----
+
+No test replaces full 3D CAD collision checking, vendor belt ratings or power-loss safety validation.

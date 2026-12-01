@@ -1,0 +1,93 @@
+== アクチュエータと伝達
+
+=== Motor baseline
+
+baselineはCubeMars RO100 KV55 Lite class raw BLDCを2基とする。
+
+* 48 V class
+* rated torque 4 Nm
+* peak torque 12 Nm
+* rated speed 2000 rpm
+* kt = 0.2 Nm/A
+* rated phase current 20 A
+* peak phase current 62 A
+* rotor inertia 5290 g.cm^2
+* mass 525 g
+* drawing envelope phi108.3 x 28 mm
+* Hall sensorなし
+* internal temperature sensorなし
+
+購入時にはmanufacturer drawing revisionをfreezeし、incoming inspectionで外径、厚み、mounting interface、rotor/stator clearanceを実測する。
+
+=== Reduction ratios
+
+[stem]
+++++
+N_1=3.0,\qquad N_2=2.5
+++++
+
+とする。
+
+伝達効率nominal eta=0.95とするとoutput rated torqueは
+
+[stem]
+++++
+\tau_{1,r}=4\times3\times0.95=11.4\;Nm
+++++
+
+[stem]
+++++
+\tau_{2,r}=4\times2.5\times0.95=9.5\;Nm.
+++++
+
+peakは34.2 Nm / 28.5 Nmである。
+
+=== Primary synchronous drives
+
+小プーリーは共通30Tとする。
+
+.J1
+* 30T : 90T = 3.0:1
+* 5MGT-535-25 nominal
+* center distance approximately 106.62 mm
+* small-pulley mesh approximately 10.57 teeth
+
+.J2 primary
+* 30T : 75T = 2.5:1
+* 5MGT-500-25 nominal
+* center distance approximately 113.03 mm
+* small-pulley mesh approximately 11.92 teeth
+
+小プーリー大型化は24T案よりpeak effective belt tensionを約20%低下させ、mesh数も増やす。
+
+=== Remote J2
+
+* 44T : 44T = 1:1
+* center distance 240 mm
+* 5MGT-700-25
+
+同径プーリーのopen-belt geometryでは
+
+[stem]
+++++
+L=2C+z p=2(240)+44(5)=700\;mm
+++++
+
+となる。
+
+=== Motor cartridge
+
+raw motorは単なる板への取り付けではなくcartridge化する。
+
+* independent preloaded bearing pair
+* rotor/stator concentricity controlled by machined datums
+* housing as structural load path and heat spreader
+* encoder mount independent of removable belt guard
+* radial proof load >= 1.5 kN
+* motor cartridge replacement without disturbing arm alignment target
+
+=== Geometric packaging rule
+
+J1 90Tプーリーのpitch diameterは約143.24 mm、J2 75Tプーリーは約119.37 mmである。平面スクリーニングでは両プーリーのpitch-circle clearanceを最低5 mm確保する。正確な歯先・flange・ベルト幅方向の干渉判定は3D CADを正本とする。
+
+設計ソルバはプーリー間干渉が存在する組合せを無条件に棄却する。製造用CADでは軸受housingとモータcartridgeも含むclearance sweepを必須とする。

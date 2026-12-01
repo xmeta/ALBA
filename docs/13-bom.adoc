@@ -1,0 +1,10 @@
+== Concept BOM
+
+BOMの機械可読正本は次をincludeする。
+
+[format="csv",options="header"]
+|===
+include::../bom/bom.csv[]
+|===
+
+`candidate`部品は購入確定ではない。メーカー寸法、供給性、実測性能、release gateを満たしてからfreezeする。

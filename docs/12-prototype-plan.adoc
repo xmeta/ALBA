@@ -1,0 +1,108 @@
+== Prototype Development Plan
+
+=== P0 -- Metrology and purchased-part freeze
+
+* RO100 incoming dimensions/runout
+* pulley/belt part revision freeze
+* encoder mounting stack-up
+* adhesive process coupons開始
+* cable bend-radius mock-up
+
+Exit: CAD modelをas-built dataへ更新。
+
+=== P1 -- Primary motor cartridge / belt bench
+
+最優先で実施する。
+
+* 30T small sprocket drive
+* actual 5MGT-25 belt/sprocket combination
+* manufacturer sizing record
+* installation sonic tension
+* continuous torque-speed thermal test
+* short peak torque proof
+* radial bearing load
+* belt tooth inspection
+* FRF / Ktheta
+
+Exit: primary Belt Capacity Release Gate closure。
+
+=== P2 -- Remote J2 transmission bench
+
+* 44T:44T / 700-5MGT-25
+* 240 mm span
+* actual CFRP/end-block fixture
+* tension / reaction / stiffness / resonance
+* cyclic belt fatigue
+
+=== P3 -- Structure and bonded joint
+
+* CFRP-7075 production coupons
+* environmental conditioning
+* end-block proof load
+* bonded upper arm structural proof
+* cable routing integration
+
+=== P4 -- Balancer bench
+
+* hidden-free-length emulator geometry
+* spring force/stroke map
+* friction/hysteresis map
+* carriage adjustment
+* spring-applied clamp
+* power-loss fault injection
+
+=== P5 -- Single-axis integrated tests
+
+各axis separately:
+
+* safe commutation startup
+* low-torque calibration mode
+* encoder disagreement detection
+* inverse dynamics residual
+* backdrive torque
+* thermal cycling
+
+=== P6 -- Unloaded 2DOF
+
+* absolute-link coordinate validation
+* cross-coupling identification
+* FRF
+* computed-torque feed-forward
+* cable full-range clearance
+
+=== P7 -- Payload calibration
+
+0, 1, 3, 5 kgで:
+
+* payload estimate
+* balancer anchor map
+* residual gravity
+* static deformation
+* effective mass samples
+
+=== P8 -- Dynamic and cyclic release
+
+順序:
+
+. 1 kg low speed
+. 3 kg reduced acceleration
+. 3 kg / 0.50 s benchmark
+. High-Dynamic 20 cycles/min thermal test
+. 5 kg reduced acceleration
+. 5 kg / 0.65 s benchmark
+. Medium 10 cycles/min thermal test
+
+各stepでrelease gatesを再確認する。前段failをsoftware gainだけで隠して次段へ進まない。
+
+=== Constraint screening before CAD release
+
+試験の前に `simulation/constraint_report.py` と `test_constraints.py` を実行し、少なくとも以下を通す。
+
+* primary open-belt pitch-circle clearance >= 5mm
+* primary small pulley mesh >= 10 teeth
+* balancer full payload-range minimum virtual-anchor distance >= 20mm
+* balancer spring proof load >= 1.5 times maximum ideal spring force
+* load-side brake static rating >= 1.5 times unbalanced full-load gravity
+* motor-speed and total bus power limits under programmed command
+
+これらはnecessary geometric/electrical screeningであり、3D CAD / maker sizing / proof testingの代わりではない。

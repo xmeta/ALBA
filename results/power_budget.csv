@@ -1,0 +1,6 @@
+case,bus_power_W,bus_current_A,note
+3kg_0.50s_peak_draw,126.00141492603032,2.6250294776256315,first-order dynamic estimate
+5kg_0.65s_peak_draw,110.87496868244,2.309895180884167,first-order dynamic estimate
+two_axis_simultaneous_rated,1877.6206831792504,39.117097566234385,rated torque and rated speed both axes
+required_continuous,2000.0,45.0,power-system requirement
+required_short_pulse,2600.0,60.0,power-system requirement

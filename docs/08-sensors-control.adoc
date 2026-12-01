@@ -1,0 +1,92 @@
+== センサ、コミュテーション、制御
+
+=== Encoder architecture
+
+各axisは最低2種類の位置情報を持つ。
+
+.Motor side
+* high-resolution rotor encoder
+* FOC commutation source
+* motor velocity source
+
+.Joint side
+* shoulder absolute encoder
+* elbow relative absolute encoder
+* absolute-link phi1/phi2を再構成
+
+joint sensingはAksIM-2 class off-axis absolute encoderをbaselineとする。
+
+=== Safe commutation startup state machine
+
+Hall-less raw motorを電源投入直後からtorque enableしてはならない。
+
+[source,text]
+----
+OFF
+  -> SAFE_INIT
+  -> ENCODER_SANITY
+  -> CALIBRATION_VALID
+  -> KINEMATIC_CROSSCHECK
+  -> ARMED_LOW_TORQUE
+  -> RUN
+----
+
+RUNへ進むためのminimum conditions:
+
+* commutation encoder health valid
+* stored calibration ID/hashがinstalled hardwareと一致
+* encoder offset range sanity
+* motor angleとjoint absolute angleのtransmission-consistency check通過
+* DC bus voltage valid
+* controller no-fault
+* E-stop clear
+* balancer clamps locked
+* startup motion inhibit clear
+
+不一致時はPWM/torqueをdisabledまたはsafe stop stateとし、automatic calibration motionを開始しない。
+
+=== Maintenance calibration mode
+
+encoder calibrationはguarded maintenance modeのみで実行する。
+
+* current <= 10% rated baseline
+* very low speed
+* hard-stopから離れた姿勢
+* operator enable / local interlock
+* calibration結果を書き込む前にjoint encoderとのcross-check
+
+=== Torque / state loops
+
+nominal hierarchy:
+
+* FOC/current loop: controller native high-rate loop
+* torque/current command: 2--5 kHz class
+* state estimation + inverse dynamics + impedance: 1 kHz nominal
+* trajectory generation: 200--500 Hz
+
+1 kHzはhard requirementではなくnominal implementation targetであり、measured FRFとlatencyから最終決定する。
+
+=== Belt elasticity as sensing
+
+[stem]
+++++
+\delta_i=\frac{\theta_{mi}}{N_i}-\phi_i
+++++
+
+を観測し、identified stiffness K_iから
+
+[stem]
+++++
+\hat\tau_i=K_i\delta_i
+++++
+
+をvirtual torque estimateとして使う。
+
+用途:
+
+* collision/anomaly detection
+* belt tooth-skip detection
+* impedance control補助
+* transmission health monitoring
+
+これは独立安全rated torque sensorの代替とはしない。

@@ -1,0 +1,97 @@
+== ベルト荷重、容量、共振
+
+=== 有効張力
+
+pulley torque tau、pitch radius rに対して
+
+[stem]
+++++
+T_e=T_1-T_2=\frac{|\tau|}{r}
+++++
+
+とする。
+
+30T / 5 mm pitchのpitch radiusは約23.87 mmで、motor peak 12 Nm時
+
+[stem]
+++++
+T_e\approx503\;N.
+++++
+
+44T remote pulleyへJ2 peak output 28.5 Nmを伝える場合は約814 Nである。
+
+=== Installation tensionを単純式で決めない
+
+禁止事項:
+
+[stem]
+++++
+T_{install}=T_e/2
+++++
+
+を普遍式として使用しない。
+
+初期張力はmanufacturer sizing、belt span、elasticity、service factor、sonic tension測定から決定する。解析コードのshaft reactionはlambda=T2/Teを0.1--0.3としたsensitivity envelopeであり、installation prescriptionではない。
+
+=== Mesh requirement
+
+nominal geometryではprimary小プーリーのmesh数を10歯以上とする。
+
+これは内部design targetであり、manufacturer capacity ratingの代替ではない。歯数、wrap、幅だけからpeak torqueの可否を宣言してはならない。
+
+=== Belt Capacity Release Gate
+
+High-Dynamic release前に以下を全て満たすこと。
+
+. 現行Gates DesignFlexまたはGates engineeringによるactual belt/sprocket combinationのdocumented sizing
+. continuous power / speed / duty cycleのrating確認
+. short-duration peak torque / shock service factorの確認
+. actual sprocket material、flange、tooth geometryの適合確認
+. installed tensionをsonic method等で記録
+. P1 benchでrated thermal dutyを通過
+. peak transient proof sequenceでtooth jump、ratcheting、permanent elongationがない
+
+simultaneous peak torqueとrated speedを不必要に同時要求するのではなく、実軌道から得たtorque-speed envelopeで評価する。
+
+=== Shaft reaction proof cases
+
+* primary motor cartridge: 1.5 kN radial proof
+* J2 remote shoulder/elbow structure: 2.0 kN proof
+
+proof値はnominal operating predictionそのものではなく、uncertaintyとassembly variationを含むstructural test caseである。
+
+=== Elasticity and resonance
+
+ベルト系をtwo-mass elastic drivetrainとして扱う。
+
+[stem]
+++++
+f_r\approx\frac{1}{2\pi}\sqrt{K_\theta\left(\frac{1}{J_m'}+\frac{1}{J_l}\right)}.
+++++
+
+release target:
+
+* measured equivalent K_theta > 5 kNm/rad
+* first torsional mode > 120 Hz target
+* operational position/impedance bandwidthは最初のelastic resonanceから十分離す
+
+P1/P3でFRFを実測し、simulation parameterを更新する。
+
+=== Physical feasibility gates
+
+2個のpulley pitch radiiを stem:[R,r]、shaft centerを stem:[C] とする。
+
+[stem]
+++++
+C-(R+r)\ge 5\;mm
+++++
+
+を平面設計上の保守的な必要条件とする。歯先、flange、bolt heads、shaft diametersを除外しているため、これを満たしても3D実装可能性を保証しない。
+
+ベルト長は外接線のexact pitch-circle式で計算し、半径差による近似式の誤差を測定可能な状態にする。nominal values:
+
+* J1 30T:90T / 5MGT-535-25: stem:[C\approx106.62] mm、pitch-circle clearance約11.13 mm
+* J2 30T:75T / 5MGT-500-25: stem:[C\approx113.03] mm、pitch-circle clearance約29.47 mm
+* J2 remote 44T:44T / 5MGT-700-25: stem:[C=240] mm
+
+なお、Gatesの正式容量選定は未完了であり、歯数12枚程度の噛み合いだけをもって許容最大トルクを主張しない。

@@ -1,0 +1,1 @@
+Nominal discrete ratios N1=3.0,N2=2.5 retained; candidates without pulley geometry verification are not manufacturable releases.

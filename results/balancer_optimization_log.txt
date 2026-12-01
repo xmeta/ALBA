@@ -1,0 +1,2 @@
+Best screening candidate: [np.float64(2400.0), np.float64(80.0), np.float64(58.246874999999996), np.float64(48.53906250000001), np.float64(331.79249999999996), np.float64(308.49375000000003), np.float64(21.753125000000004), 443.1628125]
+Finite pulley radius/cable fitting/CAD & empirical map still OPEN

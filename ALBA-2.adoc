@@ -1,0 +1,44 @@
+= ALBA-2: Absolute-Link Balanced Arm
+:doctype: book
+:toc: left
+:toclevels: 3
+:sectnums:
+:stem: latexmath
+:source-highlighter: highlight.js
+:experimental:
+:revnumber: 4.0
+
+[abstract]
+== 概要
+
+ALBA-2は、最大リーチ440 mmの2自由度垂直平面ロボットアームについて、**高ダイナミックpayload / moving-arm mass比**を主最適化軸としながら、逆駆動性、伝達剛性、熱余裕、保守性、製作可能性をhard constraintとして同時に満たすことを目的とする。
+
+中核はリンク絶対角
+
+[stem]
+++++
+\phi_1=q_1,\qquad \phi_2=q_1+q_2
+++++
+
+を物理的な駆動座標として採用し、2基のraw BLDCをベースへ固定したまま上腕・前腕の絶対角を独立駆動する構成である。この座標系では重力ポテンシャルを2個の1自由度項へ分離できる一方、慣性・Coriolis結合は省略せず完全2Rモデルに保持する。
+
+重力補償には実在ばねを理想zero-free-length springとして直接扱わず、pulley/stringによるhidden-free-length emulatorを使う。可変補償器はpayload重力の95%を受動支持し、リンク自重、ツール重量、残差、摩擦、動的結合はアクティブ制御へ残す。
+
+NOTE: 本書の性能値は設計目標、公称部品値、または数理モデルによる予測値である。製品保証値や安全認証値ではない。ベルト容量・初期張力・軸受寿命・接着強度・熱飽和・摩擦・共振・ZFL残差・配線疲労は実機試験を正本とする。未完のhardware release gateをシミュレーション結果のみで解除してはならない。
+
+include::docs/01-requirements.adoc[]
+include::docs/02-architecture.adoc[]
+include::docs/03-kinematics-dynamics.adoc[]
+include::docs/04-actuation-transmission.adoc[]
+include::docs/05-belt-loads.adoc[]
+include::docs/06-balancer.adoc[]
+include::docs/07-structure-base.adoc[]
+include::docs/08-sensors-control.adoc[]
+include::docs/09-power-thermal.adoc[]
+include::docs/10-cabling-emi.adoc[]
+include::docs/11-validation-safety.adoc[]
+include::docs/12-prototype-plan.adoc[]
+include::docs/13-bom.adoc[]
+include::docs/14-references.adoc[]
+include::docs/15-geometry-and-constraints.adoc[]
+include::docs/16-power-loss-and-load-path.adoc[]

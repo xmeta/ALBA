@@ -1,0 +1,82 @@
+== 検証、Safety Gate、FMEA
+
+=== Hardware release gates
+
+以下のOPEN gateを全て閉じるまでHigh-Dynamic performance releaseを行わない。
+
+[cols="3,2,5"]
+|===
+|Gate |Initial state |Closure evidence
+|Primary belt tooth/root capacity |OPEN |documented manufacturer sizing + bench proof
+|Remote J2 belt capacity/tension |OPEN |manufacturer sizing + sonic tension + proof
+|CFRP-7075 bond |OPEN |production coupon + conditioned coupon + proof
+|Motor cartridge |OPEN |radial proof + concentricity + thermal saturation
+|Transmission stiffness/mode |OPEN |FRF; Ktheta >5 kNm/rad; first mode target >120 Hz
+|Cable harness |OPEN |1,000,000 full-stroke cycles
+|Commutation startup |OPEN |fault-injection tests with no uncontrolled torque
+|Balancer power-loss |OPEN |spring-applied lock test under load
+|Cyclic thermal duty |OPEN |20 cpm / 10 cpm quasi-steady test
+|3D mechanical collisions |OPEN |pulley / CFRP / flange / hub / cable sweep
+|ZFL guide routing |OPEN |finite-size pulley / end fittings / cable wrapping proof
+|Load-side holding brakes |OPEN |power-off hold with intact transmission, 25 Nm each at absolute-axis output
+|Remote belt-break safety |OPEN |guarded-area containment or mechanical secondary retention
+|Dynamic TCP tracking |OPEN |loaded trajectory overshoot / settling criteria
+|Real torque-speed power capability |OPEN |motor, inverter, supply voltage and regen map
+|===
+
+=== FMEA: critical cases
+
+[cols="3,4,4,4"]
+|===
+|Failure |Hazard |Detection |Required response
+|Rotor encoder invalid at startup |unexpected torque/jark |health + joint cross-check |torque inhibit; maintenance fault
+|Encoder calibration mismatch |wrong commutation phase |calibration ID/hash + kinematic check |torque inhibit
+|J2 belt tooth jump |position error |dual encoder disagreement |controlled stop; latch fault
+|Primary belt break |loss of torque axis |encoder mismatch/current response |safe-stop request; base output brakes if path intact; guarded workspace and mechanical stops required
+|Balancer clamp releases unexpectedly |carriage motion / torque transient |lock sensor + position motion |low-speed stop; clamp de-energize
+|Power loss during balancer adjustment |carriage backdrive |power-loss inherent |spring-applied clamp engages; screw secondary restraint
+|Bus over-voltage on regen |controller damage |hardware voltage monitor |brake chopper / contactor strategy
+|Bus source current limit |voltage collapse |bus current/voltage |system power limiting
+|Remote J2 belt break |unrestrained elbow link fall |encoder mismatch / plausibility |base brake is insufficient; guarded cell or distal mechanical catch required
+|Whole-system power loss |unbalanced load fall |hardware power loss |both base load-side spring-applied brakes engage; safe with intact belts only
+|Cable enters belt |encoder/tool failure |guard/inspection; optional continuity |safe stop
+|Bond degradation |link misalignment/failure |inspection + proof interval |remove from service
+|===
+
+=== Proof-test philosophy
+
+proof testは「壊れなかった」だけを記録せず、pre/post measurementを取る。
+
+* joint zero shift
+* bearing drag
+* belt span frequency
+* Ktheta
+* encoder alignment
+* bonded-joint witness marks
+* cartridge runout
+
+permanent setまたはzero shiftがengineering thresholdを超えた場合はfailとする。
+
+=== Human safety
+
+backdrive torque、effective mass、impedance controlはrisk reduction要素だが、それだけでcollaborative robot safetyを宣言しない。guarded performance modeとteach modeをsoftware/hardware policyで分離する。
+
+=== Independent load-side brake boundary
+
+各base-fixed output hub (phi1 hub, phi2 shoulder transfer hub)にnormally-applied brakeを設ける。静的保持定格の初期目標は各25Nm（link-output座標）とする。5kg payloadでbalancerを完全失効させた水平姿勢のabsolute-axis gravityは約13.0Nm/10.34Nmであり、各25Nmは少なくとも1.5倍の静的余裕を持つ。
+
+IMPORTANT: J2 remote beltが切断されればshoulder transfer hubのbrakeはforearmを保持しない。遠隔ベルト切断まで安全を要求する用途では、elbow-local independent latch、tether、grounded guard等を追加する。base output brakeはその代替にならない。
+
+=== Static and dynamic accuracy are different
+
+5000 Nm/radの伝達剛性は10Nmで0.002radの撓みを許す。440mm reachで約0.88mmのuncompensated tip deviationに相当する。従ってstatic repeatability目標とは別に、3kg loaded motion中のdynamic TCP tracking RMS/peak error、overshoot、settling timeを実測Release Gateとする。
+
+=== Dynamic tracking acceptance target
+
+3 kg payload + 0.15 kg tool、60 deg / 0.50 s benchmarkについて、初期設計目標を次とする。
+
+* 2D TCP tracking error RMS <=1.0 mm
+* peak TCP tracking deviation <=3.0 mm
+* after movement ends, settle within 0.5 mm in <=0.15 s
+
+これらは現時点で実証値ではない。高速motion中のelastic transmission、link deformation、payload uncertaintyを含めたclosed-loop modelと実機測定で判定する。static repeatabilityとは別のmetricとする。

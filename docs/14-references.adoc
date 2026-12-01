@@ -1,0 +1,29 @@
+== 参考資料
+
+=== Actuator / Controller / Encoder
+
+* CubeMars, RO100 KV55 Lite product page and drawing/datasheet. https://www.cubemars.com/product/ro100-kv55-lite-without-hall-frameless-torque-motor.html
+* mjbots, moteus x1 controller specifications. https://mjbots.com/products/moteus-x1
+* mjbots, moteus encoder configuration/reference documentation. https://github.com/mjbots/moteus
+* RLS, AksIM-2 off-axis absolute encoder. https://www.rls.si/eng/aksim-2-off-axis-rotary-absolute-encoder
+
+=== Synchronous belt
+
+* Gates, Poly Chain GT Carbon product family / engineering information. https://www.gates.com/us/en/power-transmission/synchronous-belts/poly-chain-synchronous-belts.p.9270-000000-000001.html
+* Gates, Poly Chain tension calculator. https://www.gates.com/us/en/knowledge-center/calculators/polychain-tension-calculator.html
+* Gates, Industrial Power Transmission catalog and current 5MGT sizes.
+* Gates, Poly Chain GT Carbon design manual: teeth-in-mesh / wrap / sizing guidance.
+
+NOTE: catalog tooth-mesh rules are screening criteria only。actual capacity releaseはcurrent manufacturer sizingを正本とする。
+
+=== Gravity balancing
+
+* Herder et al., zero-free-length / hidden-free-length spring balancing mechanisms and energy-free systems literature.
+* Recent passive gravity compensation reviews covering spring/cable/cam implementations and payload-adaptive balancing.
+
+=== Adhesive
+
+* 3M Scotch-Weld Epoxy Adhesive DP420 Black technical data sheet. Vendor lap-shear dataはmaterial selection evidenceであって、本機のjoint allowableではない。
+
+* Gates, 5MGT-500-25 catalog item and 5MGT sprocket compatibility. https://www.gates.com/gb/en/power-transmission/synchronous-belts/poly-chain-synchronous-belts.p.9270-000000-000001.v.9270-06014.html
+* Gates, Power Transmission product catalogue (5MGT sizes and matching profiles). https://www.gates.com/content/dam/documents-library/catalogs/industrial-power-transmission-catalogue-en.pdf

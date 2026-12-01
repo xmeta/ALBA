@@ -1,0 +1,57 @@
+== 幾何拘束と自動棄却
+
+=== Exact open-belt pitch length
+
+外接線長さを使うopen synchronous belt pitch-circle geometryは、大小pitch radiiをstem:[R,r]、中心距離stem:[C]、半径差stem:[d=R-r]とし、
+
+[stem]
+++++
+L=2\sqrt{C^2-d^2}+\pi(R+r)+2d\arcsin(d/C)
+++++
+
+で表す。接線成立条件は stem:[C>|R-r|] であるが、物理的非干渉にはさらに stem:[C>R+r] が必要である。
+
+実装では
+
+[stem]
+++++
+C\ge R+r+5\;mm
+++++
+
+を採用し、形状不成立のdesign pointをrejectする。
+
+[cols="2,1,1,1,1",options="header"]
+|===
+|Drive |Small/large |Belt |Center |Pitch-circle clearance
+|J1 primary |30T:90T |5MGT-535-25 |106.62 mm |11.13 mm
+|J2 primary |30T:75T |5MGT-500-25 |113.03 mm |29.47 mm
+|Remote J2 |44T:44T |5MGT-700-25 |240.00 mm |169.97 mm
+|===
+
+NOTE: above uses pitch circles, not outer tooth crowns, flanges or fasteners. CAD interference sweep must include all parts throughout full allowable motion, assembly tolerance and belt vibration.
+
+=== Remote belt / spar envelope
+
+remote 44T pitch radius: 35.014 mm. Tube center offsets: ±18 mm in the motion plane, tube outer radius: 10 mm. Therefore the tube envelope extends to ±28 mm. Belt radial thickness proxy 3.6 mm produces
+
+[stem]
+++++
+c_{2D}\approx35.014-3.6-28=3.414\;mm.
+++++
+
+This is a marginal screening clearance, not a certified running gap. Dynamic swing, web thickness, pulley flange and cable guard must be included in a 3D sweep. If clearance is insufficient, relocate belt span in another axial lane and re-evaluate mass/shaft bending; do not blindly shrink the CFRP load-bearing chord.
+
+=== Ideal variable-gravity geometry
+
+virtual anchor radius stem:[a=60] mm, total ideal effective stem:[k=5000] N/m, compensation fraction 0.95. Over payload 0--5 kg the continuous anchor trajectory must satisfy
+
+[stem]
+++++
+\min_{m_p,\phi}|AB|\ge20\;mm.
+++++
+
+Conservative full-circle lower bounds are 22.72 mm / 28.93 mm. This check does not model finite pulley envelope or routing singularities, which remain open hardware/CAD gates.
+
+=== Executable checks
+
+`simulation/constraint_report.py` computes nominal geometry and emits structured CSV/JSON evidence. `simulation/test_constraints.py` verifies nominal dimensions and feeds deliberately invalid belt/anchor configurations into the same validator, requiring rejection.

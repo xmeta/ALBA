@@ -1,0 +1,40 @@
+{
+  "J1_primary": {
+    "center_m": 0.10661844359814907,
+    "pitch_circle_clearance_m": 0.011125477743011855,
+    "teeth_in_mesh": 10.565954875997257
+  },
+  "J2_primary": {
+    "center_m": 0.11302837962741552,
+    "pitch_circle_clearance_m": 0.029472034504170463,
+    "teeth_in_mesh": 11.92152778346049
+  },
+  "balancer": {
+    "max_b_m": [
+      0.037278,
+      0.031065000000000006
+    ],
+    "min_full_load_range_gap_m": [
+      0.022722,
+      0.028934999999999992
+    ]
+  },
+  "remote_spar": {
+    "two_dimensional_clearance_proxy_m": 0.0034140874802169804
+  },
+  "proof": {
+    "ideal_spring_force_N": [
+      486.39000000000004,
+      455.32500000000005
+    ],
+    "spring_proof_N": 900.0,
+    "unbalanced_5kg_gravity_Nm": [
+      12.996288,
+      10.33974
+    ],
+    "brake_ratings_Nm": [
+      25.0,
+      25.0
+    ]
+  }
+}

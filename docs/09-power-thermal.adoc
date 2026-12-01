@@ -1,0 +1,115 @@
+== DCバス、電力、回生、熱
+
+=== Phase currentとbus currentを混同しない
+
+motor phase currentは
+
+[stem]
+++++
+I_{phase}\approx\frac{\tau_m}{k_t}
+++++
+
+で決まるが、DC bus currentはinstantaneous electrical powerから求める。
+
+近似モデルでは
+
+[stem]
+++++
+P_{Cu}=\left(\frac{\tau_m}{K_m}\right)^2
+++++
+
+[stem]
+++++
+P_{mech}=\tau_m\omega_m
+++++
+
+motoring時のbus powerを
+
+[stem]
+++++
+P_{bus}\approx\frac{P_{mech}}{\eta_{inv}}+P_{Cu}
+++++
+
+とし、regeneration時はpower-flow signを保持して評価する。
+
+62 A phase current x 2をDC bus 124 Aとみなしてはならない。
+
+=== Nominal power system
+
+* nominal DC bus: 48 V
+* battery maximum: <= 50.4 V (12S Li-ion full-charge baseline)
+* controller absolute operating ceiling: 54 V class
+* continuous source/sink capability: >= 2.0 kW and >= 45 A
+* short-duration capability: >= 2.6 kW and >= 60 A
+* main fuse baseline: 60 A; final ratingはwire/BMS/contactor coordinationで確定
+* regen sink short-transient target: >= 1.5 kW
+
+simulationのfirst-order estimateでは、両motorを同時に4 Nm・2000 rpmで運転する場合、48 V busから約1.88 kW / 39.1 Aとなる。iron loss、controller fixed loss、PWM lossは別途marginで吸収し、bench power loggingで同定する。
+
+=== Power hardware
+
+必須:
+
+* BMSまたはregulated supplyのcontinuous/pulse rating確認
+* main fuse
+* service disconnect
+* precharge resistor / precharge state detection
+* main contactor
+* DC-link capacitor appropriate for controller wiring inductance
+* hardware brake chopper + resistor、またはqualified battery regenerative sink
+* bus over-voltage hardware trip
+* system-level power limiter
+
+per-axis phase-current limitsだけではDC sourceを保護できないため、supervisorがtotal bus voltage/current/powerを監視する。
+
+=== Cyclic thermal qualification
+
+01章のHigh-Dynamic 20 cycles/minおよびMedium 10 cycles/minをthermal release dutyとする。
+
+reference modelはcopper lossのみを予測する。最終判定は以下を計測する。
+
+* stator temperature
+* motor cartridge temperature
+* controller MOSFET temperature
+* bearing temperature
+* base heat spreader temperature
+* ambient temperature
+* DC voltage/current/power
+
+stator sensorはRO100 Liteに内蔵されていないため、bonded temperature sensorを各motorへ追加する。
+
+=== Commanded torque-speed-power envelope
+
+次の条件をソフトウェアsupervisorで同時に守る。
+
+[stem]
+++++
+|\tau_{m,i}|\le12\;Nm,\qquad |\dot\phi_i|\le12.566\;rad/s
+++++
+
+[stem]
+++++
+P_{bus,total}\le2600\;W\quad (short\ pulse)
+++++
+
+これは保守的なソフトウェア制約であり、供給電圧40--50.4 V、drive temperature、back-EMFを含む実際のtorque-speed envelopeはmotor benchで同定する。ピークトルク12Nmを2000rpmで発生可能とは推定しない。
+
+近似電力モデルはmotor rotor inertiaによる仕事と伝達損失を分離する。load side torqueを stem:[\tau_L]、motor rotor inertiaを stem:[J_m] とすれば
+
+[stem]
+++++
+\tau_m=\tau_L/N+NJ_m\ddot\phi+\tau_{loss,m}
+++++
+
+とし、transmission lossは常に非負の散逸となる向きに置く。この近似もiron loss、controller固定損、実摩擦mapが未同定なためhardware gateを解除しない。
+
+=== DC voltage and current coupling
+
+nominal source 2.0 kW / 45 A continuous、2.6 kW / 60 A pulse は同時に独立した制限である。したがって実際の許容正方向bus powerは
+
+[stem]
+++++
+P_{limit}^{+}(V)=\min(2600\;W,60\;A\cdot V)
+++++
+
+となる。低bus電圧40 Vではpulse上限2.4 kWである。同様にcontinuous許容powerは stem:[\min(2000\;W,45\;A\cdot V)] とし、40 Vでは1.8 kWへderateする。回生吸収能力は負方向の別制約として1.5 kW short targetを設ける。

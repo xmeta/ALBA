@@ -1,0 +1,65 @@
+== システムアーキテクチャ
+
+=== Absolute-link actuation
+
+通常のrelative joint coordinatesを
+
+[stem]
+++++
+q=\begin{bmatrix}q_1\\q_2\end{bmatrix}
+++++
+
+とし、物理駆動座標を
+
+[stem]
+++++
+\phi=\begin{bmatrix}\phi_1\\\phi_2\end{bmatrix}
+=\begin{bmatrix}q_1\\q_1+q_2\end{bmatrix}
+++++
+
+とする。
+
+逆変換は
+
+[stem]
+++++
+q_1=\phi_1,\qquad q_2=\phi_2-\phi_1
+++++
+
+である。
+
+Motor 1は上腕絶対角phi1を、Motor 2は前腕絶対角phi2を駆動する。Motor 2のトルクは肩同軸transfer hubから上腕沿いの1:1 synchronous beltを介して肘へ伝える。
+
+=== ベース集中配置
+
+以下をbase固定とする。
+
+* Motor 1 / Motor 2
+* motor controllers
+* adaptive balancer spring packs
+* balancer carriages and locks
+* brake chopper / bus capacitor / main contactor
+* cooling fanまたはliquid cold plate
+
+moving armにはリンク、hub、bearings、belt、joint encoders、end-effector harnessのみを残す。
+
+=== 座標系と重力補償の整合
+
+absolute-link coordinatesでは重力ポテンシャルが
+
+[stem]
+++++
+V_g=A\sin\phi_1+B\sin\phi_2
+++++
+
+となるため、payload-only gravity balancerをaxisごとに構成できる。
+
+ただし、これによってdynamic couplingが消えるわけではない。高速運転ではfull 2R inverse dynamicsを使用する。
+
+=== フェイルセーフ境界
+
+* motor torque generationはcommutation validity確認後のみ許可
+* balancer clampはspring-applied / power-released
+* DC busはprecharge + main contactor + hardware over-voltage pathを持つ
+* hardware hard-stopはsoftware limitとは独立
+* safety actionにcloud/networkを必要としない

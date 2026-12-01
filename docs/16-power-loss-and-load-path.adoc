@@ -1,0 +1,51 @@
+== 停電時の負荷経路と電源制約
+
+=== Absolute-axis braking scheme
+
+normal operation: the two load-side output-hub brakes are electrically released. On main power loss, independently powered-or-spring-applied holding brakes default to engaged. Their positioning in the base makes their mass stationary.
+
+[stem]
+++++
+\tau_{hold,1}\ge25\;Nm,\qquad \tau_{hold,2}\ge25\;Nm.
+++++
+
+At 5 kg payload and with zero passive balance, the nominal static absolute-axis loads are 13.00 / 10.34 Nm near horizontal. Thus both 25 Nm static brake ratings provide >1.5× nominal static torque margin, without relying on the passive balancer.
+
+Crucially these brakes only hold if corresponding belt transmission paths remain intact. The J2 base-transfer output brake **does not arrest the elbow when the remote belt breaks**. A guarded operating cell, independent elbow catch/latch, or other engineered secondary retention is needed before declaring belt-break-safe operation.
+
+=== Engagement transient
+
+The dynamic hazard is not only holding torque. The design needs measurements of brake engagement time, deceleration energy, backdrive/reverse motion during engagement, wear state and restart interlocks. Static torque rating alone does not establish an E-stop stop-distance rating.
+
+=== Supervisory torque/speed/power gating
+
+For motor torques stem:[\tau_m], rotor speeds stem:[\omega_m] and total bus power stem:[P_{bus}] the software supervisor rejects or derates commands violating
+
+[stem]
+++++
+|\tau_{m,i}|\le12\;Nm,\quad|\dot\phi_i|\le12.566\;rad/s,\quad P_{bus}\le2.6\;kW.
+++++
+
+The controller must additionally enforce device current/voltage/thermal limits. The simulator uses a first-order mechanical-loss/copper-loss model for a preliminary envelope; **real-time hardware protection must not depend on this model as the only safety mechanism**.
+
+=== Actuator energy accounting
+
+Write the output load requirement with motor rotor inertia removed as stem:[\tau_L]. Then motor torque is
+
+[stem]
+++++
+\tau_m=\frac{\tau_L}{N}+N J_m\ddot\phi+\tau_{loss,m}.
+++++
+
+Loss torque is dissipative (its power contribution is nonnegative in either motoring or regenerative motion). This separates inertial torque from transmission efficiency; efficiency cannot be blindly applied to rotor acceleration. At near-zero speed, Coulomb friction and stiction remain unidentified and the model should not be interpreted as a high-accuracy holding-torque predictor.
+
+=== DC voltage and current coupling
+
+nominal source 2.0 kW / 45 A continuous、2.6 kW / 60 A pulse は同時に独立した制限である。したがって実際の許容正方向bus powerは
+
+[stem]
+++++
+P_{limit}^{+}(V)=\min(2600\;W,60\;A\cdot V)
+++++
+
+となる。低bus電圧40 Vではpulse上限2.4 kWである。同様にcontinuous許容powerは stem:[\min(2000\;W,45\;A\cdot V)] とし、40 Vでは1.8 kWへderateする。回生吸収能力は負方向の別制約として1.5 kW short targetを設ける。

@@ -1,0 +1,39 @@
+category,item,qty,baseline,status,verification
+Actuator,CubeMars RO100 KV55 Lite,2,48V 4Nm rated 12Nm peak,baseline,purchase-time drawing freeze + incoming inspection
+Controller,moteus x1 or equivalent,2,10-54V class; phase-current capable,baseline,bench current/thermal + bus power cap
+Motor sensing,High-resolution absolute/commutation rotor encoder,2,>=14 effective bit,candidate,startup validity + calibration cross-check
+Motor sensing,Stator temperature sensor,2,external bonded,candidate,thermal calibration
+Joint sensing,RLS AksIM-2 class absolute encoder,2,20-bit preferred,baseline,mounting accuracy calibration
+Primary belt J1,Gates Poly Chain GT Carbon,1,5MGT-535-25,baseline,manufacturer sizing + sonic tension + P1 proof
+Primary belt J2,Gates Poly Chain GT Carbon,1,5MGT-500-25,baseline,manufacturer sizing + sonic tension + P1 proof
+Remote belt,Gates Poly Chain GT Carbon,1,5MGT-700-25,baseline,manufacturer sizing + tension + stiffness/fatigue test
+Pulley motor common,5MGT 30T 25mm,2,commercial/custom,candidate,tooth profile + balance + manufacturer compatibility
+Pulley J1 output,5MGT 90T 25mm,1,custom lightweight,candidate,FEA + inertia
+Pulley J2 primary output,5MGT 75T 25mm,1,integrated transfer hub,candidate,FEA + inertia
+Remote pulley shoulder,5MGT 44T 25mm,1,integrated transfer hub,candidate,FEA + alignment
+Remote pulley elbow,5MGT 44T 25mm,1,7075 thin-rim/spoked,candidate,FEA + inertia
+Upper arm,CFRP tube OD20 ID18,2,240mm span,baseline,material certificate + bond coupon
+Forearm,CFRP tube OD18 ID16,2,200mm span,baseline,material certificate + bond coupon
+Structure,CFRP shear web,4,thin laminate,candidate,bond/shear test
+Structure,7075-T6 end blocks,2,shoulder/elbow,baseline,FEA + 2kN proof where applicable
+Adhesive,Toughened structural epoxy DP420 Black class,1,40mm overlap baseline,candidate,production-process + conditioned coupons
+Motor cartridge,Preloaded bearing pair + machined housing,2,1.5kN radial proof,baseline,runout/life/thermal proof
+Shoulder,Fixed spindle + bearing sets,1,25-30mm class,candidate,100Nm class structural torque + belt reaction proof
+Balancer,Extension spring pack,2,total k about 5000N/m per axis,candidate,force/stroke/fatigue test
+Balancer,Low-friction virtual-anchor guide pulley,2,offset B from joint axis,candidate,friction/fatigue test
+Balancer,Low-creep cable/string assembly,2,hidden-free-length emulator,candidate,bend fatigue/hysteresis
+Balancer,Linear carriage,2,0-70mm,baseline,position repeatability
+Balancer,Low-lead trapezoidal screw,2,8mm class 1-1.5mm lead,candidate,secondary backdrive restraint test
+Balancer,Spring-applied power-released clamp,2,normally locked,baseline,power-loss + 0.9kN proof
+Cabling,High-flex moving harness,1,>=1e6 full-stroke cycles,candidate,bend-fatigue + insulation/data test
+Cabling,Hollow-spindle conduit/strain relief set,1,protected neutral routing,candidate,full-range clearance
+Power,12S battery/BMS or regulated <=50.4V source,1,>=2.0kW 45A continuous; >=2.6kW 60A pulse,candidate,source/sink/pulse qualification
+Power,Main fuse and service disconnect,1,60A baseline,candidate,wire/BMS/contactor coordination
+Power,Precharge + main contactor,1,48V class,baseline,precharge timing/fault test
+Power,Brake chopper/resistor or qualified battery sink,1,>=1.5kW short regen target,baseline,overvoltage fault injection
+Safety,Hard stops + elastomer absorbers,2,joint-specific,baseline,impact validation
+Safety,Belt guards,3,all exposed drives,baseline,inspection/pinch-zone validation
+Brakes,Base-fixed load-side holding brakes,2,25Nm static minimum per absolute-output hub,candidate,fail-safe power-off and dynamic stopping validation
+Safety,Remote belt-break retention/guard,1,guarded cell or independent elbow mechanical catch,required,mechanical FMEA
+Mechanical,Finite-diameter pulley and flange clearance,1,CAD complete interference sweep,required,proof envelope
+Verification,Identified mass properties,1,CAD and measured mass inertia including hub and belt,required,update dynamics to replace proxy

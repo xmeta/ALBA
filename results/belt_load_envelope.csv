@@ -1,0 +1,4 @@
+drive,effective_tension_N,reaction_low_N,reaction_high_N,proof_case_N,teeth_in_mesh,capacity_release
+J1_primary,502.65482457436696,603.1857894892403,804.2477193189872,1500.0,10.565954875997257,OPEN_manufacturer_sizing
+J2_primary,502.65482457436696,603.1857894892403,804.2477193189872,1500.0,11.92152778346049,OPEN_manufacturer_sizing
+J2_remote,813.9580966119009,976.7497159342811,1302.3329545790416,2000.0,n/a,OPEN_manufacturer_sizing

@@ -1,0 +1,11 @@
+PASS test_mass_matrix_positive_definite
+PASS test_remote_belt_geometry_exact_nominal
+PASS test_balancer_zero_payload_zero_offset
+PASS test_balancer_five_kg_within_carriage
+PASS test_benchmark_peak_below_motor_rated
+PASS test_primary_mesh_target
+PASS test_rated_bus_within_continuous_requirement
+PASS test_duty_cycle_cadence
+PASS test_belt_lengths_are_integer_pitch
+PASS test_bus_current_not_phase_current
+10 tests passed

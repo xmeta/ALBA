@@ -1,0 +1,19 @@
+ALBA-2 hardware release gates
+=============================
+
+OPEN  Primary 5MGT tooth/root capacity: documented Gates sizing or Gates engineering approval required at actual rpm/torque/duty/service factor.
+OPEN  J2 remote 5MGT capacity and installed tension: manufacturer sizing + sonic tension record + proof test required.
+OPEN  CFRP-7075 bonded joint: production-process coupons and conditioned coupons must pass acceptance values.
+OPEN  Motor cartridge: rotor/stator concentricity, radial proof load, bearing temperature and thermal saturation test.
+OPEN  Flexible transmission: measured K_theta >= 5 kNm/rad and first torsional mode > 120 Hz in assembled arm.
+OPEN  Cable harness: full-stroke 1,000,000-cycle flex test, no jacket damage/data errors/insulation failure.
+OPEN  Commutation startup: safe-init fault injection and encoder mismatch tests must prove no uncontrolled torque.
+OPEN  Balancer carriage: loss-of-power while clamp released must result in passive clamp engagement and no hazardous carriage travel.
+OPEN  3D collision analysis: end-block, shoulder 90T / 75T, remote pulleys, CFRP spars and cabling must pass envelope sweep.
+OPEN  ZFL mechanical routing: 20 mm geometric anchor separation is verified but finite-radius guide, cable terminations and cable contact remain CAD/bench tests.
+OPEN  Joint safety: load-side base brake tests (power-off with intact belts); remote-belt break/arm-drop hazard requires guarding/secondary retention.
+OPEN  Dynamic TCP precision: tracking error/settling time must be measured under load, not inferred from stiffness.
+OPEN  Electrical torque-speed map and regeneration: peak-bus-power constraint and voltage/current derating to be measured.
+OPEN  Cyclic thermal duty: HD 20 cpm and Medium 10 cpm must reach quasi-steady state without thermal derating.
+
+No OPEN gate may be waived by simulation alone.

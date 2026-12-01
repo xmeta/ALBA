@@ -69,5 +69,12 @@ def main():
             a,b=(json.loads((t/f'retention-{label}{suffix}').read_text()) for label in ('tracked','regenerated'))
             if a!=b:raise AssertionError('retention evidence mismatch '+suffix)
             print('PASS derived retention evidence: '+suffix)
+        for source,label in ((ROOT/'results','tracked'),(t/'results','regenerated')):
+            run('cad/elbow_abutment.py','--evidence-dir',source,
+                '--report',t/f'abutment-{label}.json','--manifest',t/f'abutment-{label}-manifest.json')
+        for suffix in ('.json','-manifest.json'):
+            a,b=(json.loads((t/f'abutment-{label}{suffix}').read_text()) for label in ('tracked','regenerated'))
+            if a!=b:raise AssertionError('abutment evidence mismatch '+suffix)
+            print('PASS derived abutment evidence: '+suffix)
 
 if __name__=='__main__': main()

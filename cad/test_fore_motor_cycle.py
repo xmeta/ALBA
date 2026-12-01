@@ -96,6 +96,7 @@ class MotorTests(unittest.TestCase):
             g=groups[x['payload_kg'],x['setting_kg'],x['relative_drag_Nm']];self.assertEqual(x['cycle_count'],len(g))
             for key,flag in (('sampled_guard_pass_count','model_sampled_peak_guard_at_min_bus'),('rated_rms_reference_pass_count','rated_torque_rms_reference_met'),('peak_phase_current_reference_pass_count','peak_phase_current_reference_met'),('mean_positive_bus_power_reference_pass_count','mean_positive_bus_power_reference_met')):
                 self.assertEqual(x[key],sum(b[flag] for _,b in g))
+            self.assertEqual(set(x['extrema']),{'motor_peak_abs_torque_Nm','motor_rms_torque_Nm','motor_peak_abs_phase_current_A','bus_peak_source_W','bus_peak_regeneration_W','mean_positive_bus_power_W'})
             for key,record in x['extrema'].items():
                 val,cid,move=max((max(b[key]) if isinstance(b[key],list) else b[key],i,b['move']) for i,b in g)
                 self.assertEqual((record['value'],record['case_id'],record['move']),(val,cid,move))

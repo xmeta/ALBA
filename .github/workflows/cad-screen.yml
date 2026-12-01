@@ -24,6 +24,7 @@ jobs:
       - run: python cad/test_moment_elbow.py
       - run: python cad/test_system_trade.py
       - run: python optimization/test_pareto.py
+      - run: python optimization/test_cost.py
       - run: python cad/verify_evidence.py
       - uses: actions/upload-artifact@v4
         with:
@@ -32,3 +33,4 @@ jobs:
             cad/*.scad
             results/cad_*.json
             results/pareto_exploration.json
+            results/pareto_cost_evidence.json

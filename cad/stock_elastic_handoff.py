@@ -23,6 +23,8 @@ EXTRA_LENGTH_MM=2.
 def short_shaft(segment,F,nu,kappa):
     if not all(type(x) in (int,float) and math.isfinite(x) for x in (F,nu,kappa)) or not (F>=0 and 0<=nu<.5 and 0<kappa<=1):raise ValueError('invalid shear hypothesis')
     L=segment['length_mm'];A=segment['section_area_mm2'];E=segment['assumed_E_MPa']
+    end=segment['end_z_mm'];root=segment['root_z_mm'];bend=segment['segment_end_deflection_upper_mm'];theta=segment['segment_rotation_upper_rad'];stress=segment['root_bending_MPa']
+    if not all(type(x) in (int,float) and math.isfinite(x) for x in (L,A,E,end,root,bend,theta,stress)) or not (L>0 and A>0 and E>0 and root<end<=0 and math.isclose(L,end-root) and min(bend,theta,stress)>=0):raise ValueError('invalid segment')
     G=E/(2*(1+nu));V=2*P+F
     shear=V*L/(kappa*G*A)
     bend=segment['segment_end_deflection_upper_mm']
@@ -73,8 +75,17 @@ def report(m,architecture,common,cross,light,insert,motor,prices,proc,leads):
             # so reconcile aggregate only where the identical row exists.
             item=by.get((a['owner'],a['name']))
             b['matching_ledger_row_mass_kg']=item['mass_kg'] if item is not None else None
+            b['direct_match_residual_kg']=b['nominal_annular_mass_kg']-item['mass_kg'] if item is not None else None
+            b['ledger_match_status']='EXACT_DIRECT' if item is not None and math.isclose(b['direct_match_residual_kg'],0.,abs_tol=1e-12) else ('DIRECT_RESIDUAL_REQUIRES_PARTITION' if item is not None else 'NO_SAME_NAME_ROW')
             stock.append(b)
         if len({x['name'] for x in stock})!=len(stock):raise ValueError('duplicate stock identity')
+        if len(stock)!=(11 if key[0]=='cross' else 13):raise ValueError('unexpected solid station population')
+        exact=[b for b in stock if b['ledger_match_status']=='EXACT_DIRECT']
+        unresolved=[b for b in stock if b['ledger_match_status']!='EXACT_DIRECT']
+        partition=dict(exact_direct_count=len(exact),unresolved_count=len(unresolved),unresolved_station_names=[b['name'] for b in unresolved],
+            unresolved_station_net_mass_kg=sum(b['nominal_annular_mass_kg'] for b in unresolved),
+            unresolved_extension_allocation_kg=sum(x['mass_kg'] for x in ledger if x['name']=='terminal_adapter_extension'),
+            actual_cad_union_reconciled=False)
         shoulder=[x for x in ledger if x['owner']=='upper' and x['name'] in ('upper shoulder carrier and bearings','root block/insert')]
         if len(shoulder)!=2:raise ValueError('shoulder allocation mismatch')
         sm=sum(x['mass_kg'] for x in shoulder)
@@ -85,7 +96,7 @@ def report(m,architecture,common,cross,light,insert,motor,prices,proc,leads):
             total_allocated_mass_kg=c['total_allocated_mass_kg'],common_point_met=c['common_point_met'],
             root_segment_length_over_diameter=seg['length_mm']/(2*ro),
             local_shear_sensitivities=[short_shaft(seg,F,nu,k) for nu,k in itertools.product(NU,KAPPAS)],
-            annular_stock=stock,nominal_annular_stock_mass_kg=sum(x['nominal_annular_mass_kg'] for x in stock),
+            station_ledger_partition=partition,annular_stock=stock,nominal_annular_stock_mass_kg=sum(x['nominal_annular_mass_kg'] for x in stock),
             hypothetical_solid_blank_mass_kg=sum(x['blank_mass_kg'] for x in stock),
             hypothetical_removed_volume_mm3=sum(x['arithmetic_removed_volume_mm3'] for x in stock),
             shoulder_allocation_rows=shoulder,shoulder_allocation_kg=sm,

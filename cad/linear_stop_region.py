@@ -124,15 +124,23 @@ def report(m,motor,remote,insert,low,focus):
         # Compare each old finite example against the analytic upper bounds,
         # not against a claimed actual admissible speed.
         checked=0
+        seen=set()
         for z in ff[cid]['scenarios']:
             p,setting,D,T=(z[k] for k in ('payload_kg','setting_kg','relative_drag_Nm','stop_time_s'))
             rs=[x for x in rem['scenarios'] if (x['payload_kg'],x['relative_drag_Nm'],x['speed_scope'],x['stop_time_s'])==(p,D,z['speed_scope'],T)]
             v=rs[0]['initial_speed_bound_rad_s'];Q=max(x['normal_bound_Nm'] for x in rs)
+            if len(z['stop_samples'])!=8:raise ValueError('stop sample population mismatch')
             for s in z['stop_samples']:
+                key=(p,setting,D,T,z['speed_scope'],tuple(s['initial_pose_deg']),tuple(s['initial_velocity_signs']))
+                if key in seen or tuple(s['initial_pose_deg']) not in POSES or tuple(s['initial_velocity_signs']) not in SIGNS:raise ValueError('stop sample identity mismatch')
+                seen.add(key)
                 u=bounds(alt,p,setting,D,v,T,s['initial_pose_deg'],s['initial_velocity_signs'],Q)
                 if any(a>b+1e-8 for a,b in zip(s['motor_peak_abs_torque_Nm'],u['absolute_motor_torque_bound_Nm'])) or s['bus_peak_source_W']>u['source_power_upper_W']+1e-8 or s['bus_peak_regeneration_W']>u['regen_power_upper_W']+1e-8:
                     raise ValueError('sample exceeds analytical bound')
+                if any(a>b+1e-8 for a,b in zip(s['motor_peak_abs_phase_current_A'],u['absolute_phase_current_bound_A'])) or any(a>b+1e-8 for a,b in zip(s['motor_negative_mechanical_energy_J'],u['negative_shaft_energy_upper_J'])) or s['source_energy_J']>u['source_energy_upper_J']+1e-8 or s['regen_energy_J']>u['regen_energy_upper_J']+1e-8:
+                    raise ValueError('sample energy/current exceeds analytical bound')
                 checked+=1
+        if checked!=864:raise ValueError('prior trace population mismatch')
         rows.append(dict(case_id=cid,design_key=c['design_key'],bearing=c['bearing'],groups=groups,prior_trace_bound_checks=checked))
     return dict(study_version=VERSION,focus_report_sha256=digest(focus),case_count=len(rows),
         group_count=sum(len(x['groups']) for x in rows),duration_count=sum(len(g['durations']) for x in rows for g in x['groups']),

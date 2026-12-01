@@ -439,3 +439,27 @@ regression. All physical gates remain OPEN. No arbitrary initial velocity
 vector coverage, full collision geometry, jerk/holding transition, actual
 voltage-speed/brake/thermal, material/adhesive, fatigue, costs or supplier
 approval. Same-run evidence, not an independent trust anchor.
+
+## Uncertain smooth-stop model (PR #59 follow-up)
+
+Retain the reviewed linear boundary and independently check its torque,
+current, power, energy, tension, cut/insert arithmetic and reviewed
+minima/front count. For the same 16 leads, add an arbitrary two-axis
+velocity input and finite ray exploration (16 directions, two poses,
+four durations, two payloads, three settings; 12,288 conditions).
+Illustrative 20 ms constant-velocity delay, independent +/-0.05 rad/s
+and +/-1 deg errors, cubic speed multiplier 1-3u²+2u³, acceleration
+continuous at joins, peak acceleration 1.5 V/T and jerk 6 V/T². Exact
+tracking assumed, no acceleration or disturbance during delay. Angle
+hulls include delay and ramp; relative hull retains common multiplier.
+Use axis-specific Cauchy coupling and interval maximum absolute cosine
+for gravity, worst relative drag 1 Nm, all downstream inertia splits.
+Explicit positive reference reserves: 0.5 Nm torque, 2 A phase, 50 W
+source/sink, 0.1 rad/s speed, 2 deg relative range, 10 N span, 50 N
+reaction plus numerical 1e-6 in each unit (not a floating-point proof).
+Bisect monotone sufficient inequalities, keep failing side. Include
+conditional support and joint demands at an illustrative tension midpoint;
+no material allowable or actual joint capacity. Finite ray common summary
+is not a global command region. Actual uncertainty, latency, jerk and
+tracking, brakes/holding, voltage-speed, thermal, full collision geometry,
+materials/fatigue, supplier/cost evidence remain OPEN. No release.

@@ -1,0 +1,106 @@
+{
+  "status": "SECTION_SCREEN_ONLY_OPEN",
+  "stack_mm_and_assumptions": {
+    "bearing_bore_mm": 20.0,
+    "bearing_od_mm": 37.0,
+    "bearing_width_mm": 9.0,
+    "bearing_C0_N": 3650.0,
+    "bearing_mass_proxy_kg": 0.04,
+    "bearing_spacing_mm": 30.0,
+    "shaft_id_mm": 12.0,
+    "shaft_root_z_mm": -28.0,
+    "shaft_end_z_mm": 24.0,
+    "hub_radius_mm": 21.5,
+    "hub_half_mm": 21.0,
+    "rim_inner_mm": 31.0,
+    "rim_outer_mm": 34.5,
+    "web_width_mm": 2.5,
+    "adapter_bore_radius_mm": 13.0,
+    "insert_radius_mm": 8.8,
+    "insert_bore_radius_mm": 6.0,
+    "insert_overlap_mm": 40.0,
+    "steel_density_kg_m3": 7850.0,
+    "aluminium_density_kg_m3": 2810.0
+  },
+  "section": {
+    "bearing_centres_mm": [
+      -15.0,
+      15.0
+    ],
+    "bearing_outer_axial_limits_mm": [
+      -19.5,
+      19.5
+    ],
+    "hub_axial_limits_mm": [
+      -21.0,
+      21.0
+    ],
+    "root_face_z_mm": -28.0,
+    "forearm_plane_z_mm": 30.0,
+    "hub_wall_mm": 3.0,
+    "hub_to_root_face_gap_mm": 7.0,
+    "wrap_to_root_face_gap_mm": 11.5,
+    "rim_to_pitch_mm": 0.5140874802169719,
+    "insert_radial_bondline_mm": 0.1999999999999993
+  },
+  "loads": [
+    {
+      "payload_kg": 3.0,
+      "move_s": 0.5,
+      "sampled_distal_resultant_N": 68.70025097621946,
+      "sampled_remote_torque_peak_Nm": 13.3033343448806,
+      "horizontal_static_remote_torque_Nm": 6.41574,
+      "horizontal_static_effective_tension_N": 183.23310592129255,
+      "sampled_effective_tension_peak_N": 379.9423404193243,
+      "independent_belt_proof_plus_sampled_radial_reactions_N": [
+        1034.3501254881098,
+        1103.0503764643292
+      ],
+      "C0_over_radial_screen_only": 3.3090057153142496,
+      "root_bending_moment_screen_Nm": 59.98461455662073,
+      "unnotched_root_bending_stress_screen_MPa": 87.74676393518612,
+      "root_mean_section_shear_screen_MPa": 10.28887095994718
+    },
+    {
+      "payload_kg": 5.0,
+      "move_s": 0.65,
+      "sampled_distal_resultant_N": 86.34563948850698,
+      "sampled_remote_torque_peak_Nm": 16.918335010531074,
+      "horizontal_static_remote_torque_Nm": 10.33974,
+      "horizontal_static_effective_tension_N": 295.3022838548048,
+      "sampled_effective_tension_peak_N": 483.1865180005038,
+      "independent_belt_proof_plus_sampled_radial_reactions_N": [
+        1043.1728197442535,
+        1129.5184592327605
+      ],
+      "C0_over_radial_screen_only": 3.231465559650356,
+      "root_bending_moment_screen_Nm": 61.008047090333406,
+      "unnotched_root_bending_stress_screen_MPa": 89.24386270964783,
+      "root_mean_section_shear_screen_MPa": 10.37663192258804
+    }
+  ],
+  "mass": {
+    "component_proxy_kg": {
+      "two_bearings_assumed": 0.08,
+      "stationary_spindle_proxy": 0.08207347975650264,
+      "rotating_hub_sleeve_proxy": 0.044492491797200086,
+      "tooth_rim_annulus_proxy": 0.05059476063744108,
+      "radial_web_proxy": 0.011007257085244812,
+      "offset_adapter_proxy": 0.023298970034873082,
+      "two_upper_internal_inserts_proxy": 0.029266172382158288
+    },
+    "subtotal_kg": 0.32073313169342,
+    "previous_combined_elbow_allocation_kg": 0.165,
+    "available_combined_elbow_budget_kg": 0.20855395834955082,
+    "substitution_sensitivity_kg": 0.6621791733438692,
+    "remaining_mass_budget_kg": -0.11217917334386918
+  },
+  "omitted": [
+    "actual tooth profile/flanges and bearing catalogue mass",
+    "root bridge/forearm attachment, shaft shoulders, fasteners, spacers, bearing fits/preload, encoder",
+    "shaft fatigue, local stress, thrust, housing deformation, bearing life",
+    "base balancer force/guide reactions, belt installation tension, relative belt motion and friction",
+    "end-block/bond load transfer, full 3D collision and tolerances"
+  ],
+  "scope": "Ideal radial reactions and uniform cantilever section under independent proof + sampled co-rotation distal force. Not comprehensive bearing loads, a strength approval, a certified bound or a mass lower bound. Balancer is upstream; remote belt carries total distal torque even when motor holding torque is reduced."
+}

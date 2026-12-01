@@ -5,7 +5,7 @@ from dataclasses import replace
 import numpy as np
 from envelope import ROOT, load_model, clearance, PAIRS
 from refine_layout import (CANDIDATES, candidate_parts, pair_lower_bounds,
-                           spar_bending, support_reactions, report, Layout)
+                           spar_bending, support_reactions, forearm_resultants, elbow_load_screen, report, Layout)
 
 class RefineTests(unittest.TestCase):
     @classmethod
@@ -38,6 +38,30 @@ class RefineTests(unittest.TestCase):
         np.testing.assert_allclose(a*ra+b*rb+z*f,0,atol=1e-10)
         np.testing.assert_allclose(ra,.5*f); np.testing.assert_allclose(rb,-1.5*f)
         with self.assertRaises(ValueError): support_reactions(f,z,a,a)
+    def test_forearm_force_independent_oracles(self):
+        # 5 kg + 0.15 tool + 0.24 link; stationary gravity independent of angle.
+        m=self.m
+        f=forearm_resultants(m,5.,[0.,1.],[0.,0.],[0.,0.])
+        np.testing.assert_allclose(f,[[0.,-5.39*9.81]]*2)
+        # At q=0, centrifugal acceleration along -x; tangential along +y.
+        # Distal first moment: 0.24*0.34 + 5.15*0.44 = 2.3476 kg*m.
+        f=forearm_resultants(m,5.,[0.],[2.],[3.])
+        np.testing.assert_allclose(f,[[4*2.3476,-5.39*9.81-3*2.3476]])
+    def test_elbow_screen_independent_oracles(self):
+        m=self.m
+        zero=elbow_load_screen(m,Layout(17,51,0))
+        for row in zero:
+            f=row['sampled_fore_resultant_peak_N']
+            self.assertEqual(row['sampled_offset_moment_peak_Nm'],0)
+            np.testing.assert_allclose(row['independent_proof_plus_sampled_bound_N'],[1000+f/2]*2)
+        rows=elbow_load_screen(m,Layout(17,51,30))[-3:]
+        for row in rows:
+            f=row['sampled_fore_resultant_peak_N']; s=row['bearing_spacing_mm']
+            self.assertAlmostEqual(row['sampled_offset_moment_peak_Nm'],.03*f)
+            self.assertAlmostEqual(row['static_offset_moment_Nm'],5.39*9.81*.03)
+            np.testing.assert_allclose(row['independent_proof_plus_sampled_bound_N'],
+                                       [1000+f*abs(.5-30/s),1000+f*(.5+30/s)])
+        self.assertGreater(rows[0]['independent_proof_plus_sampled_bound_N'][1],rows[-1]['independent_proof_plus_sampled_bound_N'][1])
     def test_bending_tradeoff(self):
         v=spar_bending(self.m,CANDIDATES['reduced_chord_and_offset'])
         self.assertGreater(v['relative_to_nominal'],.90)

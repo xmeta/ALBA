@@ -18,6 +18,7 @@ jobs:
       - run: python -m pip install -r simulation/requirements.txt
       - run: python cad/test_envelope.py
       - run: python cad/test_refine_layout.py
+      - run: python cad/test_elbow_stack.py
       - run: python cad/verify_evidence.py
       - uses: actions/upload-artifact@v4
         with:

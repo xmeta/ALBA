@@ -8,7 +8,7 @@ import tempfile
 from pathlib import Path
 from envelope import ROOT
 
-FILES=('cad/nominal_pose.scad','cad/offset_folded_pose.scad','results/cad_envelope_screen.json','results/cad_mass_sensitivity.json','cad/refined_folded_pose.scad','results/cad_refined_layout.json')
+FILES=('cad/nominal_pose.scad','cad/offset_folded_pose.scad','results/cad_envelope_screen.json','results/cad_mass_sensitivity.json','cad/refined_folded_pose.scad','results/cad_refined_layout.json','cad/elbow_stack_section.scad','results/cad_elbow_stack.json')
 
 def compare(a,b,path='root'):
     if type(a) is not type(b):
@@ -43,6 +43,7 @@ def main():
         run('cad/envelope.py','--q1',30,'--q2',-150,'--forearm-z',35,'--scad',t/FILES[1])
         run('cad/mass_budget.py','--report',t/FILES[3])
         run('cad/refine_layout.py','--scad',t/FILES[4],'--report',t/FILES[5])
+        run('cad/elbow_stack.py','--scad',t/FILES[6],'--report',t/FILES[7])
         for p in FILES:
             a,b=(ROOT/p).read_text(),(t/p).read_text()
             try:

@@ -681,3 +681,23 @@ brake, support and out-of-plane loads remain unknown. Independent
 signed COM Newton–Euler test at static horizontal, simultaneous
 acceleration and counterrotation; normal and stop report arithmetic
 regressions. No changes to existing motor/stop equations or geometry.
+
+## Independent coaxial shoulder support screen (PR #71 follow-up)
+
+Explicit J1 ID12/OD17 steel shaft z-156.5..25 and independent J2
+ID20 sleeve z-96.5..19, OD25/30 with steel/aluminium hypotheses.
+J1 fixed supports at -115/-104 or -116/-102; J2 at -90/-36.75.
+SKF 61903/61905/61906-2RS1 exact suffix reference dimensions, static
+ratings and listing masses recorded (different source scopes). Local
+fixed seat rings 3mm radial wall; continuous housing, retention, pulley
+bores, fits, fasteners and actual coupling not modeled. Check all
+annular pairs, external proxy and root box lower bounds, retain
+unresolved joins and separation failures. Independent 1500N primary
+proof reference, 800N remote reaction and conditional moving-mass
+force/torque demand; simply supported point-load bending/reaction
+triangle, pure torsion sensitivities only. Eight architectures x eight
+combined root parents; not actual operating loads or bearing safety.
+Separate rotating shafts, catalog bearings and stationary local seat
+mass; carrier replacement is incomplete shaft-only arithmetic and no
+revised dynamics or nominal change. Full strength, fatigue, cost,
+clearance, actual housing and hardware gates OPEN.

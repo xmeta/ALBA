@@ -129,3 +129,25 @@ The report marks them ineligible for PASS and rejects their exact artifact
 digests in PASS evidence, scope manifests or preapproval. This is exact
 byte quarantine, not detection of altered/derived copies. Archive storage
 and actual engineering approval remain external. All physical gates OPEN.
+
+## Ledger v4: cumulative incident checkpoint and full evidence index
+
+Only the empty OPEN baseline can be inspected without a predecessor.
+Before registering real evidence, independently retain its candidate
+checkpoint and canonical digest. For subsequent intake use
+`--previous-checkpoint PATH --expected-previous-sha256 HEX` with the
+latest digest retrieved from an independent trusted record, not from the
+submitted ledger. The candidate checkpoint contains sequence, predecessor
+digest, current ledger digest, UTC as-of date and cumulative incident
+IDs with record and artifact digests. Every old incident must be present
+unchanged. Append corrections as new incident records, never rewrite old
+ones. After qualified review, archive the input ledger, evidence bytes,
+report and checkpoint, and update the independently managed latest pin.
+Do not accept a candidate checkpoint automatically. A stale checkpoint
+with a stale pin, or a reset to the empty baseline, cannot be detected
+without an external latest-pin policy. No trusted storage, signature or
+rollback-resistant service is implemented. The report makes that explicit.
+Full digest index covers configuration/fixture, approval originals, gate
+evidence (including FAIL), and incidents, with role, locator and context.
+Exact byte quarantine remains; altered or derived content still requires
+human review. No physical gates or actual authorization change.

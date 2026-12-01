@@ -8,7 +8,7 @@ from datetime import date,datetime,timezone
 from pathlib import Path
 
 ROOT=Path(__file__).resolve().parents[1]
-VERSION='alba-transmission-evidence-ledger-v3'
+VERSION='alba-transmission-evidence-ledger-v4'
 REQUIREMENTS=[["H0",[],["vendor_identity_reply","part_drawing_inspection","mass_inertia_ownership"]],["H1",["H0"],["fixture_risk_strength_isolation","calibration_certificates","install_tension_record","preliminary_vendor_fixture_limits","independent_fixture_authorization"]],["H2",["H1"],["synchronized_load_measurements","identified_inertia_loss_uncertainty","validity_range_residuals"]],["H3",["H2"],["manufacturer_final_selection","working_span_limits","approved_duty_test_scope"]],["H4",["H3"],["approved_stop_fault_test_scope","stop_brake_disturbance_results","safe_state_evidence"]],["H5",["H4"],["structural_allowables_fatigue_life","approved_proof_criteria","proof_thermal_results"]],["H6",["H5"],["command_envelope_uncertainty","guard_fault_tests","independent_protection_validation","release_disposition"]]]
 HEX=re.compile(r'[0-9a-f]{64}')
 
@@ -88,14 +88,58 @@ def check_incidents(incidents,root,as_of):
         seen.add(i['id']);out.append(dict(id=i['id'],gate_id=i['gate_id'],record_sha256=canonical_digest(i),verified_artifacts=i['artifacts'],eligible_for_pass=False))
     return out,quarantine
 
-def validate(data,root,as_of):
+CHECKPOINT_VERSION='alba-incident-checkpoint-v1'
+
+def history_checkpoint(data,incidents,as_of,previous,pin):
+    """Check append-only incident history against an independently pinned snapshot.
+
+    The caller must obtain the latest pin outside the submitted ledger.
+    This does not provide a trusted storage service or authenticate a pin.
+    """
+    current={i['id']:dict(record_sha256=i['record_sha256'],
+        artifact_sha256s=sorted({a['sha256'] for a in i['verified_artifacts']})) for i in incidents}
+    if previous is None:
+        if pin is not None or data['incidents'] or any(data[k] is not None for k in ('configuration','fixture')) or any(g['status']!='OPEN' or g['record'] is not None for g in data['gates']):
+            raise ValueError('external checkpoint and pin required outside empty baseline')
+        seq=0;parent=None;mode='EMPTY_BASELINE_ONLY_UNPINNED'
+    else:
+        exact_keys(previous,('schema_version','sequence','previous_checkpoint_sha256','ledger_sha256','as_of','incidents'))
+        if not isinstance(pin,str) or not HEX.fullmatch(pin) or canonical_digest(previous)!=pin:
+            raise ValueError('external checkpoint pin mismatch')
+        if previous['schema_version']!=CHECKPOINT_VERSION or type(previous['sequence']) is not int or previous['sequence']<0:
+            raise ValueError('invalid checkpoint version or sequence')
+        for k in ('ledger_sha256','previous_checkpoint_sha256'):
+            value=previous[k]
+            if k=='previous_checkpoint_sha256' and previous['sequence']==0:
+                if value is not None:raise ValueError('invalid genesis parent')
+            elif not isinstance(value,str) or not HEX.fullmatch(value):raise ValueError('invalid checkpoint hash')
+        if date.fromisoformat(previous['as_of'])>as_of:raise ValueError('checkpoint date rollback')
+        old=previous['incidents']
+        if not isinstance(old,dict):raise ValueError('invalid checkpoint incidents')
+        for key,value in old.items():
+            if key not in current or current[key]!=value:raise ValueError('incident history deletion or modification')
+        seq=previous['sequence']+1;parent=pin;mode='CALLER_PINNED_PREDECESSOR_CHECKED'
+    checkpoint=dict(schema_version=CHECKPOINT_VERSION,sequence=seq,previous_checkpoint_sha256=parent,
+                    ledger_sha256=canonical_digest(data),as_of=as_of.isoformat(),incidents=current)
+    return dict(mode=mode,candidate_checkpoint=checkpoint,candidate_checkpoint_sha256=canonical_digest(checkpoint),
+                external_latest_pin_authenticity_verified=False,external_persistence_verified=False)
+
+def validate(data,root,as_of,previous_checkpoint=None,expected_previous_sha256=None):
     exact_keys(data,('schema_version','configuration','fixture','gates','incidents'))
     if data['schema_version']!=VERSION:raise ValueError('wrong schema')
     scope_hashes={name:check_scope(data[name],name,root) for name in ('configuration','fixture')}
     incidents,quarantine=check_incidents(data['incidents'],root,as_of)
     if any(a['sha256'] in quarantine for name in scope_hashes if data[name] is not None for a in data[name]['artifacts']):raise ValueError('quarantined scope artifact')
     if not isinstance(data['gates'],list) or len(data['gates'])!=len(REQUIREMENTS):raise ValueError('gate population mismatch')
+    history=history_checkpoint(data,incidents,as_of,previous_checkpoint,expected_previous_sha256)
     declared={};reviewable=[];details={};reuse={};records={}
+    def index(a,source,**context):
+        reuse.setdefault(a['sha256'],[]).append(dict(source=source,**context,**a))
+    for name in scope_hashes:
+        if data[name] is not None:
+            for a in data[name]['artifacts']:index(a,'scope_manifest',scope=name,scope_sha256=scope_hashes[name])
+    for i in incidents:
+        for a in i['verified_artifacts']:index(a,'incident',incident_id=i['id'],gate_id=i['gate_id'])
     for gate,(id,requires,roles) in zip(data['gates'],REQUIREMENTS):
         exact_keys(gate,('id','requires','required_artifact_roles','status','record'))
         if (gate['id'],gate['requires'],gate['required_artifact_roles'])!=(id,requires,roles):raise ValueError('gate definition mismatch')
@@ -111,6 +155,7 @@ def validate(data,root,as_of):
             if not all(nonblank(record[k]) for k in record if k not in ('artifacts','prerequisite_records','scope_approval_artifact')):raise ValueError('empty record field')
             if any(scope_hashes[k] is None or record[k]!=scope_hashes[k] for k in scope_hashes):raise ValueError('scope manifest digest mismatch')
             approval=record['scope_approval_artifact'];check_artifact(approval,root)
+            index(approval,'scope_preapproval',gate_id=id,disposition=status)
             if approval['role']!='scope_preapproval':raise ValueError('wrong approval artifact role')
             if status=='PASS' and approval['sha256'] in quarantine:raise ValueError('quarantined approval artifact')
             if record['responsible_person'].strip().casefold()==record['independent_reviewer'].strip().casefold():raise ValueError('independent reviewer required')
@@ -135,7 +180,7 @@ def validate(data,root,as_of):
             if len(set(actual))!=len(actual):raise ValueError('duplicate artifact role')
             if len({(a['sha256'],locator_key(a['locator'])) for a in record['artifacts']})!=len(actual):raise ValueError('same content and locator reused within gate')
             for a in record['artifacts']:
-                reuse.setdefault(a['sha256'],[]).append(dict(gate_id=id,**a))
+                index(a,'gate_evidence',gate_id=id,disposition=status)
             if status=='PASS':
                 if set(actual)!=set(roles):raise ValueError('missing required evidence roles')
                 if any(declared[x]!='PASS' for x in requires):raise ValueError('dependency not passed')
@@ -148,6 +193,7 @@ def validate(data,root,as_of):
     return dict(schema_version=VERSION,as_of=as_of.isoformat(),declared_statuses=declared,
                 configuration=data['configuration'],fixture=data['fixture'],ledger_sha256=canonical_digest(data),
                 scope_manifest_sha256=scope_hashes,incident_details=incidents,quarantined_artifact_digests=sorted(quarantine),
+                incident_history=history,artifact_digest_index=dict(sorted(reuse.items())),
                 gate_record_details=details,reused_artifact_digests={k:v for k,v in sorted(reuse.items()) if len(v)>1},
                 structurally_reviewable_declared_passes=reviewable,
                 all_declared_pass_records_structurally_complete=len(reviewable)==len(REQUIREMENTS),
@@ -161,7 +207,10 @@ if __name__=='__main__':
     p.add_argument('--artifact-root',type=Path,default=ROOT)
     p.add_argument('--as-of',required=True,type=date.fromisoformat)
     p.add_argument('--report',type=Path)
-    a=p.parse_args();r=validate(read_json(a.ledger),a.artifact_root,a.as_of)
+    p.add_argument('--previous-checkpoint',type=Path)
+    p.add_argument('--expected-previous-sha256')
+    a=p.parse_args();r=validate(read_json(a.ledger),a.artifact_root,a.as_of,
+        read_json(a.previous_checkpoint) if a.previous_checkpoint else None,a.expected_previous_sha256)
     output=json.dumps(r,indent=2)+'\n'
     if a.report:a.report.write_text(output)
     else:print(output,end='')

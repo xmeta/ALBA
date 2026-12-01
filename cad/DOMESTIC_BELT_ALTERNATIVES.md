@@ -354,3 +354,24 @@ stop capability, peel, fatigue, thermal mismatch, actual material and
 manufacturing capacity; no physical qualification. Test all 96 identities,
 6624 pad records (repeated across bore/length), 192 normal and 576 stop
 hypotheses, independent primitive mass/moment and load arithmetic.
+
+## Updated insert remote envelope (PR #55 follow-up)
+
+Reuse the reviewed move-specific remote inertia/drag bound and strict
+positive-tension state. For all 96 insert candidates, both benchmark
+payloads, 3 inertia fractions, 3 drags, 2 initial speed scopes, 3 stop
+times and 6 common-mode tensions, evaluate 62,208 conditional cases.
+Support projection at z31 is conditional on both normal and stop boxes
+having strictly positive span tensions at the same assumed P; use the
+larger independent force bounds for conservative triangle projections.
+Track 2P < 2000 N separately from positivity; equality is not positive
+reference margin. The older independent 800/2000 N sensitivity in the
+insert report remains a separate, not necessarily attainable scenario.
+No actual capacity or stop failure inferred from a box screen. The
+conditional cut demand is full torque allocation, not downstream local
+load. Recheck all move and stop formulas and population; add independent
+signed minimum-jerk sample extrema, section and support checks, and
+explicit plug primitive references. The fixed order of plug axial
+forces is y=-15,+15 mm, positive along local x on distal body.
+Real downstream mass distribution, adhesive shear lag/peel, fatigue,
+material/temperature, motor/guard, actual cost and supplier remain OPEN.

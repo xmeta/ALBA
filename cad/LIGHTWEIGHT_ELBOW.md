@@ -25,6 +25,8 @@ Use three **exploratory filters**, not normative allowables: combined budget 208
 | 61903-2RS1 | 20/14 | 212.6 | 2.17 | 186.2 |
 | 61803-2RS1 | 20/14 | 178.7 | 1.08 | 178.1 |
 
+The lightest case satisfying both load-related exploratory filters is 61903-2RS1, 20 mm spacing / 12 mm ID: 224.615 g, ratio 2.1745, stress 133.735 MPa. Relative to the 188.554 g subtotal target (reserve deducted), the required reduction is 36.061 g. It is a comparison datum, not an adopted design. The public `evaluate` computes the baseline from the supplied model internally; only the private report helper reuses it within one call.
+
 The 61803 is not selected just because it fits the assumed mass reserve. The 17 mm spindle loses section stiffness sharply with hollowing. The 20 mm shaft retains a useful comparative stiffness advantage but the annular stack remains overweight. This discrete trade study is not proof that all cantilever architectures are impossible. Next, compare a two-sided fixed fork or a shorter load path, an integrated rim/hub and actual lightweight bridge geometry with bearing fits, clearances, joint stiffness, torsion, and bond load transfer. The complete mass budget must include fasteners, retention, wiring, encoder and guards, plus any revised belt sizing. Do not change the nominal geometry, operating limits, material allowables, BOM or release gates.
 
 ## Reproduce

@@ -1,0 +1,1221 @@
+{
+  "status": "FORK_TRADE_ONLY_OPEN",
+  "reference": {
+    "bearing": "61903-2RS1",
+    "spacing_mm": 20,
+    "shaft_id_mm": 12,
+    "shaft_wall_mm": 2.5,
+    "root_z_mm": -22.0,
+    "shaft_end_z_mm": 15.5,
+    "hub_half_mm": 15.0,
+    "components_kg": {
+      "bearings": 0.04,
+      "shaft": 0.033524229730767956,
+      "hub": 0.026218789809064343,
+      "rim": 0.05059476063744108,
+      "web": 0.014058391505365305,
+      "adapter": 0.03095273796903429,
+      "inserts": 0.029266172382158288
+    },
+    "subtotal_kg": 0.22461508203383126,
+    "budget_remaining_after_reserve_kg": -0.03606112368428045,
+    "radial_reactions_N": [
+      1086.345639488507,
+      1172.691278977014
+    ],
+    "C0_over_radial_screen": 2.1744853447059556,
+    "root_bending_Nm": 48.48997325340236,
+    "unnotched_stress_MPa": 133.7349972100977,
+    "shaft_EI_Nm2": 616.3902961113598,
+    "exploratory_filters": {
+      "mass_with_reserve": false,
+      "radial_ratio": true,
+      "nominal_bending": true
+    },
+    "all_exploratory_filters": false
+  },
+  "budget_kg": 0.20855395834955082,
+  "reserve_kg": 0.02,
+  "reference_reduction_required_kg": 0.03606112368428045,
+  "case_count": 24,
+  "passing_count": 0,
+  "cases": [
+    {
+      "reach_mm": 60.0,
+      "rail_width_mm": 12.0,
+      "rail_thickness_mm": 4.0,
+      "post_radius_mm": 4.0,
+      "support_z_mm": [
+        -22.0,
+        44.0
+      ],
+      "components_kg": {
+        "bearings": 0.04,
+        "shaft": 0.06257856216410018,
+        "hub": 0.026218789809064343,
+        "rim": 0.05059476063744108,
+        "web": 0.014058391505365305,
+        "adapter": 0.03095273796903429,
+        "inserts": 0.029266172382158288,
+        "two_fork_rails_proxy": 0.0161856,
+        "fork_post_proxy": 0.00932223637655621,
+        "two_support_collars_proxy": 0.0042373801711619126
+      },
+      "subtotal_kg": 0.2834146310148816,
+      "extra_mass_vs_cantilever_kg": 0.05879954898105036,
+      "support_reaction_screen_N": [
+        1351.6490750430166,
+        734.6965644454904
+      ],
+      "shaft_moment_screen_Nm": 24.97968319114667,
+      "unnotched_shaft_stress_MPa": 68.89378644156548,
+      "isolated_rail_stress_MPa": 844.7806719018854,
+      "isolated_rail_deflection_mm": 2.4136590625768153,
+      "local_static_gap_mm": 3.0,
+      "local_sampled_min_gap_mm": 1.9999999999999964,
+      "local_sampled_worst_pair_and_q2": [
+        "post",
+        "fore-1",
+        -150
+      ],
+      "local_forearm_continuous_gap_lower_mm": -7.773843811168248,
+      "local_proxy_gap_lower_mm": -7.773843811168248,
+      "exploratory_filters": {
+        "mass_with_reserve": false,
+        "radial_ratio": true,
+        "shaft_bending": true,
+        "local_proxy_gap": false,
+        "isolated_rail_stress_hypothesis": false
+      },
+      "all_exploratory_filters": false
+    },
+    {
+      "reach_mm": 60.0,
+      "rail_width_mm": 12.0,
+      "rail_thickness_mm": 4.0,
+      "post_radius_mm": 6.0,
+      "support_z_mm": [
+        -22.0,
+        44.0
+      ],
+      "components_kg": {
+        "bearings": 0.04,
+        "shaft": 0.06257856216410018,
+        "hub": 0.026218789809064343,
+        "rim": 0.05059476063744108,
+        "web": 0.014058391505365305,
+        "adapter": 0.03095273796903429,
+        "inserts": 0.029266172382158288,
+        "two_fork_rails_proxy": 0.0161856,
+        "fork_post_proxy": 0.020975031847251472,
+        "two_support_collars_proxy": 0.0042373801711619126
+      },
+      "subtotal_kg": 0.2950674264855769,
+      "extra_mass_vs_cantilever_kg": 0.07045234445174561,
+      "support_reaction_screen_N": [
+        1351.6490750430166,
+        734.6965644454904
+      ],
+      "shaft_moment_screen_Nm": 24.97968319114667,
+      "unnotched_shaft_stress_MPa": 68.89378644156548,
+      "isolated_rail_stress_MPa": 844.7806719018854,
+      "isolated_rail_deflection_mm": 2.4136590625768153,
+      "local_static_gap_mm": 1.0,
+      "local_sampled_min_gap_mm": -3.552713678800501e-15,
+      "local_sampled_worst_pair_and_q2": [
+        "post",
+        "fore-1",
+        -150
+      ],
+      "local_forearm_continuous_gap_lower_mm": -9.773843811168248,
+      "local_proxy_gap_lower_mm": -9.773843811168248,
+      "exploratory_filters": {
+        "mass_with_reserve": false,
+        "radial_ratio": true,
+        "shaft_bending": true,
+        "local_proxy_gap": false,
+        "isolated_rail_stress_hypothesis": false
+      },
+      "all_exploratory_filters": false
+    },
+    {
+      "reach_mm": 60.0,
+      "rail_width_mm": 12.0,
+      "rail_thickness_mm": 6.0,
+      "post_radius_mm": 4.0,
+      "support_z_mm": [
+        -22.5,
+        45.0
+      ],
+      "components_kg": {
+        "bearings": 0.04,
+        "shaft": 0.0657074902723052,
+        "hub": 0.026218789809064343,
+        "rim": 0.05059476063744108,
+        "web": 0.014058391505365305,
+        "adapter": 0.03095273796903429,
+        "inserts": 0.029266172382158288,
+        "two_fork_rails_proxy": 0.024278400000000002,
+        "fork_post_proxy": 0.009534105385114304,
+        "two_support_collars_proxy": 0.006356070256742868
+      },
+      "subtotal_kg": 0.2969669182172257,
+      "extra_mass_vs_cantilever_kg": 0.07235183618339444,
+      "support_reaction_screen_N": [
+        1352.521253219668,
+        733.8243862688387
+      ],
+      "shaft_moment_screen_Nm": 25.683853519409354,
+      "unnotched_shaft_stress_MPa": 70.83588313841273,
+      "isolated_rail_stress_MPa": 563.5505221748617,
+      "isolated_rail_deflection_mm": 1.6101443490710332,
+      "local_static_gap_mm": 3.0,
+      "local_sampled_min_gap_mm": 1.9999999999999964,
+      "local_sampled_worst_pair_and_q2": [
+        "post",
+        "fore-1",
+        -150
+      ],
+      "local_forearm_continuous_gap_lower_mm": -7.773843811168248,
+      "local_proxy_gap_lower_mm": -7.773843811168248,
+      "exploratory_filters": {
+        "mass_with_reserve": false,
+        "radial_ratio": true,
+        "shaft_bending": true,
+        "local_proxy_gap": false,
+        "isolated_rail_stress_hypothesis": false
+      },
+      "all_exploratory_filters": false
+    },
+    {
+      "reach_mm": 60.0,
+      "rail_width_mm": 12.0,
+      "rail_thickness_mm": 6.0,
+      "post_radius_mm": 6.0,
+      "support_z_mm": [
+        -22.5,
+        45.0
+      ],
+      "components_kg": {
+        "bearings": 0.04,
+        "shaft": 0.0657074902723052,
+        "hub": 0.026218789809064343,
+        "rim": 0.05059476063744108,
+        "web": 0.014058391505365305,
+        "adapter": 0.03095273796903429,
+        "inserts": 0.029266172382158288,
+        "two_fork_rails_proxy": 0.024278400000000002,
+        "fork_post_proxy": 0.021451737116507188,
+        "two_support_collars_proxy": 0.006356070256742868
+      },
+      "subtotal_kg": 0.3088845499486186,
+      "extra_mass_vs_cantilever_kg": 0.08426946791478732,
+      "support_reaction_screen_N": [
+        1352.521253219668,
+        733.8243862688387
+      ],
+      "shaft_moment_screen_Nm": 25.683853519409354,
+      "unnotched_shaft_stress_MPa": 70.83588313841273,
+      "isolated_rail_stress_MPa": 563.5505221748617,
+      "isolated_rail_deflection_mm": 1.6101443490710332,
+      "local_static_gap_mm": 1.0,
+      "local_sampled_min_gap_mm": -3.552713678800501e-15,
+      "local_sampled_worst_pair_and_q2": [
+        "post",
+        "fore-1",
+        -150
+      ],
+      "local_forearm_continuous_gap_lower_mm": -9.773843811168248,
+      "local_proxy_gap_lower_mm": -9.773843811168248,
+      "exploratory_filters": {
+        "mass_with_reserve": false,
+        "radial_ratio": true,
+        "shaft_bending": true,
+        "local_proxy_gap": false,
+        "isolated_rail_stress_hypothesis": false
+      },
+      "all_exploratory_filters": false
+    },
+    {
+      "reach_mm": 60.0,
+      "rail_width_mm": 20.0,
+      "rail_thickness_mm": 4.0,
+      "post_radius_mm": 4.0,
+      "support_z_mm": [
+        -22.0,
+        44.0
+      ],
+      "components_kg": {
+        "bearings": 0.04,
+        "shaft": 0.06257856216410018,
+        "hub": 0.026218789809064343,
+        "rim": 0.05059476063744108,
+        "web": 0.014058391505365305,
+        "adapter": 0.03095273796903429,
+        "inserts": 0.029266172382158288,
+        "two_fork_rails_proxy": 0.026976000000000003,
+        "fork_post_proxy": 0.00932223637655621,
+        "two_support_collars_proxy": 0.0042373801711619126
+      },
+      "subtotal_kg": 0.2942050310148816,
+      "extra_mass_vs_cantilever_kg": 0.06958994898105034,
+      "support_reaction_screen_N": [
+        1351.6490750430166,
+        734.6965644454904
+      ],
+      "shaft_moment_screen_Nm": 24.97968319114667,
+      "unnotched_shaft_stress_MPa": 68.89378644156548,
+      "isolated_rail_stress_MPa": 304.1210418846788,
+      "isolated_rail_deflection_mm": 0.5213503575165921,
+      "local_static_gap_mm": 3.0,
+      "local_sampled_min_gap_mm": 1.9999999999999964,
+      "local_sampled_worst_pair_and_q2": [
+        "post",
+        "fore-1",
+        -150
+      ],
+      "local_forearm_continuous_gap_lower_mm": -7.773843811168248,
+      "local_proxy_gap_lower_mm": -7.773843811168248,
+      "exploratory_filters": {
+        "mass_with_reserve": false,
+        "radial_ratio": true,
+        "shaft_bending": true,
+        "local_proxy_gap": false,
+        "isolated_rail_stress_hypothesis": false
+      },
+      "all_exploratory_filters": false
+    },
+    {
+      "reach_mm": 60.0,
+      "rail_width_mm": 20.0,
+      "rail_thickness_mm": 4.0,
+      "post_radius_mm": 6.0,
+      "support_z_mm": [
+        -22.0,
+        44.0
+      ],
+      "components_kg": {
+        "bearings": 0.04,
+        "shaft": 0.06257856216410018,
+        "hub": 0.026218789809064343,
+        "rim": 0.05059476063744108,
+        "web": 0.014058391505365305,
+        "adapter": 0.03095273796903429,
+        "inserts": 0.029266172382158288,
+        "two_fork_rails_proxy": 0.026976000000000003,
+        "fork_post_proxy": 0.020975031847251472,
+        "two_support_collars_proxy": 0.0042373801711619126
+      },
+      "subtotal_kg": 0.30585782648557686,
+      "extra_mass_vs_cantilever_kg": 0.08124274445174559,
+      "support_reaction_screen_N": [
+        1351.6490750430166,
+        734.6965644454904
+      ],
+      "shaft_moment_screen_Nm": 24.97968319114667,
+      "unnotched_shaft_stress_MPa": 68.89378644156548,
+      "isolated_rail_stress_MPa": 304.1210418846788,
+      "isolated_rail_deflection_mm": 0.5213503575165921,
+      "local_static_gap_mm": 1.0,
+      "local_sampled_min_gap_mm": -3.552713678800501e-15,
+      "local_sampled_worst_pair_and_q2": [
+        "post",
+        "fore-1",
+        -150
+      ],
+      "local_forearm_continuous_gap_lower_mm": -9.773843811168248,
+      "local_proxy_gap_lower_mm": -9.773843811168248,
+      "exploratory_filters": {
+        "mass_with_reserve": false,
+        "radial_ratio": true,
+        "shaft_bending": true,
+        "local_proxy_gap": false,
+        "isolated_rail_stress_hypothesis": false
+      },
+      "all_exploratory_filters": false
+    },
+    {
+      "reach_mm": 60.0,
+      "rail_width_mm": 20.0,
+      "rail_thickness_mm": 6.0,
+      "post_radius_mm": 4.0,
+      "support_z_mm": [
+        -22.5,
+        45.0
+      ],
+      "components_kg": {
+        "bearings": 0.04,
+        "shaft": 0.0657074902723052,
+        "hub": 0.026218789809064343,
+        "rim": 0.05059476063744108,
+        "web": 0.014058391505365305,
+        "adapter": 0.03095273796903429,
+        "inserts": 0.029266172382158288,
+        "two_fork_rails_proxy": 0.040464,
+        "fork_post_proxy": 0.009534105385114304,
+        "two_support_collars_proxy": 0.006356070256742868
+      },
+      "subtotal_kg": 0.3131525182172257,
+      "extra_mass_vs_cantilever_kg": 0.08853743618339441,
+      "support_reaction_screen_N": [
+        1352.521253219668,
+        733.8243862688387
+      ],
+      "shaft_moment_screen_Nm": 25.683853519409354,
+      "unnotched_shaft_stress_MPa": 70.83588313841273,
+      "isolated_rail_stress_MPa": 202.8781879829502,
+      "isolated_rail_deflection_mm": 0.3477911793993432,
+      "local_static_gap_mm": 3.0,
+      "local_sampled_min_gap_mm": 1.9999999999999964,
+      "local_sampled_worst_pair_and_q2": [
+        "post",
+        "fore-1",
+        -150
+      ],
+      "local_forearm_continuous_gap_lower_mm": -7.773843811168248,
+      "local_proxy_gap_lower_mm": -7.773843811168248,
+      "exploratory_filters": {
+        "mass_with_reserve": false,
+        "radial_ratio": true,
+        "shaft_bending": true,
+        "local_proxy_gap": false,
+        "isolated_rail_stress_hypothesis": false
+      },
+      "all_exploratory_filters": false
+    },
+    {
+      "reach_mm": 60.0,
+      "rail_width_mm": 20.0,
+      "rail_thickness_mm": 6.0,
+      "post_radius_mm": 6.0,
+      "support_z_mm": [
+        -22.5,
+        45.0
+      ],
+      "components_kg": {
+        "bearings": 0.04,
+        "shaft": 0.0657074902723052,
+        "hub": 0.026218789809064343,
+        "rim": 0.05059476063744108,
+        "web": 0.014058391505365305,
+        "adapter": 0.03095273796903429,
+        "inserts": 0.029266172382158288,
+        "two_fork_rails_proxy": 0.040464,
+        "fork_post_proxy": 0.021451737116507188,
+        "two_support_collars_proxy": 0.006356070256742868
+      },
+      "subtotal_kg": 0.32507014994861855,
+      "extra_mass_vs_cantilever_kg": 0.10045506791478728,
+      "support_reaction_screen_N": [
+        1352.521253219668,
+        733.8243862688387
+      ],
+      "shaft_moment_screen_Nm": 25.683853519409354,
+      "unnotched_shaft_stress_MPa": 70.83588313841273,
+      "isolated_rail_stress_MPa": 202.8781879829502,
+      "isolated_rail_deflection_mm": 0.3477911793993432,
+      "local_static_gap_mm": 1.0,
+      "local_sampled_min_gap_mm": -3.552713678800501e-15,
+      "local_sampled_worst_pair_and_q2": [
+        "post",
+        "fore-1",
+        -150
+      ],
+      "local_forearm_continuous_gap_lower_mm": -9.773843811168248,
+      "local_proxy_gap_lower_mm": -9.773843811168248,
+      "exploratory_filters": {
+        "mass_with_reserve": false,
+        "radial_ratio": true,
+        "shaft_bending": true,
+        "local_proxy_gap": false,
+        "isolated_rail_stress_hypothesis": false
+      },
+      "all_exploratory_filters": false
+    },
+    {
+      "reach_mm": 60.0,
+      "rail_width_mm": 28.0,
+      "rail_thickness_mm": 4.0,
+      "post_radius_mm": 4.0,
+      "support_z_mm": [
+        -22.0,
+        44.0
+      ],
+      "components_kg": {
+        "bearings": 0.04,
+        "shaft": 0.06257856216410018,
+        "hub": 0.026218789809064343,
+        "rim": 0.05059476063744108,
+        "web": 0.014058391505365305,
+        "adapter": 0.03095273796903429,
+        "inserts": 0.029266172382158288,
+        "two_fork_rails_proxy": 0.0377664,
+        "fork_post_proxy": 0.00932223637655621,
+        "two_support_collars_proxy": 0.0042373801711619126
+      },
+      "subtotal_kg": 0.30499543101488163,
+      "extra_mass_vs_cantilever_kg": 0.08038034898105037,
+      "support_reaction_screen_N": [
+        1351.6490750430166,
+        734.6965644454904
+      ],
+      "shaft_moment_screen_Nm": 24.97968319114667,
+      "unnotched_shaft_stress_MPa": 68.89378644156548,
+      "isolated_rail_stress_MPa": 155.16379687993813,
+      "isolated_rail_deflection_mm": 0.18999648597543445,
+      "local_static_gap_mm": 3.0,
+      "local_sampled_min_gap_mm": 1.9999999999999964,
+      "local_sampled_worst_pair_and_q2": [
+        "post",
+        "fore-1",
+        -150
+      ],
+      "local_forearm_continuous_gap_lower_mm": -7.773843811168248,
+      "local_proxy_gap_lower_mm": -7.773843811168248,
+      "exploratory_filters": {
+        "mass_with_reserve": false,
+        "radial_ratio": true,
+        "shaft_bending": true,
+        "local_proxy_gap": false,
+        "isolated_rail_stress_hypothesis": false
+      },
+      "all_exploratory_filters": false
+    },
+    {
+      "reach_mm": 60.0,
+      "rail_width_mm": 28.0,
+      "rail_thickness_mm": 4.0,
+      "post_radius_mm": 6.0,
+      "support_z_mm": [
+        -22.0,
+        44.0
+      ],
+      "components_kg": {
+        "bearings": 0.04,
+        "shaft": 0.06257856216410018,
+        "hub": 0.026218789809064343,
+        "rim": 0.05059476063744108,
+        "web": 0.014058391505365305,
+        "adapter": 0.03095273796903429,
+        "inserts": 0.029266172382158288,
+        "two_fork_rails_proxy": 0.0377664,
+        "fork_post_proxy": 0.020975031847251472,
+        "two_support_collars_proxy": 0.0042373801711619126
+      },
+      "subtotal_kg": 0.3166482264855769,
+      "extra_mass_vs_cantilever_kg": 0.09203314445174562,
+      "support_reaction_screen_N": [
+        1351.6490750430166,
+        734.6965644454904
+      ],
+      "shaft_moment_screen_Nm": 24.97968319114667,
+      "unnotched_shaft_stress_MPa": 68.89378644156548,
+      "isolated_rail_stress_MPa": 155.16379687993813,
+      "isolated_rail_deflection_mm": 0.18999648597543445,
+      "local_static_gap_mm": 1.0,
+      "local_sampled_min_gap_mm": -3.552713678800501e-15,
+      "local_sampled_worst_pair_and_q2": [
+        "post",
+        "fore-1",
+        -150
+      ],
+      "local_forearm_continuous_gap_lower_mm": -9.773843811168248,
+      "local_proxy_gap_lower_mm": -9.773843811168248,
+      "exploratory_filters": {
+        "mass_with_reserve": false,
+        "radial_ratio": true,
+        "shaft_bending": true,
+        "local_proxy_gap": false,
+        "isolated_rail_stress_hypothesis": false
+      },
+      "all_exploratory_filters": false
+    },
+    {
+      "reach_mm": 60.0,
+      "rail_width_mm": 28.0,
+      "rail_thickness_mm": 6.0,
+      "post_radius_mm": 4.0,
+      "support_z_mm": [
+        -22.5,
+        45.0
+      ],
+      "components_kg": {
+        "bearings": 0.04,
+        "shaft": 0.0657074902723052,
+        "hub": 0.026218789809064343,
+        "rim": 0.05059476063744108,
+        "web": 0.014058391505365305,
+        "adapter": 0.03095273796903429,
+        "inserts": 0.029266172382158288,
+        "two_fork_rails_proxy": 0.0566496,
+        "fork_post_proxy": 0.009534105385114304,
+        "two_support_collars_proxy": 0.006356070256742868
+      },
+      "subtotal_kg": 0.3293381182172257,
+      "extra_mass_vs_cantilever_kg": 0.10472303618339443,
+      "support_reaction_screen_N": [
+        1352.521253219668,
+        733.8243862688387
+      ],
+      "shaft_moment_screen_Nm": 25.683853519409354,
+      "unnotched_shaft_stress_MPa": 70.83588313841273,
+      "isolated_rail_stress_MPa": 103.50927958313787,
+      "isolated_rail_deflection_mm": 0.1267460566324137,
+      "local_static_gap_mm": 3.0,
+      "local_sampled_min_gap_mm": 1.9999999999999964,
+      "local_sampled_worst_pair_and_q2": [
+        "post",
+        "fore-1",
+        -150
+      ],
+      "local_forearm_continuous_gap_lower_mm": -7.773843811168248,
+      "local_proxy_gap_lower_mm": -7.773843811168248,
+      "exploratory_filters": {
+        "mass_with_reserve": false,
+        "radial_ratio": true,
+        "shaft_bending": true,
+        "local_proxy_gap": false,
+        "isolated_rail_stress_hypothesis": true
+      },
+      "all_exploratory_filters": false
+    },
+    {
+      "reach_mm": 60.0,
+      "rail_width_mm": 28.0,
+      "rail_thickness_mm": 6.0,
+      "post_radius_mm": 6.0,
+      "support_z_mm": [
+        -22.5,
+        45.0
+      ],
+      "components_kg": {
+        "bearings": 0.04,
+        "shaft": 0.0657074902723052,
+        "hub": 0.026218789809064343,
+        "rim": 0.05059476063744108,
+        "web": 0.014058391505365305,
+        "adapter": 0.03095273796903429,
+        "inserts": 0.029266172382158288,
+        "two_fork_rails_proxy": 0.0566496,
+        "fork_post_proxy": 0.021451737116507188,
+        "two_support_collars_proxy": 0.006356070256742868
+      },
+      "subtotal_kg": 0.34125574994861857,
+      "extra_mass_vs_cantilever_kg": 0.1166406679147873,
+      "support_reaction_screen_N": [
+        1352.521253219668,
+        733.8243862688387
+      ],
+      "shaft_moment_screen_Nm": 25.683853519409354,
+      "unnotched_shaft_stress_MPa": 70.83588313841273,
+      "isolated_rail_stress_MPa": 103.50927958313787,
+      "isolated_rail_deflection_mm": 0.1267460566324137,
+      "local_static_gap_mm": 1.0,
+      "local_sampled_min_gap_mm": -3.552713678800501e-15,
+      "local_sampled_worst_pair_and_q2": [
+        "post",
+        "fore-1",
+        -150
+      ],
+      "local_forearm_continuous_gap_lower_mm": -9.773843811168248,
+      "local_proxy_gap_lower_mm": -9.773843811168248,
+      "exploratory_filters": {
+        "mass_with_reserve": false,
+        "radial_ratio": true,
+        "shaft_bending": true,
+        "local_proxy_gap": false,
+        "isolated_rail_stress_hypothesis": true
+      },
+      "all_exploratory_filters": false
+    },
+    {
+      "reach_mm": 80.0,
+      "rail_width_mm": 12.0,
+      "rail_thickness_mm": 4.0,
+      "post_radius_mm": 4.0,
+      "support_z_mm": [
+        -22.0,
+        44.0
+      ],
+      "components_kg": {
+        "bearings": 0.04,
+        "shaft": 0.06257856216410018,
+        "hub": 0.026218789809064343,
+        "rim": 0.05059476063744108,
+        "web": 0.014058391505365305,
+        "adapter": 0.03095273796903429,
+        "inserts": 0.029266172382158288,
+        "two_fork_rails_proxy": 0.021580800000000004,
+        "fork_post_proxy": 0.00932223637655621,
+        "two_support_collars_proxy": 0.0042373801711619126
+      },
+      "subtotal_kg": 0.2888098310148816,
+      "extra_mass_vs_cantilever_kg": 0.06419474898105035,
+      "support_reaction_screen_N": [
+        1351.6490750430166,
+        734.6965644454904
+      ],
+      "shaft_moment_screen_Nm": 24.97968319114667,
+      "unnotched_shaft_stress_MPa": 68.89378644156548,
+      "isolated_rail_stress_MPa": 1126.3742292025138,
+      "isolated_rail_deflection_mm": 5.721265926108007,
+      "local_static_gap_mm": 3.0,
+      "local_sampled_min_gap_mm": 3.0,
+      "local_sampled_worst_pair_and_q2": [
+        "far_rail",
+        "fore-1",
+        -150
+      ],
+      "local_forearm_continuous_gap_lower_mm": 2.2261561888317516,
+      "local_proxy_gap_lower_mm": 2.2261561888317516,
+      "exploratory_filters": {
+        "mass_with_reserve": false,
+        "radial_ratio": true,
+        "shaft_bending": true,
+        "local_proxy_gap": false,
+        "isolated_rail_stress_hypothesis": false
+      },
+      "all_exploratory_filters": false
+    },
+    {
+      "reach_mm": 80.0,
+      "rail_width_mm": 12.0,
+      "rail_thickness_mm": 4.0,
+      "post_radius_mm": 6.0,
+      "support_z_mm": [
+        -22.0,
+        44.0
+      ],
+      "components_kg": {
+        "bearings": 0.04,
+        "shaft": 0.06257856216410018,
+        "hub": 0.026218789809064343,
+        "rim": 0.05059476063744108,
+        "web": 0.014058391505365305,
+        "adapter": 0.03095273796903429,
+        "inserts": 0.029266172382158288,
+        "two_fork_rails_proxy": 0.021580800000000004,
+        "fork_post_proxy": 0.020975031847251472,
+        "two_support_collars_proxy": 0.0042373801711619126
+      },
+      "subtotal_kg": 0.30046262648557687,
+      "extra_mass_vs_cantilever_kg": 0.0758475444517456,
+      "support_reaction_screen_N": [
+        1351.6490750430166,
+        734.6965644454904
+      ],
+      "shaft_moment_screen_Nm": 24.97968319114667,
+      "unnotched_shaft_stress_MPa": 68.89378644156548,
+      "isolated_rail_stress_MPa": 1126.3742292025138,
+      "isolated_rail_deflection_mm": 5.721265926108007,
+      "local_static_gap_mm": 1.0,
+      "local_sampled_min_gap_mm": 1.0,
+      "local_sampled_worst_pair_and_q2": [
+        "post",
+        "upper-1",
+        -150
+      ],
+      "local_forearm_continuous_gap_lower_mm": 0.2261561888317516,
+      "local_proxy_gap_lower_mm": 0.2261561888317516,
+      "exploratory_filters": {
+        "mass_with_reserve": false,
+        "radial_ratio": true,
+        "shaft_bending": true,
+        "local_proxy_gap": false,
+        "isolated_rail_stress_hypothesis": false
+      },
+      "all_exploratory_filters": false
+    },
+    {
+      "reach_mm": 80.0,
+      "rail_width_mm": 12.0,
+      "rail_thickness_mm": 6.0,
+      "post_radius_mm": 4.0,
+      "support_z_mm": [
+        -22.5,
+        45.0
+      ],
+      "components_kg": {
+        "bearings": 0.04,
+        "shaft": 0.0657074902723052,
+        "hub": 0.026218789809064343,
+        "rim": 0.05059476063744108,
+        "web": 0.014058391505365305,
+        "adapter": 0.03095273796903429,
+        "inserts": 0.029266172382158288,
+        "two_fork_rails_proxy": 0.0323712,
+        "fork_post_proxy": 0.009534105385114304,
+        "two_support_collars_proxy": 0.006356070256742868
+      },
+      "subtotal_kg": 0.30505971821722566,
+      "extra_mass_vs_cantilever_kg": 0.0804446361833944,
+      "support_reaction_screen_N": [
+        1352.521253219668,
+        733.8243862688387
+      ],
+      "shaft_moment_screen_Nm": 25.683853519409354,
+      "unnotched_shaft_stress_MPa": 70.83588313841273,
+      "isolated_rail_stress_MPa": 751.400696233149,
+      "isolated_rail_deflection_mm": 3.8166384570572642,
+      "local_static_gap_mm": 3.0,
+      "local_sampled_min_gap_mm": 3.0,
+      "local_sampled_worst_pair_and_q2": [
+        "near_rail",
+        "remote_elbow_flange",
+        -150
+      ],
+      "local_forearm_continuous_gap_lower_mm": 2.2261561888317516,
+      "local_proxy_gap_lower_mm": 2.2261561888317516,
+      "exploratory_filters": {
+        "mass_with_reserve": false,
+        "radial_ratio": true,
+        "shaft_bending": true,
+        "local_proxy_gap": false,
+        "isolated_rail_stress_hypothesis": false
+      },
+      "all_exploratory_filters": false
+    },
+    {
+      "reach_mm": 80.0,
+      "rail_width_mm": 12.0,
+      "rail_thickness_mm": 6.0,
+      "post_radius_mm": 6.0,
+      "support_z_mm": [
+        -22.5,
+        45.0
+      ],
+      "components_kg": {
+        "bearings": 0.04,
+        "shaft": 0.0657074902723052,
+        "hub": 0.026218789809064343,
+        "rim": 0.05059476063744108,
+        "web": 0.014058391505365305,
+        "adapter": 0.03095273796903429,
+        "inserts": 0.029266172382158288,
+        "two_fork_rails_proxy": 0.0323712,
+        "fork_post_proxy": 0.021451737116507188,
+        "two_support_collars_proxy": 0.006356070256742868
+      },
+      "subtotal_kg": 0.3169773499486186,
+      "extra_mass_vs_cantilever_kg": 0.09236226791478733,
+      "support_reaction_screen_N": [
+        1352.521253219668,
+        733.8243862688387
+      ],
+      "shaft_moment_screen_Nm": 25.683853519409354,
+      "unnotched_shaft_stress_MPa": 70.83588313841273,
+      "isolated_rail_stress_MPa": 751.400696233149,
+      "isolated_rail_deflection_mm": 3.8166384570572642,
+      "local_static_gap_mm": 1.0,
+      "local_sampled_min_gap_mm": 1.0,
+      "local_sampled_worst_pair_and_q2": [
+        "post",
+        "upper-1",
+        -150
+      ],
+      "local_forearm_continuous_gap_lower_mm": 0.2261561888317516,
+      "local_proxy_gap_lower_mm": 0.2261561888317516,
+      "exploratory_filters": {
+        "mass_with_reserve": false,
+        "radial_ratio": true,
+        "shaft_bending": true,
+        "local_proxy_gap": false,
+        "isolated_rail_stress_hypothesis": false
+      },
+      "all_exploratory_filters": false
+    },
+    {
+      "reach_mm": 80.0,
+      "rail_width_mm": 20.0,
+      "rail_thickness_mm": 4.0,
+      "post_radius_mm": 4.0,
+      "support_z_mm": [
+        -22.0,
+        44.0
+      ],
+      "components_kg": {
+        "bearings": 0.04,
+        "shaft": 0.06257856216410018,
+        "hub": 0.026218789809064343,
+        "rim": 0.05059476063744108,
+        "web": 0.014058391505365305,
+        "adapter": 0.03095273796903429,
+        "inserts": 0.029266172382158288,
+        "two_fork_rails_proxy": 0.035968,
+        "fork_post_proxy": 0.00932223637655621,
+        "two_support_collars_proxy": 0.0042373801711619126
+      },
+      "subtotal_kg": 0.3031970310148816,
+      "extra_mass_vs_cantilever_kg": 0.07858194898105034,
+      "support_reaction_screen_N": [
+        1351.6490750430166,
+        734.6965644454904
+      ],
+      "shaft_moment_screen_Nm": 24.97968319114667,
+      "unnotched_shaft_stress_MPa": 68.89378644156548,
+      "isolated_rail_stress_MPa": 405.494722512905,
+      "isolated_rail_deflection_mm": 1.2357934400393293,
+      "local_static_gap_mm": 3.0,
+      "local_sampled_min_gap_mm": 3.0,
+      "local_sampled_worst_pair_and_q2": [
+        "far_rail",
+        "fore-1",
+        -150
+      ],
+      "local_forearm_continuous_gap_lower_mm": 2.2261561888317516,
+      "local_proxy_gap_lower_mm": 2.2261561888317516,
+      "exploratory_filters": {
+        "mass_with_reserve": false,
+        "radial_ratio": true,
+        "shaft_bending": true,
+        "local_proxy_gap": false,
+        "isolated_rail_stress_hypothesis": false
+      },
+      "all_exploratory_filters": false
+    },
+    {
+      "reach_mm": 80.0,
+      "rail_width_mm": 20.0,
+      "rail_thickness_mm": 4.0,
+      "post_radius_mm": 6.0,
+      "support_z_mm": [
+        -22.0,
+        44.0
+      ],
+      "components_kg": {
+        "bearings": 0.04,
+        "shaft": 0.06257856216410018,
+        "hub": 0.026218789809064343,
+        "rim": 0.05059476063744108,
+        "web": 0.014058391505365305,
+        "adapter": 0.03095273796903429,
+        "inserts": 0.029266172382158288,
+        "two_fork_rails_proxy": 0.035968,
+        "fork_post_proxy": 0.020975031847251472,
+        "two_support_collars_proxy": 0.0042373801711619126
+      },
+      "subtotal_kg": 0.31484982648557686,
+      "extra_mass_vs_cantilever_kg": 0.09023474445174559,
+      "support_reaction_screen_N": [
+        1351.6490750430166,
+        734.6965644454904
+      ],
+      "shaft_moment_screen_Nm": 24.97968319114667,
+      "unnotched_shaft_stress_MPa": 68.89378644156548,
+      "isolated_rail_stress_MPa": 405.494722512905,
+      "isolated_rail_deflection_mm": 1.2357934400393293,
+      "local_static_gap_mm": 1.0,
+      "local_sampled_min_gap_mm": 1.0,
+      "local_sampled_worst_pair_and_q2": [
+        "post",
+        "upper-1",
+        -150
+      ],
+      "local_forearm_continuous_gap_lower_mm": 0.2261561888317516,
+      "local_proxy_gap_lower_mm": 0.2261561888317516,
+      "exploratory_filters": {
+        "mass_with_reserve": false,
+        "radial_ratio": true,
+        "shaft_bending": true,
+        "local_proxy_gap": false,
+        "isolated_rail_stress_hypothesis": false
+      },
+      "all_exploratory_filters": false
+    },
+    {
+      "reach_mm": 80.0,
+      "rail_width_mm": 20.0,
+      "rail_thickness_mm": 6.0,
+      "post_radius_mm": 4.0,
+      "support_z_mm": [
+        -22.5,
+        45.0
+      ],
+      "components_kg": {
+        "bearings": 0.04,
+        "shaft": 0.0657074902723052,
+        "hub": 0.026218789809064343,
+        "rim": 0.05059476063744108,
+        "web": 0.014058391505365305,
+        "adapter": 0.03095273796903429,
+        "inserts": 0.029266172382158288,
+        "two_fork_rails_proxy": 0.05395200000000001,
+        "fork_post_proxy": 0.009534105385114304,
+        "two_support_collars_proxy": 0.006356070256742868
+      },
+      "subtotal_kg": 0.3266405182172257,
+      "extra_mass_vs_cantilever_kg": 0.10202543618339441,
+      "support_reaction_screen_N": [
+        1352.521253219668,
+        733.8243862688387
+      ],
+      "shaft_moment_screen_Nm": 25.683853519409354,
+      "unnotched_shaft_stress_MPa": 70.83588313841273,
+      "isolated_rail_stress_MPa": 270.50425064393363,
+      "isolated_rail_deflection_mm": 0.8243939067243691,
+      "local_static_gap_mm": 3.0,
+      "local_sampled_min_gap_mm": 3.0,
+      "local_sampled_worst_pair_and_q2": [
+        "near_rail",
+        "remote_elbow_flange",
+        -150
+      ],
+      "local_forearm_continuous_gap_lower_mm": 2.2261561888317516,
+      "local_proxy_gap_lower_mm": 2.2261561888317516,
+      "exploratory_filters": {
+        "mass_with_reserve": false,
+        "radial_ratio": true,
+        "shaft_bending": true,
+        "local_proxy_gap": false,
+        "isolated_rail_stress_hypothesis": false
+      },
+      "all_exploratory_filters": false
+    },
+    {
+      "reach_mm": 80.0,
+      "rail_width_mm": 20.0,
+      "rail_thickness_mm": 6.0,
+      "post_radius_mm": 6.0,
+      "support_z_mm": [
+        -22.5,
+        45.0
+      ],
+      "components_kg": {
+        "bearings": 0.04,
+        "shaft": 0.0657074902723052,
+        "hub": 0.026218789809064343,
+        "rim": 0.05059476063744108,
+        "web": 0.014058391505365305,
+        "adapter": 0.03095273796903429,
+        "inserts": 0.029266172382158288,
+        "two_fork_rails_proxy": 0.05395200000000001,
+        "fork_post_proxy": 0.021451737116507188,
+        "two_support_collars_proxy": 0.006356070256742868
+      },
+      "subtotal_kg": 0.33855814994861855,
+      "extra_mass_vs_cantilever_kg": 0.11394306791478728,
+      "support_reaction_screen_N": [
+        1352.521253219668,
+        733.8243862688387
+      ],
+      "shaft_moment_screen_Nm": 25.683853519409354,
+      "unnotched_shaft_stress_MPa": 70.83588313841273,
+      "isolated_rail_stress_MPa": 270.50425064393363,
+      "isolated_rail_deflection_mm": 0.8243939067243691,
+      "local_static_gap_mm": 1.0,
+      "local_sampled_min_gap_mm": 1.0,
+      "local_sampled_worst_pair_and_q2": [
+        "post",
+        "upper-1",
+        -150
+      ],
+      "local_forearm_continuous_gap_lower_mm": 0.2261561888317516,
+      "local_proxy_gap_lower_mm": 0.2261561888317516,
+      "exploratory_filters": {
+        "mass_with_reserve": false,
+        "radial_ratio": true,
+        "shaft_bending": true,
+        "local_proxy_gap": false,
+        "isolated_rail_stress_hypothesis": false
+      },
+      "all_exploratory_filters": false
+    },
+    {
+      "reach_mm": 80.0,
+      "rail_width_mm": 28.0,
+      "rail_thickness_mm": 4.0,
+      "post_radius_mm": 4.0,
+      "support_z_mm": [
+        -22.0,
+        44.0
+      ],
+      "components_kg": {
+        "bearings": 0.04,
+        "shaft": 0.06257856216410018,
+        "hub": 0.026218789809064343,
+        "rim": 0.05059476063744108,
+        "web": 0.014058391505365305,
+        "adapter": 0.03095273796903429,
+        "inserts": 0.029266172382158288,
+        "two_fork_rails_proxy": 0.0503552,
+        "fork_post_proxy": 0.00932223637655621,
+        "two_support_collars_proxy": 0.0042373801711619126
+      },
+      "subtotal_kg": 0.3175842310148816,
+      "extra_mass_vs_cantilever_kg": 0.09296914898105033,
+      "support_reaction_screen_N": [
+        1351.6490750430166,
+        734.6965644454904
+      ],
+      "shaft_moment_screen_Nm": 24.97968319114667,
+      "unnotched_shaft_stress_MPa": 68.89378644156548,
+      "isolated_rail_stress_MPa": 206.88506250658418,
+      "isolated_rail_deflection_mm": 0.4503620408306594,
+      "local_static_gap_mm": 3.0,
+      "local_sampled_min_gap_mm": 3.0,
+      "local_sampled_worst_pair_and_q2": [
+        "far_rail",
+        "fore-1",
+        -150
+      ],
+      "local_forearm_continuous_gap_lower_mm": 2.2261561888317516,
+      "local_proxy_gap_lower_mm": 2.2261561888317516,
+      "exploratory_filters": {
+        "mass_with_reserve": false,
+        "radial_ratio": true,
+        "shaft_bending": true,
+        "local_proxy_gap": false,
+        "isolated_rail_stress_hypothesis": false
+      },
+      "all_exploratory_filters": false
+    },
+    {
+      "reach_mm": 80.0,
+      "rail_width_mm": 28.0,
+      "rail_thickness_mm": 4.0,
+      "post_radius_mm": 6.0,
+      "support_z_mm": [
+        -22.0,
+        44.0
+      ],
+      "components_kg": {
+        "bearings": 0.04,
+        "shaft": 0.06257856216410018,
+        "hub": 0.026218789809064343,
+        "rim": 0.05059476063744108,
+        "web": 0.014058391505365305,
+        "adapter": 0.03095273796903429,
+        "inserts": 0.029266172382158288,
+        "two_fork_rails_proxy": 0.0503552,
+        "fork_post_proxy": 0.020975031847251472,
+        "two_support_collars_proxy": 0.0042373801711619126
+      },
+      "subtotal_kg": 0.3292370264855769,
+      "extra_mass_vs_cantilever_kg": 0.10462194445174564,
+      "support_reaction_screen_N": [
+        1351.6490750430166,
+        734.6965644454904
+      ],
+      "shaft_moment_screen_Nm": 24.97968319114667,
+      "unnotched_shaft_stress_MPa": 68.89378644156548,
+      "isolated_rail_stress_MPa": 206.88506250658418,
+      "isolated_rail_deflection_mm": 0.4503620408306594,
+      "local_static_gap_mm": 1.0,
+      "local_sampled_min_gap_mm": 1.0,
+      "local_sampled_worst_pair_and_q2": [
+        "post",
+        "upper-1",
+        -150
+      ],
+      "local_forearm_continuous_gap_lower_mm": 0.2261561888317516,
+      "local_proxy_gap_lower_mm": 0.2261561888317516,
+      "exploratory_filters": {
+        "mass_with_reserve": false,
+        "radial_ratio": true,
+        "shaft_bending": true,
+        "local_proxy_gap": false,
+        "isolated_rail_stress_hypothesis": false
+      },
+      "all_exploratory_filters": false
+    },
+    {
+      "reach_mm": 80.0,
+      "rail_width_mm": 28.0,
+      "rail_thickness_mm": 6.0,
+      "post_radius_mm": 4.0,
+      "support_z_mm": [
+        -22.5,
+        45.0
+      ],
+      "components_kg": {
+        "bearings": 0.04,
+        "shaft": 0.0657074902723052,
+        "hub": 0.026218789809064343,
+        "rim": 0.05059476063744108,
+        "web": 0.014058391505365305,
+        "adapter": 0.03095273796903429,
+        "inserts": 0.029266172382158288,
+        "two_fork_rails_proxy": 0.0755328,
+        "fork_post_proxy": 0.009534105385114304,
+        "two_support_collars_proxy": 0.006356070256742868
+      },
+      "subtotal_kg": 0.3482213182172257,
+      "extra_mass_vs_cantilever_kg": 0.12360623618339442,
+      "support_reaction_screen_N": [
+        1352.521253219668,
+        733.8243862688387
+      ],
+      "shaft_moment_screen_Nm": 25.683853519409354,
+      "unnotched_shaft_stress_MPa": 70.83588313841273,
+      "isolated_rail_stress_MPa": 138.01237277751716,
+      "isolated_rail_deflection_mm": 0.3004350972027584,
+      "local_static_gap_mm": 3.0,
+      "local_sampled_min_gap_mm": 3.0,
+      "local_sampled_worst_pair_and_q2": [
+        "near_rail",
+        "remote_elbow_flange",
+        -150
+      ],
+      "local_forearm_continuous_gap_lower_mm": 2.2261561888317516,
+      "local_proxy_gap_lower_mm": 2.2261561888317516,
+      "exploratory_filters": {
+        "mass_with_reserve": false,
+        "radial_ratio": true,
+        "shaft_bending": true,
+        "local_proxy_gap": false,
+        "isolated_rail_stress_hypothesis": true
+      },
+      "all_exploratory_filters": false
+    },
+    {
+      "reach_mm": 80.0,
+      "rail_width_mm": 28.0,
+      "rail_thickness_mm": 6.0,
+      "post_radius_mm": 6.0,
+      "support_z_mm": [
+        -22.5,
+        45.0
+      ],
+      "components_kg": {
+        "bearings": 0.04,
+        "shaft": 0.0657074902723052,
+        "hub": 0.026218789809064343,
+        "rim": 0.05059476063744108,
+        "web": 0.014058391505365305,
+        "adapter": 0.03095273796903429,
+        "inserts": 0.029266172382158288,
+        "two_fork_rails_proxy": 0.0755328,
+        "fork_post_proxy": 0.021451737116507188,
+        "two_support_collars_proxy": 0.006356070256742868
+      },
+      "subtotal_kg": 0.36013894994861856,
+      "extra_mass_vs_cantilever_kg": 0.1355238679147873,
+      "support_reaction_screen_N": [
+        1352.521253219668,
+        733.8243862688387
+      ],
+      "shaft_moment_screen_Nm": 25.683853519409354,
+      "unnotched_shaft_stress_MPa": 70.83588313841273,
+      "isolated_rail_stress_MPa": 138.01237277751716,
+      "isolated_rail_deflection_mm": 0.3004350972027584,
+      "local_static_gap_mm": 1.0,
+      "local_sampled_min_gap_mm": 1.0,
+      "local_sampled_worst_pair_and_q2": [
+        "post",
+        "upper-1",
+        -150
+      ],
+      "local_forearm_continuous_gap_lower_mm": 0.2261561888317516,
+      "local_proxy_gap_lower_mm": 0.2261561888317516,
+      "exploratory_filters": {
+        "mass_with_reserve": false,
+        "radial_ratio": true,
+        "shaft_bending": true,
+        "local_proxy_gap": false,
+        "isolated_rail_stress_hypothesis": true
+      },
+      "all_exploratory_filters": false
+    }
+  ],
+  "scope": "Ideal two-pin spindle; same rotor bearing loads. Independent proof plus sampled distal resultant. Local fork vs upper/remote/forearm envelopes only, q2 continuous lower bound for represented geometry. No base, payload, connection block, shaft retention, tooth geometry, tolerances, or assembled stiffness; rail bending assumes a fixed root, post and bridge flexibility omitted. 150 MPa is a comparison hypothesis, not an aluminium allowable. Added mass allocations can overlap; not actual CAD mass or a lower bound. No adoption."
+}

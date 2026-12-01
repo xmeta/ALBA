@@ -4,7 +4,7 @@
   "manufacturer": "Mitsuboshi",
   "url": "https://product.mitsuboshi.com/files/ot_te_DOCTOR_TENSION_TYPE-IV_Manual.pdf#page=13",
   "printed_page": 13,
-  "source_note": "Manufacturer shipping-standard unit mass, indicative only; varies with width/thickness/length, wear. Page visually checked; raw hash and revision not acquired.",
+  "source_note": "Manufacturer shipping-standard indicative unit mass; printed pages 13 and 15 visually checked on 2026-12-02 JST. Original bytes/hash not acquired.",
   "unit": "kg/(10 mm width x 1 m length)",
   "remote_width_mm": 25,
   "remote_length_mm": 700,
@@ -26,5 +26,47 @@
     }
   ],
   "actual_mass_kg": null,
-  "actual_installed_sku": null
+  "actual_installed_sku": null,
+  "document_number": "25CAr0222",
+  "revision": "2025-08",
+  "initial_tension_reference": {
+    "printed_page": 15,
+    "width_mm": 25,
+    "scope": "standard use static initial tension only; separate calculation needed for different conditions; not operating mean tension or load limit",
+    "ranges_N": {
+      "S5M": [
+        164,
+        220
+      ],
+      "G": [
+        247,
+        330
+      ],
+      "EX": [
+        247,
+        330
+      ]
+    },
+    "G_speed_correction": [
+      {
+        "max_rpm": 200,
+        "factor": 1.5
+      },
+      {
+        "max_rpm": 500,
+        "factor": 1.3
+      },
+      {
+        "max_rpm": 1000,
+        "factor": 1.15
+      },
+      {
+        "max_rpm": null,
+        "factor": 1
+      }
+    ],
+    "G_correction_scope": "Mega Torque G excluding MTS3M only; not applied to EX",
+    "actual_installation_tension_N": null,
+    "actual_running_mean_relation": null
+  }
 }

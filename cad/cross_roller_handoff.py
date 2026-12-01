@@ -20,12 +20,16 @@ from elbow_drive_interfaces import drive_parts,span_interval,box_interval,distan
 from domestic_axial_trade import stack_parts
 from fore_insert_trade import pads,inserts,demand
 from fore_motor_cycle import cycle,prepare
-from focus_equal_task import TASKS
-from uncertain_smooth_stop import bound,POSES,DIRECTIONS
+from focus_equal_task import TASKS,price_inputs
+from uncertain_smooth_stop import bound,POSES,DIRECTIONS,SPAN_RESERVE,REACTION_RESERVE
 from system_trade import distal_coefficients
 from elbow_bearing_reactions import force_bound
 
 VERSION='alba-cross-roller-handoff-v1'
+REPORT_REVISION=2
+RATIO_REFERENCES=(2.,3.,5.)
+SPAN_RESERVES=(10.,25.,50.,100.)
+AXIAL_HYPOTHESES=(0.,50.,100.)
 RINGS=('RE 2008','RE 2508','RE 3010')
 BORE=5.5
 
@@ -129,6 +133,49 @@ def external_screen(m,rotor,boxes,footprints,g):
         minimum_represented_lower_mm=min(x['lower_mm'] for x in separated),
         scope='station versus external proxy or attachment only; wrap/spans/box-pairs and actual bearing internals not complete',actual_clearance=None)
 
+def support_at(P,F,cat,z,root,axial=0.):
+    """Independent triangle demand, not a bearing selection calculation."""
+    R=2*P;M=R*abs(z)+F*abs(31-z);Mr=R*abs(root)+F*abs(31-root)
+    eq=R+F+2*M/cat['dp']+.44*axial
+    r=cat['d']/2;ri=r-3
+    return dict(radial_triangle_N=R+F,tilting_moment_triangle_Nm=M/1000,
+        equivalent_radial_screen_N=eq,reference_C0_over_screen=cat['C0_N']/eq,
+        unnotched_root_bending_MPa=Mr/(math.pi*(r**4-ri**4)/(4*r)),
+        actual_bearing_capacity=None)
+
+def tension_trade(m,conditions,cat,z,root):
+    """Strict open interval: span reserve, reaction reserve, optional C0 ratio.
+    Actual axial load is unknown; 50/100 N are independent sensitivities.
+    All inequalities are sufficient for the specified reference model only.
+    """
+    radius=m.belts.remote_teeth*m.belts.pitch/(2*math.pi)
+    Q=max(x['bounds']['combined_remote_bound_Nm'] for x in conditions)
+    F=max(x['bounds']['combined_force_bound_N'] for x in conditions)
+    B=Q/(2*radius);upper=(m.belts.remote_proof_reaction-REACTION_RESERVE)/2
+    slope=2*(1+2*abs(z)/cat['dp'])
+    rows=[]
+    for slack,axial,ratio in itertools.product(SPAN_RESERVES,AXIAL_HYPOTHESES,(None,*RATIO_REFERENCES)):
+        lo=B+slack
+        intercept=F*(1+2*abs(31-z)/cat['dp'])+.44*axial
+        ratio_upper=(cat['C0_N']/ratio-intercept)/slope if ratio is not None else None
+        hi=min(upper,ratio_upper) if ratio_upper is not None else upper
+        # Strict on both sides. Evaluate endpoint only as an infimum, not
+        # an admissible setting; midpoint is a reproducible illustration.
+        P=(lo+hi)/2 if lo<hi else None
+        rows.append(dict(strict_span_reserve_N=slack,assumed_axial_N=axial,
+            strict_ratio_reference=ratio,open_lower_N=lo,open_upper_N=hi,
+            ratio_upper_boundary_N=ratio_upper,nonempty=lo<hi,
+            width_N=max(0.,hi-lo),illustrative_midpoint_N=P,
+            demand_infimum_at_excluded_lower=support_at(lo,F,cat,z,root,axial),
+            midpoint_worst_support=support_at(P,F,cat,z,root,axial) if P is not None else None,
+            midpoint_worst_low_span_N=P-B if P is not None else None,
+            midpoint_worst_high_span_N=P+B if P is not None else None,
+            midpoint_reaction_margin_N=m.belts.remote_proof_reaction-2*P if P is not None else None,
+            actual_installed_tension_N=None,actual_capacity=None))
+    return dict(worst_remote_torque_bound_Nm=Q,worst_force_bound_N=F,
+        required_mean_boundary_N=B,reference_upper_N=upper,
+        rows=rows,actual_running_mean_relation=None,actual_qualified=False)
+
 def task_demands(m,rows,geometry,cat,z):
     alt,u,f=model_from_rows(m,rows);cycles=[];conditions=[]
     for p,v,T in TASKS:
@@ -150,16 +197,14 @@ def task_demands(m,rows,geometry,cat,z):
         b=x['bounds'];F=b['combined_force_bound_N'];Q=b['combined_remote_bound_Nm']
         x['insert']=demand(F,Q,30.,BORE);x['conditional_cut_MPa']=1000*Q/K if K>0 else None
         if P is None:x['support']=None;continue
-        R=2*P;M=R*abs(z)+F*abs(31-z);Mr=R*abs(root)+F*abs(31-root)
-        eq=R+F+2*M/cat['dp']
-        x['support']=dict(radial_triangle_N=R+F,tilting_moment_triangle_Nm=M/1000,
-            equivalent_radial_screen_N=eq,reference_C0_over_screen=cat['C0_N']/eq,
-            unnotched_root_bending_MPa=Mr/(math.pi*(r**4-ri**4)/(4*r)),
-            actual_bearing_capacity=None)
+        x['support']=support_at(P,F,cat,z,root)
     return dict(upper_mass_com_I=list(u),fore_mass_com_I=list(f),total_allocated_mass_kg=u[0]+f[0],
         common_interval_N=[lo,hi],illustrative_midpoint_N=P,cycles=cycles,conditions=conditions,
         normal_peak_all=all(x['model_sampled_peak_guard_at_min_bus'] for x in cycles),
         matched_normal_rms_all=all(x['rated_torque_rms_reference_met'] for x in cycles if x['setting_kg']==x['payload_kg']),
+        all_normal_rms=all(x['rated_torque_rms_reference_met'] for x in cycles),
+        minimum_midpoint_C0_reference_ratio=min(x['support']['reference_C0_over_screen'] for x in conditions) if P is not None else None,
+        tension_trade=tension_trade(m,conditions,cat,z,root),
         stop_model_all=all(x['bounds']['sufficient_model_inequalities_met'] for x in conditions),
         max_root_stress_MPa=max(x['support']['unnotched_root_bending_MPa'] for x in conditions) if P is not None else None,
         max_equivalent_radial_screen_N=max(x['support']['equivalent_radial_screen_N'] for x in conditions) if P is not None else None,
@@ -168,6 +213,9 @@ def task_demands(m,rows,geometry,cat,z):
 def report(m,evidence_dir,light,axial,ref,domestic,prices,proc):
     src,_=load_evidence(evidence_dir);moment=src['moment']
     refs=belt_references(m,ref,domestic)
+    _,_,tube=price_inputs(prices,proc)
+    thk=[x for x in prices['observations'] if x['sku']=='RE3010UUC0']
+    if len(thk)!=1 or type(thk[0]['package_qty']) is not int or thk[0]['package_qty']<=0 or type(thk[0]['package_price_JPY']) is not int or thk[0]['package_price_JPY']<0:raise ValueError('ring price observation mismatch')
     controls=[x for x in light['cases'] if x['variant']=='control']
     if len(controls)!=8:raise ValueError('paired control count')
     focus_ids={x['candidate_id'] for x in axial['cases'] if x['remote_end_full_width_mm']==44 and x['shoulder_proxy_center_z_mm']==x['elbow_proxy_center_z_mm']==-3 and x['adjusted']['fore_z_mm']==31}
@@ -191,18 +239,20 @@ def report(m,evidence_dir,light,axial,ref,domestic,prices,proc):
                 annular_stations=[asdict(a) for a in rotor],bridge_boxes=boxes,pad_footprints=footprints,mass_ledger=mass,
                 external_screen=external_screen(m,rotor,boxes,footprints,g),
                 bearing_price_reference_JPY=price['package_price_JPY'] if price else None,
-                partial_purchase_reference_JPY=price['package_price_JPY']+proc['tube']['price_jpy_tax_included'] if price else None,
+                partial_purchase_reference_JPY=price['package_price_JPY']+tube['price_jpy_tax_included'] if price else None,
                 full_machine_cost_JPY=None,**demands,actual_qualified=False))
     if len(rows)!=12:raise ValueError('cross roller population')
     paired=[dict(case_id=x['parent_case_id'],bearing=x['bearing'],total_allocated_mass_kg=x['total_allocated_mass_kg'],
         max_root_stress_MPa=x['max_root_stress_MPa'],max_conditional_cut_MPa=x['max_conditional_cut_MPa'],
         normal_peak_all=x['normal_peak_all'],matched_normal_rms_all=x['matched_normal_rms_all'],stop_model_all=x['stop_model_all']) for x in controls]
-    return dict(study_version=VERSION,lightweight_parent_sha256=digest(light),case_count=len(rows),cases=rows,paired_controls=paired,
+    if len({x['case_id'] for x in rows})!=12:raise ValueError('duplicate cross roller identity')
+    return dict(study_version=VERSION,report_revision=REPORT_REVISION,initial_tension_reference=ref['initial_tension_reference'],belt_reference_sha256=digest(ref),lightweight_parent_sha256=digest(light),case_count=len(rows),cases=rows,paired_controls=paired,
         belt_mass_references=refs,actual_qualified_ids=[],hardware_motion_authorized=False,physical_gates='OPEN',
         limitations=['New cross-roller stock hypotheses, not a clearance-equivalent or qualified front. Bearing and clamp interfaces, actual fastening, tooth geometry and all clearances not resolved.',
             'Same planar tasks/drive and retained allocation basis, nominal belt 70 g retained for fair comparison. Family reference masses are separate, not measured.',
             'Single bearing radial plus tilting equivalent screen with axial force assumed zero; not actual static safety factor or lifetime. Different architecture load metrics are not directly comparable.',
-            'RE3010UUC0 price illustrative suffix only; smaller ring prices unknown. No full BOM, material, fatigue, brake or cost approval.'])
+            'RE3010UUC0 price illustrative suffix only; smaller ring prices unknown. No full BOM, material, fatigue, brake or cost approval.',
+            'Tension intervals enforce illustrative strict reference ratio and span/reaction reserves, not actual bearing safety. Axial sensitivities do not establish actual axial load or change dynamics. Initial tension table is not running mean; no mapping or overlap-based selection.'])
 
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('--evidence-dir',type=Path,default=ROOT/'results');p.add_argument('--report',type=Path,required=True);a=p.parse_args()

@@ -545,3 +545,28 @@ Type-IV manual p13 lists S5M .034, MTS5M G .035, EX .029 kg per 10 mm
 width x 1m length. For 25x700 mm, indicative 59.5/61.25/50.75 g; retain
 70 g allocation in all comparable model rows. Exact SKU and measured
 mass, capacity, complete geometry, FEA/fit/fatigue and costs OPEN.
+
+## Cross-roller continuous tension sensitivity (PR #65 follow-up)
+
+Keep the twelve stock designs and previous comparison midpoint. For each,
+use the maximum same-task remote torque Q and distal force F. With
+B=Q/(2r), mean tension P must strictly exceed B+requested low-span
+reserve and lie below (proof reference - 50 N)/2. The equivalent radial
+screen is affine in P: 2P(1+2|z|/dp)+F(1+2|31-z|/dp)+0.44Fa.
+Intersect with optional strict C0/screen > 2, 3, 5; retain empty
+intervals, excluded lower endpoint demand infimum and illustrative
+midpoint. Four span reserves 10/25/50/100 N and independent axial force
+hypotheses 0/50/100 N yield 48 rows per design. Axial sensitivity only;
+no actual axial-load estimate, bearing capacity, initial tension or
+operation setting. Check reviewed mass, K, peak force reference,
+normal and stop identities, overlap/cross-owner sets and affine interval
+arithmetic. Full external geometry and independent dynamic oracle OPEN.
+
+Manufacturer manual 25CAr0222 (2025-08), printed p13/p15: standard
+initial tension for width 25 mm S5M 164–220 N, MTS5M G/EX 247–330 N.
+G-only small pulley speed correction (excluding MTS3M) <=200 rpm 1.5,
+<=500 1.3, <=1000 1.15, above 1; do not apply to EX. These are not
+running mean values or allowable span loads; actual installation-to-
+operation relation must be identified and validated with the supplier.
+Original PDF bytes/hash not acquired. No purchase, hardware motion or
+nominal change. Physical gates remain OPEN.

@@ -511,3 +511,19 @@ concentration, torsion or structural capacity conclusion. Recompute
 conditional common midpoint, support/insert/cut demands. Nominal model
 unchanged. All actual manufacturing, material, fatigue, interface and
 hardware gates OPEN. More substantial architecture and cost work needed.
+
+## Independent lightweight design variables (PR #63 follow-up)
+
+Separate pockets, shaft bore enlargement and web thinning into a full
+2^3 factorial across eight parents (64 variants). Output active annular
+station dimensions, explicit pocket subtraction specifications, revised
+mass ledger and active bridge section. Compare unchanged control with
+motor cycles and equal-task results, regenerate insert parent, bind
+upstream keys and check all cycle/stop identities. Independently verify
+reviewed shaft/web/pocket savings, shaft I and cut K, bridge straight
+section I and mass moments. No change to the nominal model. Report
+arithmetic target-budget sensitivities for remaining annular, unresolved
+retained allocations, bridge/post groups: these are not achievable
+mass reductions. A group cannot be removed merely to meet the target.
+Actual CAD, joint/fit, material, fatigue, FEA, cost and vendor evidence
+remain OPEN. No manufacturing or motion authorization.

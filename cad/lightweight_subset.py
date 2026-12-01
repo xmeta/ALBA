@@ -4,7 +4,7 @@ import itertools
 import math
 import json
 from pathlib import Path
-from dataclasses import replace
+from dataclasses import replace,asdict
 from envelope import ROOT,load_model
 from focus_mass_audit import RHO
 from integrated_elbow import model_from_rows,MOVES
@@ -22,8 +22,17 @@ from focus_equal_task import TASKS
 from domestic_axial_trade import project
 from fore_insert_trade import demand
 
-VERSION='alba-lightweight-subset-v1'
-VARIANTS=('control','pockets','annuli','combined')
+VERSION='alba-lightweight-subset-v2'
+VARIANTS={
+    'control':(False,False,False),
+    'pockets':(True,False,False),
+    'shaft':(False,True,False),
+    'web':(False,False,True),
+    'pockets_shaft':(True,True,False),
+    'pockets_web':(True,False,True),
+    'annuli':(False,True,True),
+    'combined':(True,True,True),
+}
 
 def pocket_properties(p):
     x0,x1,y0,y1=p['local_xy_mm'];r=p['corner_radius_mm'];dx=x1-x0;dy=y1-y0
@@ -69,13 +78,14 @@ def bridge_sections(pockets):
     return rows
 
 def transform(m,a,low,variant):
-    rows=[dict(x) for x in a['mass_ledger']];by=unique(rows,'name') if len({x['name'] for x in rows})==len(rows) else None
+    rows=[dict(x) for x in a['mass_ledger']]
+    if len({(x['owner'],x['name']) for x in rows})!=len(rows):raise ValueError('duplicate ledger row')
     # Names can be repeated across owners; targeted names must be unique.
     def update(name,rem):
         ids=[i for i,x in enumerate(rows) if x['name']==name]
         if len(ids)!=1:raise ValueError('target allocation not unique')
         i=ids[0];rows[i]=subtract(rows[i],rem)
-    pockets=variant in ('pockets','combined');annuli=variant in ('annuli','combined')
+    pockets,shaft_change,web_change=VARIANTS[variant]
     removed=[]
     if pockets:
         for name in ('upper_bridge','fore_bridge'):
@@ -83,11 +93,11 @@ def transform(m,a,low,variant):
             update(name,rr);removed.extend(dict(x,parent=name) for x in rr)
     stations={x['name']:row(x) for x in low['dimensioned_stock']['annular_stations']}
     shaft=stations['shaft'];web=stations['web']
-    newshaft=replace(shaft,ri=shaft.ri+1.) if annuli else shaft
-    newweb=replace(web,z1=web.z0+1.5) if annuli else web
-    if annuli:
-        if web.z0!=16 or web.z1-web.z0!=2.5 or shaft.ri!=6:raise ValueError('unexpected parent geometry')
-        for old,new,x in ((shaft,newshaft,m.arm.L1),(web,newweb,0.)):
+    if web.z0!=16 or web.z1-web.z0!=2.5 or shaft.ri!=6:raise ValueError('unexpected parent geometry')
+    newshaft=replace(shaft,ri=shaft.ri+1.) if shaft_change else shaft
+    newweb=replace(web,z1=web.z0+1.5) if web_change else web
+    for old,new,x,enabled in ((shaft,newshaft,m.arm.L1,shaft_change),(web,newweb,0.,web_change)):
+        if enabled:
             rm=annular_remove(old,new,x);update(old.name,[rm]);removed.append(dict(rm,parent=old.name))
     # Re-evaluate only previous structural edges; removed stock cannot create
     # additional positive-area contacts. Preserve terminal bridge face.
@@ -104,11 +114,14 @@ def transform(m,a,low,variant):
     if K<=0:raise ValueError('disconnected represented torque path')
     alt,u,f=model_from_rows(m,rows)
     oldsection=section(shaft.ro,shaft.ri);newsection=section(newshaft.ro,newshaft.ri)
-    return alt,list(u),list(f),dict(removed_rows=removed,removed_mass_kg=sum(x['mass_kg'] for x in removed),
+    return alt,list(u),list(f),dict(variant_flags=dict(pockets=pockets,shaft=shaft_change,web=web_change),
+        revised_mass_ledger=rows,active_annular_stations=[asdict(x) for x in stations.values()],
+        active_pocket_subtractions=a['pocket_hypotheses'] if pockets else [],
+        removed_rows=removed,removed_mass_kg=sum(x['mass_kg'] for x in removed),
         shaft_bore_radius_mm=newshaft.ri,shaft_wall_mm=newshaft.ro-newshaft.ri,shaft_section=newsection,
         shaft_bending_I_ratio=newsection['I_mm4']/oldsection['I_mm4'],shaft_polar_J_ratio=newsection['J_mm4']/oldsection['J_mm4'],
         web_thickness_mm=newweb.z1-newweb.z0,cut_minimum_moment_mm3=K,cut_edges=edges,
-        cut_ratio=K/parent['minimum_moment_sum_mm3'],bridge_section_screens=bridge_sections(a['pocket_hypotheses']),
+        cut_ratio=K/parent['minimum_moment_sum_mm3'],bridge_section_screens=[dict(x,active=x['pockets']==pockets) for x in bridge_sections(a['pocket_hypotheses'])],
         actual_structural_capacity=None)
 
 def evaluate(m,a,low,e,variant):
@@ -136,7 +149,18 @@ def evaluate(m,a,low,e,variant):
         x['support']=project(support,F,2*P,31.) if P is not None else None
         x['insert']=demand(F,Q,30.,e['design_key']['bore_radius_mm'])
         x['conditional_cut_MPa']=Q*1000/geometry['cut_minimum_moment_mm3']
-    return dict(parent_case_id=a['case_id'],variant=variant,bearing=a['bearing'],upper_mass_com_I=u,fore_mass_com_I=f,
+    gap=u[0]+f[0]-m.arm.moving_arm_mass_target
+    # Target arithmetic only. No allocation is assumed removable or scalable.
+    ledger=geometry['revised_mass_ledger'];categories=[]
+    groups=[('elbow_annular_stock',[x for x in ledger if x['allocation_stage'] in ('replacement_annuli','extension')]),
+        ('unresolved_retained_allocations',[x for x in ledger if x['name'] in ('remote belt incl. wrap translation','upper shoulder carrier and bearings','root block/insert','tip block/insert','upper harness/guards','elbow encoder/harness/guards')]),
+        ('bridge_and_posts',[x for x in ledger if x['name'] in ('upper_bridge','fore_bridge','upper_post_-1','upper_post_1')])]
+    for name,rr in groups:
+        mass=sum(x['mass_kg'] for x in rr)
+        categories.append(dict(category=name,allocated_mass_kg=mass,member_rows=[dict(owner=x['owner'],name=x['name'],mass_kg=x['mass_kg']) for x in rr],
+            fractional_reduction_if_only_this_group_changed=max(0.,gap)/mass if mass else None,
+            mass_gap_if_entire_group_removed_kg=gap-mass,actual_removable_mass_kg=None))
+    return dict(target_budget_sensitivity=categories,parent_case_id=a['case_id'],variant=variant,bearing=a['bearing'],upper_mass_com_I=u,fore_mass_com_I=f,
         total_allocated_mass_kg=u[0]+f[0],mass_gap_kg=u[0]+f[0]-m.arm.moving_arm_mass_target,
         geometry=geometry,common_interval_N=[lo,hi],illustrative_midpoint_N=P,
         stop_model_all=all(x['bounds']['sufficient_model_inequalities_met'] for x in conditions),
@@ -148,26 +172,45 @@ def evaluate(m,a,low,e,variant):
         max_average_bond_shear_MPa=max(x['insert']['conditional_uniform_axial_bond_shear_MPa'] for x in conditions),
         cycles=cycles,conditions=conditions,actual_revised_mass_kg=None,actual_cost_JPY=None,actual_qualified=False)
 
-def report(m,audit,equal,low,insert):
+def report(m,audit,equal,low,insert,motor,handoff,axial,web,seed):
+    from fore_insert_trade import report as regenerate_insert
+    _compare(regenerate_insert(low,handoff,axial,web,seed,m),insert,'canonical insert')
+    if motor['insert_report_sha256']!=digest(insert):raise ValueError('motor parent mismatch')
+    mm=unique(motor['cases'],'case_id')
     if audit['equal_task_sha256']!=digest(equal):raise ValueError('parent digest mismatch')
     aa=unique(audit['cases'],'case_id');ee=unique(equal['cases'],'case_id');ll=unique(low['cases'],'case_id');ii=unique(insert['cases'],'case_id')
     front=set(equal['partial_model_front_ids'])
     if len(front)!=8 or set(aa)!=set(ee):raise ValueError('focus population mismatch')
+    if set(mm)!=set(aa):raise ValueError('motor population mismatch')
     rows=[]
     for cid in sorted(front):
         a,e=aa[cid],ee[cid];l=ll[ii[cid]['design_key']['parent_case_id']]
         _compare(e['allocated_arm_mass_kg'],a['total_allocated_mass_kg'],'parent mass')
-        for v in VARIANTS:rows.append(evaluate(m,a,l,e,v))
+        if l['design_key']!=ii[cid]['upstream_design_key'] or e['design_key']!=ii[cid]['design_key'] or a['bearing']!=l['bearing']:raise ValueError('upstream identity mismatch')
+        for key in ('upper_mass_com_I','fore_mass_com_I'):_compare(mm[cid][key],a[key],'ledger/motor '+key)
+        for v in VARIANTS:
+            z=evaluate(m,a,l,e,v)
+            if v=='control':
+                for key in ('upper_mass_com_I','fore_mass_com_I'):_compare(mm[cid][key],z[key],'control '+key)
+                _compare(e['fixed_common_interval_N'],z['common_interval_N'],'control interval')
+                _compare(e['max_unnotched_root_MPa'],z['max_root_stress_MPa'],'control root stress')
+                _compare(e['max_average_bond_shear_MPa'],z['max_average_bond_shear_MPa'],'control bond demand')
+                normals={(b['payload_kg'],b['setting_kg'],b['move'],b['relative_drag_Nm']):b for b in mm[cid]['cycles']}
+                for b in z['cycles']:
+                    x=dict(b);x['relative_drag_Nm']=x.pop('drag_Nm');key=(x['payload_kg'],x['setting_kg'],x['move'],x['relative_drag_Nm'])
+                    _compare(normals[key],dict(x,T_s=.5 if x['payload_kg']==3 else .65),'control cycle')
+            rows.append(z)
     return dict(study_version=VERSION,mass_audit_sha256=digest(audit),equal_task_sha256=digest(equal),
         case_count=len(rows),normal_cycle_count=sum(len(x['cycles']) for x in rows),stop_condition_count=sum(len(x['conditions']) for x in rows),
         cases=rows,actual_qualified_ids=[],hardware_motion_authorized=False,physical_gates='OPEN',
         limitations=['Only subset deletion from assumed stock; no manufacturing or actual mass. No change to nominal geometry.',
             'Bridge section properties are local straight sections, not stress concentration, joint load path, torsion, plate stiffness or fatigue.',
             'External occupied envelope does not grow; internal fit, fasteners, fatigue, tooth/web/shaft and actual material capacity remain unverified.',
-            'One worst remote normal bound and same-task smooth stop model; no actual braking or hardware guard. All costs unknown.'])
+            'One worst remote normal bound and same-task smooth stop model; no actual braking or hardware guard. All costs unknown.',
+            'Target budget groups are separate arithmetic sensitivities, not proposed deletions or achievable savings.'])
 
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('--evidence-dir',type=Path,default=ROOT/'results');p.add_argument('--report',type=Path,required=True);a=p.parse_args()
     load=lambda n:read_json(a.evidence_dir/n)
-    r=report(load_model(ROOT/'config/nominal.toml'),load('cad_focus_mass_audit.json'),load('cad_focus_equal_task.json'),load('cad_low_overhang_interfaces.json'),load('cad_fore_insert_trade.json'))
+    r=report(load_model(ROOT/'config/nominal.toml'),load('cad_focus_mass_audit.json'),load('cad_focus_equal_task.json'),load('cad_low_overhang_interfaces.json'),load('cad_fore_insert_trade.json'),load('cad_fore_motor_cycle.json'),load('cad_domestic_stock_handoff.json'),load('cad_domestic_axial_trade.json'),load('cad_elbow_web_relocation.json'),load('cad_integrated_elbow.json'))
     a.report.write_text(json.dumps(r,separators=(',',':'),allow_nan=False)+'\n')

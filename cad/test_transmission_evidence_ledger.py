@@ -19,6 +19,13 @@ class LedgerTests(unittest.TestCase):
             genesis=validate(d,root,now)['incident_history']
             cp=genesis['candidate_checkpoint'];pin=genesis['candidate_checkpoint_sha256']
             def intake(x):return validate(x,root,now,cp,pin)
+            for previous,expected in ((cp,None),(None,pin)):
+                with self.assertRaises(ValueError):validate(d,root,now,previous,expected)
+            with self.assertRaisesRegex(ValueError,'date rollback'):
+                validate(d,root,date(2026,12,1),cp,pin)
+            for key,value in (('schema_version','wrong'),('sequence',True),('previous_checkpoint_sha256','0'*64),('ledger_sha256','bad')):
+                bad=copy.deepcopy(cp);bad[key]=value
+                with self.assertRaises(ValueError):validate(d,root,now,bad,canonical_digest(bad))
             def artifact(role,path):
                 raw=('SYNTHETIC '+path).encode();(root/path).write_bytes(raw)
                 return dict(role=role,path=path,sha256=hashlib.sha256(raw).hexdigest(),locator=dict(kind='whole',value='whole'))
@@ -106,6 +113,16 @@ class LedgerTests(unittest.TestCase):
             self.assertEqual(newcp['sequence'],1)
             def next_intake(x):return validate(x,root,now,newcp,newpin)
             self.assertEqual(next_intake(rejected)['incident_history']['candidate_checkpoint']['sequence'],2)
+            appended=copy.deepcopy(rejected)
+            appended['incidents'].append({**incident,'id':'incident-2','response':'second incident'})
+            newer=next_intake(appended)['incident_history']
+            self.assertEqual(set(newer['candidate_checkpoint']['incidents']),{'incident-1','incident-2'})
+            self.assertEqual(newer['candidate_checkpoint']['previous_checkpoint_sha256'],newpin)
+            self.assertEqual(newer['candidate_checkpoint']['incidents']['incident-1'],newcp['incidents']['incident-1'])
+            with self.assertRaisesRegex(ValueError,'pin mismatch'):
+                validate(appended,root,now,newcp,newer['candidate_checkpoint_sha256'])
+            with self.assertRaisesRegex(ValueError,'history deletion'):
+                validate(rejected,root,now,newer['candidate_checkpoint'],newer['candidate_checkpoint_sha256'])
             deleted=copy.deepcopy(rejected);deleted['incidents']=[]
             with self.assertRaisesRegex(ValueError,'history deletion'):next_intake(deleted)
             changed=copy.deepcopy(rejected);changed['incidents'][0]['response']='changed'

@@ -49,3 +49,17 @@ evidence; no reuse of Gates ratings or scope manifests. These alternatives
 are catalogue geometry leads, not qualified candidates. Do not infer
 availability from a listed size or comparative capacity from product
 names. Request a separate preliminary consultation for S5M/MTS5M.
+
+## Machine-readable geometry screen
+
+See config/domestic_belt_candidates.json and cad/domestic_belt_screen.py.
+The observed size-table subsets are not complete catalogue inventories.
+For G pulley reference rows, 30 and 44 teeth are listed; 75 and 90 teeth
+are not listed among the 14–60 tooth reference rows, so ask specifically
+about custom supply. All G pulleys are made to order. Other family
+pulley listings are not checked. The 525 mm candidate has only 0.494 mm
+pitch-circle margin over the primary 5 mm target; 530 mm has 3.320 mm,
+while 545 mm has 11.683 mm at the cost of larger center distance.
+Small-pulley wrap also varies. These are not actual clearances or mesh
+capacity. Keep all listed alternatives for comparative inquiry, rather
+than rank by unverified price or mass. No nominal replacement.

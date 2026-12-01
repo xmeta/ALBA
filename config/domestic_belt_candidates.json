@@ -1,0 +1,95 @@
+{
+  "schema_version": "alba-domestic-belt-candidates-v1",
+  "observation_date": "2026-12-02",
+  "source_revision": null,
+  "manufacturer": "Mitsuboshi",
+  "pitch_mm": 5,
+  "width_mm": 25,
+  "nominal_comparison_only": true,
+  "families": {
+    "S5M": {
+      "family": "Super Torque G S5M",
+      "url": "https://product.mitsuboshi.com/industry/timing-belt/in_ti_08/size_s5m/",
+      "observed_lengths_mm": [
+        500,
+        525,
+        530,
+        545,
+        550,
+        700
+      ],
+      "j1_lengths_mm": [
+        525,
+        530,
+        545,
+        550
+      ],
+      "pulley_reference": null
+    },
+    "G": {
+      "family": "Mega Torque G MTS5M",
+      "url": "https://product.mitsuboshi.com/industry/timing-belt/in_ti_06/size_mts5m/",
+      "observed_lengths_mm": [
+        500,
+        525,
+        530,
+        545,
+        550,
+        700
+      ],
+      "j1_lengths_mm": [
+        525,
+        530,
+        545,
+        550
+      ],
+      "pulley_reference": {
+        "url": "https://product.mitsuboshi.com/industry/timing-belt/in_ti_06/p_size_mts5m/",
+        "listed_required_teeth": [
+          30,
+          44
+        ],
+        "not_listed_required_teeth": [
+          75,
+          90
+        ],
+        "made_to_order": true,
+        "reference_25mm": {
+          "LA_mm": 32,
+          "LB_mm": 44,
+          "tooth_face_mm": 27
+        },
+        "reference_44T": {
+          "pitch_diameter_mm": 70.03,
+          "outer_diameter_mm": 69.07,
+          "flange_outer_diameter_mm": 74
+        }
+      }
+    },
+    "EX": {
+      "family": "Mega Torque EX MTS5M",
+      "url": "https://product.mitsuboshi.com/industry/timing-belt/in_ti_07/size_mts5m/",
+      "observed_lengths_mm": [
+        500,
+        525,
+        550,
+        700
+      ],
+      "j1_lengths_mm": [
+        525,
+        550
+      ],
+      "pulley_reference": null
+    }
+  },
+  "unknowns": {
+    "actual_sku": null,
+    "actual_pulley_drawing": null,
+    "actual_mass_kg": null,
+    "actual_inertia_kgm2": null,
+    "price_jpy": null,
+    "lead_time": null,
+    "capacity": null,
+    "installed_tension": null
+  }
+}

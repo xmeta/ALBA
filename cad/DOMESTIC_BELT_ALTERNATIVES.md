@@ -375,3 +375,27 @@ explicit plug primitive references. The fixed order of plug axial
 forces is y=-15,+15 mm, positive along local x on distal body.
 Real downstream mass distribution, adhesive shear lag/peel, fatigue,
 material/temperature, motor/guard, actual cost and supplier remain OPEN.
+
+## Continuous tension interval and normal-cycle electrical model (PR #56 follow-up)
+
+Intersect strict open common-mode intervals across all 864 listed
+hypotheses per payload/speed/duration. The lower bound is the maximum
+required mean, the upper is half the 2 kN reference. Empty continuous
+interval and absence of a fixed grid point are distinct. Report limiting
+identities, low-span reserve supremum, and strict reserve sensitivity
+(low span 0/10/25/50 N, reference margin 0/50/100/200 N). Midpoint is an
+illustration, not recommended installation tension. Report high-span
+requirement and reference margin at that point. No actual capacity.
+
+For the 16 L30 bore radius 4.5/5.5 mm leads, reuse existing upper stock,
+updated fore stock, minimum-jerk trajectory, inverse dynamics, balance
+and electrical loss model. Evaluate 1152 sampled normal cycles with
+four motions, both payloads, three balance settings and three relative
+drag hypotheses. Rerun losses on return velocities, include both dwells,
+report motor torque/speed/current, RMS, copper loss, bus source/regen
+power and piecewise-linear energy, and the existing sampled peak guard
+at minimum voltage. Rated RMS, phase-current and continuous-power
+references are separate numerical indicators. Not actual motor/drive
+rating, thermal, voltage-speed, stop/brake or hardware protection
+qualification. Upper mass and upstream artifacts are same-run data.
+No new manufacturer evidence, joint qualification or cost estimate.

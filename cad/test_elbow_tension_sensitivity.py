@@ -61,4 +61,34 @@ class TensionTests(unittest.TestCase):
         self.assertFalse(self.r['command_guard_approved'])
         self.assertEqual(manifest(self.r)['canonical_report_sha256'],digest(self.r))
 
+    def test_finite_and_boundary(self):
+        for args in ((True,.05,100.),(10.,True,100.),(10.,.05,True),(1e308,.05,1e308),(0.,.05,1e308)):
+            with self.assertRaises(ValueError):tension_state(*args)
+        with self.assertRaises(ValueError):scenario(1e308,.05,100.,1e308,2000.)
+        with self.assertRaises(ValueError):scenario(10.,.05,100.,True,2000.)
+        self.assertFalse(tension_state(10.,.05,math.nextafter(100.,0.))['low_span_N']>0)
+        self.assertTrue(tension_state(10.,.05,math.nextafter(100.,math.inf))['low_span_N']>0)
+
+    def test_summary_oracles(self):
+        s=self.r['summary']
+        self.assertEqual(s['counts'],dict(infeasible=288,below_reference=288,equal_reference=144,above_reference=144))
+        self.assertEqual({(x['payload_kg'],x['additive_abs_Nm']) for x in s['groups']},{(p,e) for p in (3.,5.) for e in (0.,10.,20.)})
+        for g in s['groups']:
+            p,e=g['payload_kg'],g['additive_abs_Nm']
+            B={3.:13.8474379605,5.:17.4706576548}[p]
+            boundary=(B+e)*math.pi/.220
+            self.assertAlmostEqual(g['worst_strict_lower_boundary_N'],boundary,places=6)
+            self.assertEqual({x['common_mode_N'] for x in g['by_common_mode']},{150.,250.,400.,600.,1000.,1100.})
+            for x in g['by_common_mode']:
+                P=x['common_mode_N']
+                self.assertAlmostEqual(x['min_hypothetical_low_span_N'],P-boundary,places=6)
+                self.assertAlmostEqual(x['max_hypothetical_high_span_N'],P+boundary,places=6)
+                k='infeasible' if P<boundary else 'below_reference' if P<1000 else 'equal_reference' if P==1000 else 'above_reference'
+                self.assertEqual(x['counts'],{j:24 if j==k else 0 for j in s['counts']})
+                margin=None if k=='infeasible' else 2000-2*P
+                self.assertEqual(x['min_reference_margin_among_taut_N'],margin)
+                self.assertEqual(x['max_reference_margin_among_taut_N'],margin)
+        self.assertIsNone(self.r['manufacturer_minimum_working_slack_N'])
+        self.assertIsNone(self.r['manufacturer_maximum_working_span_N'])
+
 if __name__=='__main__':unittest.main()

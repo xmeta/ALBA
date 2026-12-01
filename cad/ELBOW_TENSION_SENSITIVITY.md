@@ -28,3 +28,12 @@ Versioned report/manifest generated from both locked paths. Independent
 sign reversal, zero-tension boundary, above-proof and full-population
 oracles. Next: manufacturer sizing and measured tension, identify actual
 torque contributions/fault envelope, bearing load distribution and guard.
+
+## Review follow-up v2
+
+Finite arithmetic and numeric type checks reject boolean and overflow inputs.
+Group summaries retain the worst strict lower boundary, limiting parent IDs,
+span extrema, taut reference margins and four mutually exclusive counts.
+Working slack and maximum span ratings remain null. The worst 5 kg/E=0/P=250
+low span is about 0.52 N: positivity is not a practical working margin.
+See [ELBOW_BEARING_REACTIONS.md](ELBOW_BEARING_REACTIONS.md).

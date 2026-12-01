@@ -54,6 +54,8 @@ jobs:
       - run: python cad/remote_inertia_drag.py --report results/cad_remote_inertia_drag.json --manifest results/cad_remote_inertia_drag_manifest.json
       - run: python cad/test_domestic_belt_screen.py
       - run: python cad/domestic_belt_screen.py --report results/cad_domestic_belt_screen.json
+      - run: python cad/test_domestic_belt_quote_intake.py
+      - run: python cad/domestic_belt_quote_intake.py --as-of $(date -u +%F) --report results/cad_domestic_belt_quote_intake.json
       - run: python cad/test_transmission_evidence_ledger.py
       - run: python cad/transmission_evidence_ledger.py --as-of $(date -u +%F) --report results/cad_transmission_evidence_intake.json
       - run: python cad/test_remote_common_envelope.py

@@ -155,3 +155,40 @@ for commercial basis, costs and supplier total. Current means only
 nonexpired, nonwithdrawn, nonsuperseded and structurally/arithmetic
 complete; not supplier authentication or content review. No procurement,
 complete robot cost or engineering approval. All physical gates OPEN.
+
+## Quote archive hold point (PR #48 review)
+
+Before the first real quote is accepted, keep the original request and
+screen snapshot (including exact nominal/config/baseline bytes, code
+revision, request IDs and screen digest) with response and withdrawal
+originals in an independently retained archive. A changed request ID
+requires a new inquiry; the old history must be validated using its
+archived code and input scope and labeled ARCHIVED_SCOPE, never copied
+into the new current comparison. The existing current-scope intake
+rejects old request IDs; do not bypass that check. For a future quote
+registry reuse the independent latest-pin/CAS publication protocol in
+TRANSMISSION_VALIDATION_PLAN.md with cumulative response and withdrawal
+digests and per-lineage heads; keep supplier identity/aliases under
+human review. Do not rely on a submitted file alone to prove the latest
+revision or non-withdrawal. This archive procedure is a requirement,
+not an implemented quote checkpoint or trusted store. Real quote
+registration remains blocked until the procedure is operational. No
+real quote exists now; prioritize supplier responses and mechanical
+work rather than adding another synthetic quote service.
+
+## Alternative packaging sensitivity
+
+Run cad/domestic_packaging.py --report PATH --scad-dir DIRECTORY. It
+reuses the reviewed 85-pair motion-group lower-bound proof on the
+reduced-chord/offset layout, with J1 motor/input and span endpoints
+reconstructed from each catalogue center at the original azimuth.
+Three centered remote-end proxy widths (33, 44, 50 mm) explore axial
+packaging sensitivity. The 44 mm hypothesis is motivated by the G
+reference LB dimension, not asserted to be a centered assembled stack.
+The ideal common mounting center span includes the original and all
+candidate centers; actual adjustment/tensioning/assembly travel remains
+unknown. Report 10 candidates x 3 proxy widths plus nominal comparisons;
+export four illustrative OpenSCAD proxy poses for G 530/545 mm at 33/44
+mm widths. All omitted parts, actual teeth/flanges, tolerances, dynamic
+belt motion, mass, cost and capacity remain OPEN. No scope lock bypass,
+nominal replacement or motion authorization.

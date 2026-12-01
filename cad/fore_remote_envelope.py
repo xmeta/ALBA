@@ -16,7 +16,7 @@ from elbow_bearing_reactions import force_bound
 from domestic_axial_trade import project
 from system_trade import distal_coefficients
 
-VERSION='alba-fore-remote-envelope-v1'
+VERSION='alba-fore-remote-envelope-v2'
 STOP_TIMES=(.1,.2,.5)
 SPEED_SCOPES=('benchmark','configured')
 
@@ -79,13 +79,46 @@ def summary(cases):
                 a['minimum_low_span_N']=lo if a['minimum_low_span_N'] is None else min(lo,a['minimum_low_span_N'])
     return [dict(payload_kg=k[0],speed_scope=k[1],stop_time_s=k[2],common_N=k[3],**v) for k,v in sorted(rows.items())]
 
+def continuous_summary(cases,proof):
+    """Intersection of open P intervals for all listed hypotheses, not hardware limits."""
+    grouped={}
+    for c in cases:
+        for z in c['scenarios']:
+            key=(z['payload_kg'],z['speed_scope'],z['stop_time_s'])
+            identity=dict(case_id=c['case_id'],downstream_fraction=z['downstream_fraction'],relative_drag_Nm=z['relative_drag_Nm'])
+            grouped.setdefault(key,[]).append((z['strict_common_mean_lower_boundary_N'],identity))
+    out=[]
+    for k,values in sorted(grouped.items()):
+        lower=max(q for q,_ in values);upper=proof/2
+        reserve=[]
+        for slack,reference in itertools.product((0.,10.,25.,50.),(0.,50.,100.,200.)):
+            lo,hi=lower+slack,upper-reference/2
+            # Strictly greater than requested slack and strictly greater
+            # than requested reference margin, including zero.
+            P=(lo+hi)/2 if lo<hi else None
+            reserve.append(dict(requested_strict_low_span_reserve_N=slack,requested_strict_reference_margin_N=reference,
+                open_lower_N=lo,open_upper_N=hi,nonempty=lo<hi,
+                illustrative_midpoint_N=P,
+                worst_low_span_at_midpoint_N=P-lower if P is not None else None,
+                worst_high_span_at_midpoint_N=P+lower if P is not None else None,
+                reference_margin_at_midpoint_N=proof-2*P if P is not None else None))
+        out.append(dict(payload_kg=k[0],speed_scope=k[1],stop_time_s=k[2],hypothesis_count=len(values),
+            minimum_required_boundary_N=min(q for q,_ in values),
+            maximum_required_boundary_N=lower,strict_reference_upper_N=upper,
+            open_interval_nonempty=lower<upper,open_interval_width_N=max(0.,upper-lower),
+            low_span_reserve_supremum_N=upper-lower if lower<upper else None,
+            limiting_hypotheses=[identity for q,identity in values if q==lower],
+            fixed_grid_common_modes_covering_all=[P for P in COMMON_N if lower<P<upper],
+            reserve_sensitivity=reserve,actual_installed_tension=None))
+    return out
+
 def report(m,insert,low,handoff,axial,web,seed):
     _compare(regenerate(low,handoff,axial,web,seed,m),insert,'fore insert')
     cuts={x['case_id']:x['ideal_rim_to_bridge_path']['minimum_moment_sum_mm3'] for x in low['cases']}
     cases=[evaluate(m,c,cuts[c['design_key']['parent_case_id']]) for c in insert['cases']]
     if len(cases)!=96 or any(len(c['scenarios'])!=108 for c in cases):raise ValueError('population changed')
     return dict(study_version=VERSION,insert_report_sha256=digest(insert),case_count=len(cases),
-        scenario_count=sum(len(c['scenarios'])*len(COMMON_N) for c in cases),summary=summary(cases),cases=cases,
+        scenario_count=sum(len(c['scenarios'])*len(COMMON_N) for c in cases),summary=summary(cases),continuous_summary=continuous_summary(cases,m.belts.remote_proof_reaction),cases=cases,
         limitations=['Only ideal distal rigid body plus hypothetical extra-inertia allocation and relative drag.',
             'Positive tension for every value in the conditional box is sufficient within this model; failure is not a proof of actual stop failure.',
             'Combined projections are triangle bounds at the same assumed common mode, not time-coincident measured loads.',

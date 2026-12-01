@@ -1,6 +1,10 @@
+import copy
+import json
 import math
+import tempfile
 import unittest
-from domestic_belt_screen import report,geometry
+from pathlib import Path
+from domestic_belt_screen import ROOT,report,geometry,listing_status
 
 class DomesticTests(unittest.TestCase):
     def test_population_and_geometry(self):
@@ -8,6 +12,9 @@ class DomesticTests(unittest.TestCase):
         expected={'S5M':(525,530,545,550),'G':(525,530,545,550),'EX':(525,550)}
         self.assertEqual({x['candidate_id'] for x in r['candidates']},{f'{f}-J1-{L}' for f,ls in expected.items() for L in ls})
         self.assertEqual(len(r['candidates']),10)
+        nc=r['nominal_consistency']
+        for k in ('remote_length_derived_center_mm','configured_remote_center_mm','arm_L1_mm'):self.assertAlmostEqual(nc[k],240.)
+        self.assertEqual(nc['primary_ratios'],{'j1':{'teeth_ratio':3.,'configured_ratio':3.},'j2_primary':{'teeth_ratio':2.5,'configured_ratio':2.5}})
         self.assertAlmostEqual(r['nominal_geometry']['j1']['center_mm'],106.61844359814907)
         known={525:100.98677844833895,530:103.81286909732918,545:112.17613188624557,550:114.93159327812924}
         for c in r['candidates']:
@@ -30,12 +37,66 @@ class DomesticTests(unittest.TestCase):
                     self.assertAlmostEqual(g['pitch_circle_gap_margin_mm'],C-R1-R2-5)
                     self.assertEqual(g['pitch_gap_screen'],C-R1-R2>=5)
                 self.assertEqual(g['ideal_mesh_screen'],g['ideal_small_teeth_in_wrap']>=10)
+                mount=g['mounting_requirements'];delta=C-r['nominal_geometry'][key]['center_mm']
+                self.assertAlmostEqual(mount['ideal_center_change_mm'],delta)
+                self.assertAlmostEqual(mount['ideal_center_change_magnitude_mm'],abs(delta))
+                self.assertEqual(mount['nominal_center_change_needed'],key=='j1')
+                self.assertIsNone(mount['actual_mount_adjustment_range_mm']);self.assertIsNone(mount['actual_tensioning_travel_mm'])
+                self.assertFalse(mount['actual_mount_clearance_verified'])
                 for listing in g['pulley_tooth_listing']:
                     status='NOT_CHECKED'
                     if c['candidate_id'].startswith('G-'):
                         status='LISTED_REFERENCE_NOT_CONFIRMED_ORDERABLE' if listing['teeth'] in (30,44) else 'NOT_LISTED_CONFIRM_CUSTOM'
                     self.assertEqual(listing['status'],status)
         self.assertIsNone(r['actual_selected_candidate_id'])
+    def test_config_contract(self):
+        cfg=json.loads((ROOT/'config/domestic_belt_candidates.json').read_text())
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/'candidate.json'
+            for change in (
+                lambda x:x.update(width_mm=True),
+                lambda x:x.update(pitch_mm='5'),
+                lambda x:x.update(nominal_comparison_only=False),
+                lambda x:x.update(observation_date='2026-99-01'),
+                lambda x:x['unknowns'].update(price_jpy=0),
+                lambda x:x['families']['G']['j1_lengths_mm'].append(530),
+                lambda x:x['families']['G']['j1_lengths_mm'].append(535),
+                lambda x:x['families']['G']['observed_lengths_mm'].append(531),
+                lambda x:x['families']['G']['pulley_reference']['not_listed_required_teeth'].append(30),
+                lambda x:x['families']['G']['pulley_reference']['listed_required_teeth'].append(44),
+                lambda x:x['families']['G']['pulley_reference'].update(made_to_order=1),
+                lambda x:x['families']['G']['pulley_reference']['reference_44T'].update(outer_diameter_mm=float('nan')),
+                lambda x:x['families']['EX'].update(url='https://example.com/fake'),
+                lambda x:x['families'].update(extra={})):
+                bad=copy.deepcopy(cfg);change(bad);path.write_text(json.dumps(bad))
+                with self.assertRaises(ValueError):report(path)
+            path.write_text(json.dumps(cfg).replace('"width_mm": 25','"width_mm": 25, "width_mm": 25'))
+            with self.assertRaisesRegex(ValueError,'duplicate JSON key'):report(path)
+            # Unobserved is not the same as explicitly not listed.
+            ref=cfg['families']['G']['pulley_reference']
+            self.assertEqual(listing_status(ref,91),'NOT_CHECKED')
+            self.assertEqual(listing_status(ref,90),'NOT_LISTED_CONFIRM_CUSTOM')
+            ref['not_listed_required_teeth'].remove(90)
+            path.write_text(json.dumps(cfg))
+            out=report(path)
+            for c in out['candidates']:
+                if c['candidate_id'].startswith('G-'):
+                    self.assertEqual(c['stages']['j1']['pulley_tooth_listing'][1]['status'],'NOT_CHECKED')
+
+    def test_nominal_consistency_rejects_drift(self):
+        nominal=(ROOT/'config/nominal.toml').read_text()
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/'nominal.toml'
+            for old,new in (('remote_center = 0.240','remote_center = 0.241'),
+                            ('L1 = 0.24','L1 = 0.241'),
+                            ('remote_length = 0.700','remote_length = 0.705'),
+                            ('N1 = 3.0','N1 = 3.1'),
+                            ('N2 = 2.5','N2 = 2.4'),
+                            ('primary_width = 0.025','primary_width = true')):
+                self.assertIn(old,nominal)
+                path.write_text(nominal.replace(old,new,1))
+                with self.assertRaises(ValueError):report(nominal_path=path)
+
     def test_invalid_geometry(self):
         for L in (450,451,0,float('nan')):
             with self.assertRaises(ValueError):geometry(5,30,90,L,5,10)

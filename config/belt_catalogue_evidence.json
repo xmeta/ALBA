@@ -1,52 +1,187 @@
 {
-  "schema_version": "alba-belt-catalogue-evidence-v1",
-  "access_date": "2026-12-01",
-  "source_url": "https://www.gates.com/content/dam/documents-library/catalogs/power-transmission-catalog.pdf#page=63",
-  "source_locator": "PDF page 63, Poly Chain GT Carbon Belts - 5M, 25 mm wide",
-  "source_verification": "manufacturer indexed table text; PDF screenshot retrieval failed; revision and current availability not established",
+  "schema_version": "alba-belt-catalogue-evidence-v2",
   "manufacturer": "Gates",
   "family": "Poly Chain GT Carbon 5M",
   "pitch_mm": 5,
   "width_mm": 25,
+  "sources": {
+    "legacy": {
+      "region": "not established",
+      "edition": "not established",
+      "access_date": "2026-12-01",
+      "url": "https://www.gates.com/content/dam/documents-library/catalogs/power-transmission-catalog.pdf#page=63",
+      "locator": "PDF page 63, Poly Chain GT Carbon Belts - 5M, 25 mm wide",
+      "verification": "manufacturer indexed table text; PDF screenshot retrieval failed; revision and current availability not established"
+    },
+    "europe_2025": {
+      "region": "Europe",
+      "edition": "2025",
+      "access_date": "2026-12-02",
+      "url": "https://gates-aem-prod.adobecqms.net/content/dam/documents-library/catalogs/industrial-power-transmission-catalogue-en.pdf#page=163",
+      "locator": "PDF p163, printed p161, 5 mm pitch / 25 mm wide",
+      "verification": "manufacturer PDF extracted table text independently checked; screenshot failed due size limit"
+    },
+    "europe_2024": {
+      "region": "Europe",
+      "edition": "2024",
+      "access_date": "2026-12-02",
+      "url": "https://www.gates.com/content/dam/gates/home/knowledge-center/resource-library/catalogs/industrial-power-transmission-catalogue-en.pdf#page=29",
+      "locator": "PDF p29, printed p27, sections and nominal dimensions",
+      "verification": "manufacturer PDF extracted text independently checked; screenshot failed with 404"
+    },
+    "uk_product_page": {
+      "region": "United Kingdom",
+      "edition": null,
+      "access_date": "2026-12-01",
+      "url": "https://www.gates.com/gb/en/power-transmission/synchronous-belts/poly-chain-synchronous-belts.p.9270-000000-000001.v.9270-06014.html",
+      "locator": "product page 9270-06014",
+      "verification": "reported by PR #32 reviewer; follow-up page text retrieval incomplete, find request returned 404; discrepancy not independently reconfirmed"
+    }
+  },
   "drives": [
     {
       "drive": "J1 primary",
-      "part": "5MGT-535-25",
-      "product_number": "9270-6044",
+      "nominal_part": "5MGT-535-25",
       "length_mm": 535,
       "belt_teeth": 107,
-      "catalogue_mass_lb": 0.09,
       "pulley_teeth": [
         30,
         90
-      ]
+      ],
+      "observations": [
+        {
+          "source_id": "legacy",
+          "part": "5MGT-535-25",
+          "product_number": "9270-6044",
+          "length_mm": 535,
+          "belt_teeth": 107,
+          "mass": {
+            "value": 0.09,
+            "unit": "lb"
+          }
+        },
+        {
+          "source_id": "europe_2025",
+          "part": "5MGTC-535-25",
+          "product_number": "9270-06017",
+          "length_mm": 535,
+          "belt_teeth": 107,
+          "mass": {
+            "value": 0.041,
+            "unit": "kg"
+          }
+        }
+      ],
+      "sku_mapping_status": "UNRESOLVED_MANUFACTURER_CONFIRMATION_REQUIRED",
+      "actual_orderable_sku": null,
+      "actual_sprocket_drawing": null
     },
     {
       "drive": "J2 primary",
-      "part": "5MGT-500-25",
-      "product_number": "9270-6034",
+      "nominal_part": "5MGT-500-25",
       "length_mm": 500,
       "belt_teeth": 100,
-      "catalogue_mass_lb": 0.08,
       "pulley_teeth": [
         30,
         75
-      ]
+      ],
+      "observations": [
+        {
+          "source_id": "legacy",
+          "part": "5MGT-500-25",
+          "product_number": "9270-6034",
+          "length_mm": 500,
+          "belt_teeth": 100,
+          "mass": {
+            "value": 0.08,
+            "unit": "lb"
+          }
+        },
+        {
+          "source_id": "europe_2025",
+          "part": "5MGTC-500-25",
+          "product_number": "9270-06014",
+          "length_mm": 500,
+          "belt_teeth": 100,
+          "mass": {
+            "value": 0.036,
+            "unit": "kg"
+          }
+        }
+      ],
+      "sku_mapping_status": "UNRESOLVED_MANUFACTURER_CONFIRMATION_REQUIRED",
+      "actual_orderable_sku": null,
+      "actual_sprocket_drawing": null
     },
     {
       "drive": "J2 remote",
-      "part": "5MGT-700-25",
-      "product_number": "9270-6074",
+      "nominal_part": "5MGT-700-25",
       "length_mm": 700,
       "belt_teeth": 140,
-      "catalogue_mass_lb": 0.11,
       "pulley_teeth": [
         44,
         44
-      ]
+      ],
+      "observations": [
+        {
+          "source_id": "legacy",
+          "part": "5MGT-700-25",
+          "product_number": "9270-6074",
+          "length_mm": 700,
+          "belt_teeth": 140,
+          "mass": {
+            "value": 0.11,
+            "unit": "lb"
+          }
+        },
+        {
+          "source_id": "europe_2025",
+          "part": "5MGTC-700-25",
+          "product_number": "9270-06026",
+          "length_mm": 700,
+          "belt_teeth": 140,
+          "mass": {
+            "value": 0.05,
+            "unit": "kg"
+          }
+        }
+      ],
+      "sku_mapping_status": "UNRESOLVED_MANUFACTURER_CONFIRMATION_REQUIRED",
+      "actual_orderable_sku": null,
+      "actual_sprocket_drawing": null
     }
   ],
-  "selection_status": "CATALOGUE_IDENTITY_ONLY_OPEN",
+  "reported_discrepancies": [
+    {
+      "source_id": "uk_product_page",
+      "product_number": "9270-06014",
+      "heading_length_mm": 500,
+      "heading_width_mm": 25,
+      "reported_detail_length_mm": 375,
+      "reported_detail_teeth": 75,
+      "status": "REVIEW_REPORTED_UNRESOLVED",
+      "manufacturer_confirmation": null
+    }
+  ],
+  "section_observation": {
+    "source_id": "europe_2024",
+    "section": "5MGT",
+    "nominal_tooth_height_mm": 1.93,
+    "nominal_belt_height_mm": 3.81,
+    "nominal_pitch_mm": 5,
+    "pitch_line_to_back_mm": null,
+    "pitch_line_to_tooth_tip_mm": null,
+    "dimensional_tolerances": null,
+    "tooth_profile_drawing": null,
+    "compatible_sprocket_family_statement": "PowerGrip GT 5MR",
+    "actual_sprocket_compatibility_confirmed": false
+  },
+  "geometry_proxy": {
+    "nominal_pitch_line_half_band_mm": 3.6,
+    "actual_envelope_contains_belt": null,
+    "replace_proxy": false
+  },
+  "selection_status": "CATALOGUE_OBSERVATIONS_ONLY_OPEN",
   "actual_orderable_sku": null,
   "actual_sprocket_drawing": null,
   "actual_capacity_report": null,

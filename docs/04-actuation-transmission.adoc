@@ -94,4 +94,4 @@ J1 90Tプーリーのpitch diameterは約143.24 mm、J2 75Tプーリーは約119
 
 === Catalogue identity (not selection)
 
-The three nominal pitch-first part designations match Gates Poly Chain GT Carbon 5M (series 9270). See link:../cad/BELT_VENDOR_EVIDENCE.md[manufacturer catalogue identity and sizing request]. Actual selected parts and capacity remain OPEN.
+The three nominal pitch-first part designations match Gates Poly Chain GT Carbon 5M (series 9270). See link:../cad/BELT_VENDOR_EVIDENCE.md[manufacturer catalogue identity and sizing request]. Source-specific part numbers differ; manufacturer mapping, actual selected parts, sprocket compatibility and capacity remain OPEN.

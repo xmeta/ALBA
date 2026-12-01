@@ -100,4 +100,4 @@ C-(R+r)\ge 5\;mm
 
 === Manufacturer evidence intake
 
-link:../cad/BELT_VENDOR_EVIDENCE.md[Catalogue identity and sizing request] records the three nominal series 9270 products, without approval or installation-tension recommendations. The earlier ideal loads remain insufficient for release.
+link:../cad/BELT_VENDOR_EVIDENCE.md[Catalogue identity and sizing request] records source-specific series 9270 observations and unresolved SKU mapping, without approval or installation-tension recommendations. Nominal section heights do not establish pitch-line envelope containment. The earlier ideal loads remain insufficient for release.

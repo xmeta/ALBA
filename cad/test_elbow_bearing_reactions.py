@@ -24,11 +24,14 @@ class ReactionTests(unittest.TestCase):
 
     def test_population_and_independent_bounds(self):
         p=distal_report(ROOT/'results');m=load_model(ROOT/'config/nominal.toml')
-        by={c['parent_case_id']:c for c in p['cases']}
+        parent_by_id={c['parent_case_id']:c for c in p['cases']}
         self.assertEqual(len(self.r['cases']),48)
         counts=[0,0]
+        visited=set();checked_moves=0
         for c in self.r['cases']:
-            parent=by[c['parent_case_id']]
+            identity=(c['parent_case_id'],c['payload_kg'],c['T_s'])
+            self.assertNotIn(identity,visited);visited.add(identity)
+            parent=parent_by_id[c['parent_case_id']]
             b=next(x for x in parent['benchmarks'] if (x['payload_kg'],x['T_s'])==(c['payload_kg'],c['T_s']))
             mass,x,I=parent['fore_mass_com_I'];mt=c['payload_kg']+m.arm.tool_mass
             s,root,ro=(10.,-22.,8.5) if c['bearing']=='61903-2RS1' else (12.,-24.,10.)
@@ -69,13 +72,14 @@ class ReactionTests(unittest.TestCase):
                                     ax-=length*(math.cos(q)*vel**2+math.sin(q)*acc)
                                     ay+=length*(-math.sin(q)*vel**2+math.cos(q)*acc)
                                 fx-=kg*ax;fy-=kg*(9.81+ay)
-                            q1=tracks[0][0];bx=-P*math.cos(q1);by=-P*math.sin(q1)
-                            A=math.hypot(bx+(s-30)/(2*s)*fx,by+(s-30)/(2*s)*fy)
-                            B=math.hypot(bx+(s+30)/(2*s)*fx,by+(s+30)/(2*s)*fy)
-                            M=math.hypot(-root*2*bx+(30-root)*fx,-root*2*by+(30-root)*fy)/1000
+                            q1=tracks[0][0];belt_half_x=-P*math.cos(q1);belt_half_y=-P*math.sin(q1)
+                            A=math.hypot(belt_half_x+(s-30)/(2*s)*fx,belt_half_y+(s-30)/(2*s)*fy)
+                            B=math.hypot(belt_half_x+(s+30)/(2*s)*fx,belt_half_y+(s+30)/(2*s)*fy)
+                            M=math.hypot(-root*2*belt_half_x+(30-root)*fx,-root*2*belt_half_y+(30-root)*fy)/1000
                             maxima=[max(a,b) for a,b in zip(maxima,(A,B,M))]
                         oracle[P][name]=maxima
                 for name,move in l['moves'].items():
+                    checked_moves+=1
                     for key,value in zip(('sampled_left_radial_N','sampled_right_radial_N','sampled_root_bending_Nm'),oracle[P][name]):self.assertAlmostEqual(move[key],value,places=8)
                     self.assertAlmostEqual(move['sampled_unnotched_bending_MPa'],move['sampled_root_bending_Nm']*1000/(math.pi*(ro**4-6**4)/(4*ro)))
                     self.assertEqual(move['sample_count'],1001)
@@ -86,7 +90,9 @@ class ReactionTests(unittest.TestCase):
                     # bound on the sampled maxima.
                     self.assertGreaterEqual(move['sampled_left_radial_N']+1e-8,math.hypot(P,(30-s)/(2*s)*(mass+mt)*9.81))
                     self.assertGreaterEqual(move['sampled_right_radial_N']+1e-8,math.hypot(P,(30+s)/(2*s)*(mass+mt)*9.81))
+        self.assertEqual(visited,{(c['parent_case_id'],b['payload_kg'],b['T_s']) for c in p['cases'] for b in c['benchmarks']})
         self.assertEqual(counts,[288,576])
+        self.assertEqual(checked_moves,2304)
         self.assertIsNone(self.r['actual_bearing_equivalent_load_N'])
         self.assertIsNone(self.r['actual_proof_sufficient'])
         self.assertEqual(manifest(self.r)['canonical_report_sha256'],digest(self.r))

@@ -255,3 +255,29 @@ clearance, 3D stiffness, cost, fatigue or manufacturing approval. The
 stock handoff trusts the same-run independently checked axial artifact;
 it is not a standalone untrusted-artifact verifier. No Pareto-qualified
 or released candidate. RE ring remains separate and OPEN.
+
+## Low-overhang interface handoff (PR #51 follow-up)
+
+Recompute the full canonical geometry report before consuming axial
+cases. Keep 324 rows, but label preliminary exclusion reasons and
+separate partial-screen IDs from actual qualified IDs (always empty).
+The CI integration regression checks the 324 mass/COM/inertia and 1296
+conditional load records against separate scalar formulas.
+
+Focus 12 G 530/545 mm x six parent stock combinations with 44 mm proxy
+width, both proxy centers -3 mm and fore z=31 mm. Extend the terminal
+adapter to z=31 and translate the 6 mm bridge to [31,37] mm. Record
+actual ideal stock dimensions, shifted bridge and named interfaces.
+For coaxial annular stock against connected capsule/box footprints use
+radial/axial interval distance; for rotating bridge vs other moving
+parts use invariant radial interval separation and axial separation as
+lower bounds. Fixed primary parts use axial bounds only. Do not treat
+failure of a lower bound as a collision witness. Coarse elbow disk is
+not double-counted against its own stock. Tube joins and adapter end
+face are explicit intended interfaces, not certified attachments.
+Other separation findings remain open. Existing stock radial containment
+has zero margin; 1 mm debit remains hypothetical. No shoulder stock,
+actual tooth engagement or tracking, bearing fit, fastener, material
+strength/fatigue, 3D stiffness, actual load path or manufacturing cost
+approval. Same-run parent data and regenerated geometry/handoff are
+checked, not a general authenticated artifact service. No design release.

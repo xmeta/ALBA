@@ -15,10 +15,10 @@ from elbow_web_relocation import row as annulus,manifest as web_manifest
 from elbow_distal_loads import manifest as distal_manifest
 from elbow_bearing_reactions import force_bound,manifest as bearing_manifest
 from system_trade import distal_box_bound
-from evidence_contract import digest
+from evidence_contract import digest,_compare
 from transmission_evidence_ledger import read_json
 
-VERSION='alba-domestic-stock-handoff-v1'
+VERSION='alba-domestic-stock-handoff-v2'
 FOCUS=('G-J1-530','G-J1-545')
 
 def extension(web,seed,z):
@@ -70,6 +70,8 @@ def update_fore(m,d,extra):
 def report(axial,bearing,distal,web,seed,m):
     # The axial trade CLI independently regenerates and verifies bearing first.
     # Match all consumed artifacts to that verified chain and exact case identities.
+    canonical=geometry_report()
+    _compare(canonical,{k:v for k,v in axial.items() if k!='support_load_trade'},'axial geometry')
     t=axial['support_load_trade']
     if not t['independently_regenerated_parent_checked'] or t['parent_bearing_manifest']!=bearing_manifest(bearing):
         raise ValueError('axial/bearing chain mismatch')
@@ -91,6 +93,11 @@ def report(axial,bearing,distal,web,seed,m):
             if not parent['passes_local_sensitivity'] or parent['bearing']!=d['bearing'] or s['concept_id']!=d['parent_concept_id']:
                 raise ValueError('stock identity mismatch')
             fit=stock_fit(parent,g);ext=extension(parent,s,z);alt,fore=update_fore(m,d,ext)
+            exclusions=[]
+            if not g['adjusted']['meets_proxy_target']:exclusions.append('COARSE_CLEARANCE_TARGET_NOT_MET')
+            if not fit['existing_stock_enclosed']:exclusions.append('EXISTING_ELBOW_STOCK_NOT_ENCLOSED')
+            if ext['positive_volume_overlap_pairs']:exclusions.append('ANNULAR_STOCK_OVERLAP')
+            if ext['cross_owner_contact_pairs']:exclusions.append('ANNULAR_CROSS_OWNER_CONTACT')
             benches=[]
             for b in d['benchmarks']:
                 p,T=b['payload_kg'],b['T_s'];v,a=b['velocity_bound_rad_s'],b['acceleration_bound_rad_s2']
@@ -109,8 +116,9 @@ def report(axial,bearing,distal,web,seed,m):
             key=dict(candidate_id=g['candidate_id'],request_id=g['request_id'],parent_case_id=d['parent_case_id'],
                      width_mm=g['remote_end_full_width_mm'],shoulder_z_mm=g['shoulder_proxy_center_z_mm'],
                      elbow_z_mm=g['elbow_proxy_center_z_mm'],fore_z_mm=z)
-            rows.append(dict(case_id='stock-handoff-'+digest(key),design_key=key,bearing=d['bearing'],stock_fit=fit,adapter_extension=ext,
+            rows.append(dict(case_id='stock-handoff-'+digest(key),design_key=key,bearing=d['bearing'],parent_concept_id=d['parent_concept_id'],stock_fit=fit,adapter_extension=ext,
                 represented_clearance_margin_mm=g['adjusted']['continuous_lower_bound_mm']-axial['target_before_debit_mm'],
+                preliminary_exclusion_reasons=exclusions,passes_partial_stock_screen=not exclusions,
                 fore_mass_com_I=fore,total_allocated_mass_kg=d['total_allocated_mass_kg']+ext['added_annular_stock_kg'],
                 benchmarks=benches,actual_joint_strength=None,actual_stiffness=None,actual_manufacturing_cost_jpy=None,
                 actual_stack_compatible=None,physical_gates='OPEN'))
@@ -118,6 +126,8 @@ def report(axial,bearing,distal,web,seed,m):
     return dict(study_version=VERSION,scope='COARSE_STOCK_AND_EXTENSION_HYPOTHESES_ONLY_OPEN',focus=list(FOCUS),
         axial_sha256=digest(axial),bearing_manifest=bearing_manifest(bearing),distal_manifest=distal_manifest(distal),web_manifest=web_manifest(web),
         case_count=len(rows),existing_elbow_stock_enclosed_count=sum(x['stock_fit']['existing_stock_enclosed'] for x in rows),
+        exclusion_summary=[dict(reason=reason,count=sum(reason in x['preliminary_exclusion_reasons'] for x in rows)) for reason in sorted({r for x in rows for r in x['preliminary_exclusion_reasons']})],
+        partial_stock_screen_pass_ids=[x['case_id'] for x in rows if x['passes_partial_stock_screen']],
         cases=rows,actual_qualified_ids=[],hardware_motion_authorized=False,physical_gates='OPEN')
 
 if __name__=='__main__':

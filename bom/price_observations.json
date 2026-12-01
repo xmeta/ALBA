@@ -1,0 +1,9 @@
+{
+  "schema_version": "alba-price-observations-v1",
+  "basis": {"region": "JP", "currency": "JPY", "tax": "included", "shipping": "excluded_unknown", "lot_robots": 1, "price_kind": "indexed_retail_listing", "accessed": "2026-12-01"},
+  "observations": [
+    {"id": "skf-61804-bildy-20261201", "manufacturer": "SKF", "sku": "61804-2RS1", "seller": "Bildy", "seller_item": "297263-35", "package_qty": 1, "package_price_JPY": 1370, "url": "https://www.bildy.jp/machine_tools/ball_bearings-model-6219-2rs1/297263-88", "source_note": "Indexed variant table explicitly lists 61804-2RS1, 1370 JPY tax included; page title refers to another variant. Direct checkout and current stock not verified.", "availability": "UNKNOWN"},
+    {"id": "skf-61903-bildy-20261201", "manufacturer": "SKF", "sku": "61903-2RS1", "seller": "Bildy", "seller_item": "297263-59", "package_qty": 1, "package_price_JPY": 1445, "url": "https://www.bildy.jp/machine_tools/ball_bearings-model-6015-2rs1/297263-16", "source_note": "Indexed variant table explicitly lists 61903-2RS1, 1445 JPY tax included; page title refers to another variant. Direct checkout and current stock not verified.", "availability": "UNKNOWN"},
+    {"id": "thk-re3010-torano-20261201", "manufacturer": "THK", "sku": "RE3010UUC0", "seller": "Torano-te", "seller_item": "T170-0973", "package_qty": 1, "package_price_JPY": 11800, "url": "https://www.torano-te.jp/v/g08735838/", "source_note": "Indexed variant table lists RE3010UUC0, 1 piece, 11800 JPY tax included. Exact seal/clearance suffix is illustrative, not approved for the generic RE 3010 model. Direct checkout and current stock not verified.", "availability": "UNKNOWN"}
+  ]
+}

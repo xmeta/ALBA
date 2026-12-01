@@ -81,3 +81,27 @@ integrity and declared metadata only, not contents, identities, real
 calibration, authenticated signatures or engineering approval. Even a
 complete synthetic PASS ledger never authorizes hardware motion. No
 actual evidence, manufacturer reply or signed approval has been obtained.
+
+## Ledger v2: chronology and traceability
+
+Use timezone-aware timestamps; all comparisons normalize to UTC. The
+as-of date is an inclusive UTC calendar day, not a real-time approval
+clock. Declared preapproval must precede the test; calibration validity
+must contain the entire test. PASS prerequisite revisions and canonical
+record hashes are pinned, with prerequisite review before dependent
+scope approval/test (scope approval may coincide with prerequisite
+review, but test must be strictly later). Changed configuration, fixture
+or predecessor records invalidate dependent PASS records until re-reviewed.
+FAIL may retain evidence without a passed prerequisite; if prerequisites
+are claimed they must match. Never interpret retained failed or draft data
+as authorization. Preserve previous ledgers, raw artifacts and failed
+records in immutable versioned archives before replacing the active
+ledger; reset affected downstream records to OPEN and retain an archive
+reference in the change history. This validator does not implement archive
+storage, authenticated signatures or semantic verification. A shared file
+may serve multiple roles with distinct locators; identical digest/locator
+within a gate is rejected, digest reuse across the ledger is reported.
+Report includes scope, canonical ledger hash, record hashes/revisions,
+prerequisite references and verified artifact metadata. See
+[GATES_PRELIMINARY_INQUIRY_JA.md](GATES_PRELIMINARY_INQUIRY_JA.md) for
+an unsent inquiry draft and response capture template.

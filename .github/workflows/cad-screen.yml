@@ -22,6 +22,7 @@ jobs:
       - run: python cad/test_lightweight_elbow.py
       - run: python cad/test_fork_elbow.py
       - run: python cad/test_moment_elbow.py
+      - run: python cad/test_system_trade.py
       - run: python cad/verify_evidence.py
       - uses: actions/upload-artifact@v4
         with:

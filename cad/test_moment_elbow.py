@@ -6,6 +6,7 @@ from refine_layout import CANDIDATES,candidate_parts
 from fork_elbow import fork_parts,local_pairs
 from adaptive_gap import certify
 from moment_elbow import RINGS,equivalent_radial,report
+from elbow_stack import report as stack_report
 
 class MomentTests(unittest.TestCase):
     @classmethod
@@ -21,8 +22,17 @@ class MomentTests(unittest.TestCase):
         self.assertEqual(certify(lambda a:2.,10.,0.)['status'],'VIOLATION_SAMPLE')
         self.assertEqual(certify(lambda a:3.,10.,0.,max_depth=0)['status'],'UNPROVEN')
         # A true off-grid violation detected on refinement; gap Lipschitz constant <=1 mm/rad.
-        def g(a):return 3.1-0.5*math.exp(-((a-37.5)/45)**2)
-        self.assertEqual(certify(g,1.,0.)['status'],'VIOLATION_SAMPLE')
+        def g(a):return 3.1-0.5*math.exp(-((a-75)/45)**2)
+        self.assertTrue(all(g(a)>=3 for a in (-150,0,150)))
+        # Analytic derivative bound: max |g'| = .5*sqrt(2/e)/45 per degree.
+        radius=.5*math.sqrt(2/math.e)/math.radians(45)
+        coarse=certify(g,radius,0.,max_depth=0)
+        fine=certify(g,radius,0.)
+        self.assertEqual(coarse['status'],'UNPROVEN')
+        self.assertEqual(fine['status'],'VIOLATION_SAMPLE')
+        self.assertLessEqual(coarse['lower_mm'],2.6)
+        self.assertLessEqual(fine['lower_mm'],2.6)
+        self.assertAlmostEqual(fine['sample_min_mm'],2.6)
     def test_catalogue_and_sweep(self):
         self.assertEqual([(b.dp,b.C0_N) for b in RINGS],[(29,3100),(34,3830),(43.5,8360),(48.5,9120),(53.5,10600)])
         r=self.r;self.assertEqual((r['case_count'],r['compatible_count'],r['passing_count']),(20,12,0))
@@ -32,6 +42,23 @@ class MomentTests(unittest.TestCase):
             b=next(b for b in RINGS if b.name==x['bearing'])
             self.assertAlmostEqual(x['equivalent_radial_N'],x['radial_force_screen_N']+2000*x['tilting_moment_screen_Nm']/b.dp)
             self.assertAlmostEqual(x['subtotal_kg'],sum(x['components_kg'].values()))
+    def test_independent_eccentric_load_and_stations(self):
+        f=max(x['sampled_distal_resultant_N'] for x in stack_report(self.m)['loads'])
+        for x in self.r['cases']:
+            b=next(b for b in RINGS if b.name==x['bearing'])
+            z,o=x['ring_z_mm'],x['forearm_z_mm']
+            if b.D/2+2.5>=31 or z+b.B/2>12.5:
+                self.assertEqual(x['status'],'INCOMPATIBLE_STATIONS')
+                self.assertNotIn('filters',x)
+                continue
+            self.assertEqual(x['status'],'TRADE_ONLY_OPEN')
+            self.assertAlmostEqual(x['radial_force_screen_N'],2000+f)
+            moment=2000*abs(z)+f*abs(o-z)
+            self.assertAlmostEqual(x['tilting_moment_screen_Nm'],moment/1000)
+            self.assertAlmostEqual(x['equivalent_radial_N'],2000+f+2*moment/b.dp)
+            root=min(-19.5,z-b.B/2-3)
+            stress=32*(2000*abs(root)+f*abs(o-root))*b.d/(math.pi*(b.d**4-(b.d-6)**4))
+            self.assertAlmostEqual(x['root_stress_proxy_MPa'],stress)
     def test_fork_all_pairs_off_grid_and_common_rotation(self):
         r=self.r['adaptive_fork']; x=r['candidate'];m=self.m
         p=fork_parts(m,x['reach_mm'],x['rail_width_mm'],x['rail_thickness_mm'],x['post_radius_mm'],17,*x['support_z_mm'])

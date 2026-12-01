@@ -125,3 +125,33 @@ Only transmission procurement is covered, not all machining, assembly,
 robot BOM or Pareto cost. Hash and arithmetic checks do not authenticate
 supplier or review original contents. No quote, contact, procurement,
 engineering approval or physical release is performed by the tool.
+
+## Screen v5 and quote lifecycle v2
+
+The canonical reviewed baseline digest is pinned in the screen together
+with PR #46 HEAD and the comparison review on PR #47. This prevents a
+config+baseline-only modification. It is not an independently enforced
+trust anchor: source/pin changes can still be committed by someone with
+write access. For a future source refresh preserve the old baseline and
+its digest, exact diff, original or retrievable source evidence (unknown
+when not available), new reviewed commit and independent review ID;
+update the pin only in a reviewed PR. Require protected-branch review
+and independent ownership for these paths before relying on the process;
+repository rules have not been changed here. Request schema v2 binds the
+baseline digest, lot counts and line quantities, so old request IDs do
+not silently carry forward.
+
+Quote schema v2 requires revision and explicit predecessor digest in
+submission order, one lineage per supplier (normalized case/whitespace),
+request and lot. A new quote number for that lineage must still explicitly
+replace its predecessor; parallel offers require separate request scopes
+or an explicit later schema. Withdrawals retain target digest, date,
+reason and original hash-checked notification. No implicit revival of
+superseded quotes. Keep the complete append history in independently
+reviewed storage; deletion or supplier alias attacks cannot be detected
+by this file-only intake. Preserve declared total even when incomplete,
+record missing reasons, lead time (days), shipping scope and locators
+for commercial basis, costs and supplier total. Current means only
+nonexpired, nonwithdrawn, nonsuperseded and structurally/arithmetic
+complete; not supplier authentication or content review. No procurement,
+complete robot cost or engineering approval. All physical gates OPEN.

@@ -6,8 +6,9 @@ from pathlib import Path
 from domestic_belt_screen import ROOT,report as geometry_report,digest,exact_keys
 from transmission_evidence_ledger import read_json,check_artifact,nonblank
 
-VERSION='alba-domestic-quote-responses-v1'
+VERSION='alba-domestic-quote-responses-v2'
 COSTS=('tooling_jpy','engineering_jpy','tax_jpy','shipping_jpy')
+CONTEXT_FIELDS=('currency','tax_basis','shipping_scope','lead_time_days','supplier_total_jpy',*COSTS)
 
 def integer(x,minimum=0):
     return type(x) is int and x>=minimum
@@ -24,33 +25,46 @@ def response_date(x):
 def intake(data,root,as_of,screen=None):
     # Production CLI reconstructs the screen from reviewed inputs.
     if screen is None:screen=geometry_report()
-    exact_keys(data,('schema_version','responses'))
-    if data['schema_version']!=VERSION or not isinstance(data['responses'],list):
+    exact_keys(data,('schema_version','responses','withdrawals'))
+    if data['schema_version']!=VERSION or not isinstance(data['responses'],list) or not isinstance(data['withdrawals'],list):
         raise ValueError('quote response schema')
     requests={c['quote_request']['request_id']:c['quote_request'] for c in screen['candidates']}
     if len(requests)!=len(screen['candidates']):raise ValueError('duplicate request identity')
-    results=[];seen=set()
+    results=[];seen=set();heads={};by_hash={};superseded=set()
     for row in data['responses']:
         exact_keys(row,('request_id','candidate_id','family','config_sha256','nominal_file_sha256',
-                        'lot_id','arm_count','supplier','quote_number','issued_on','valid_until',
-                        'currency','tax_basis','original','lines','lot_costs','supplier_total_jpy'))
+                        'observation_baseline_sha256','lot_id','arm_count','supplier','quote_number','revision','supersedes_response_sha256','issued_on','valid_until',
+                        'currency','tax_basis','shipping_scope','lead_time_days','original','lines','lot_costs','supplier_total_jpy','context_locators'))
         req=requests.get(row['request_id'])
-        if req is None or any(row[k]!=req[k] for k in ('candidate_id','family','config_sha256','nominal_file_sha256')):
+        if req is None or any(row[k]!=req[k] for k in ('candidate_id','family','config_sha256','nominal_file_sha256','observation_baseline_sha256')):
             raise ValueError('quote scope mismatch')
         n=row['arm_count']
         if type(n) is not int or n not in (1,10) or row['lot_id']!=req['request_id']+':'+str(n):raise ValueError('quote lot mismatch')
-        if not all(nonblank(row[k]) for k in ('supplier','quote_number')):raise ValueError('missing supplier identity')
-        key=(row['request_id'],n,row['supplier'],row['quote_number'])
+        if not all(nonblank(row[k]) for k in ('supplier','quote_number','revision')):raise ValueError('missing supplier identity')
+        supplier_key=' '.join(row['supplier'].split()).casefold()
+        lineage=(row['request_id'],n,supplier_key)
+        key=(*lineage,row['quote_number'],row['revision'])
         if key in seen:raise ValueError('duplicate quote response')
         seen.add(key)
         issued,valid=(response_date(row[k]) for k in ('issued_on','valid_until'))
         if not issued<=valid or issued>as_of:raise ValueError('invalid quote chronology')
+        predecessor=row['supersedes_response_sha256'];head=heads.get(lineage)
+        if predecessor!=head:raise ValueError('quote lineage requires explicit current predecessor')
+        if head is not None:
+            if issued<response_date(by_hash[head]['issued_on']):raise ValueError('quote revision date rollback')
+            superseded.add(head)
+        response_hash=digest(row);heads[lineage]=response_hash
+        if row['shipping_scope'] is not None and not nonblank(row['shipping_scope']):raise ValueError('invalid shipping scope')
+        if row['lead_time_days'] is not None and not integer(row['lead_time_days']):raise ValueError('invalid lead time')
+        exact_keys(row['context_locators'],CONTEXT_FIELDS)
+        for field,loc in row['context_locators'].items():
+            if loc is not None and not nonblank(loc):raise ValueError('invalid context locator')
         if row['currency']!='JPY' or row['tax_basis']!='EXCLUSIVE_TAX_SEPARATE':raise ValueError('incompatible quote basis')
         original=row['original'];check_artifact(original,root)
         if original['role']!='supplier_quote_original':raise ValueError('wrong quote artifact role')
         expected={l['lot_line_ids'][str(n)]:l for l in req['lines']}
         if not isinstance(row['lines'],list):raise ValueError('invalid quote lines')
-        lines={};complete=True
+        lines={};complete=True;incomplete=[]
         for line in row['lines']:
             exact_keys(line,('lot_line_id','quantity_unit','quoted_quantity','minimum_order_quantity',
                              'sku','drawing_revision','unit_price_jpy','source_locator'))
@@ -69,29 +83,51 @@ def intake(data,root,as_of,screen=None):
             ready=all(line[k] is not None for k in required) and (expected[lid]['part_kind']=='belt' or line['drawing_revision'] is not None)
             lines[lid]=dict(**line,required_quantity=n,surplus_quantity=qty-n if qty is not None else None,
                             extended_jpy=qty*line['unit_price_jpy'] if ready else None)
+            if not ready:incomplete.append('incomplete_line:'+lid)
             complete=complete and ready
-        if set(lines)!=set(expected):complete=False
+        if set(lines)!=set(expected):complete=False;incomplete.append('missing_lines')
         exact_keys(row['lot_costs'],COSTS)
         for value in row['lot_costs'].values():nullable_money(value)
         nullable_money(row['supplier_total_jpy'])
-        complete=complete and all(v is not None for v in row['lot_costs'].values()) and row['supplier_total_jpy'] is not None
+        for field in CONTEXT_FIELDS:
+            value=row['lot_costs'][field] if field in COSTS else row[field]
+            if value is None:incomplete.append('missing_value:'+field)
+            if row['context_locators'][field] is None:incomplete.append('missing_locator:'+field)
+        arithmetic_complete=complete and all(v is not None for v in row['lot_costs'].values()) and row['supplier_total_jpy'] is not None
+        complete=arithmetic_complete and not incomplete
         subtotal=total=None
-        if complete:
+        if arithmetic_complete:
             subtotal=sum(l['extended_jpy'] for l in lines.values())
             total=subtotal+sum(row['lot_costs'].values())
             if total!=row['supplier_total_jpy']:raise ValueError('quote total mismatch')
-        current=complete and as_of<=valid
-        results.append(dict(request_id=req['request_id'],candidate_id=req['candidate_id'],lot_id=row['lot_id'],
-            arm_count=n,supplier=row['supplier'],quote_number=row['quote_number'],response_sha256=digest(row),
+        result=dict(request_id=req['request_id'],candidate_id=req['candidate_id'],lot_id=row['lot_id'],
+            arm_count=n,supplier=row['supplier'],quote_number=row['quote_number'],revision=row['revision'],response_sha256=response_hash,
+            supersedes_response_sha256=predecessor,currency=row['currency'],tax_basis=row['tax_basis'],shipping_scope=row['shipping_scope'],lead_time_days=row['lead_time_days'],
             quote_original=original,issued_on=row['issued_on'],valid_until=row['valid_until'],
             missing_lot_line_ids=sorted(set(expected)-set(lines)),lines=list(lines.values()),
-            lot_costs=row['lot_costs'],declared_complete=complete,unexpired=as_of<=valid,
+            lot_costs=row['lot_costs'],context_locators=row['context_locators'],supplier_declared_total_jpy=row['supplier_total_jpy'],
+            declared_complete=complete,arithmetic_complete=arithmetic_complete,incomplete_reasons=incomplete,unexpired=as_of<=valid,
             declared_line_subtotal_jpy=subtotal,declared_historical_quote_total_jpy=total,
-            current_complete_transmission_quote_jpy=total if current else None,
-            current_quote_per_arm_jpy=(total/n if current else None),
-            status='COMPLETE_DECLARED_CURRENT' if current else 'EXPIRED_OR_INCOMPLETE',
             supplier_authenticity_verified=False,semantic_quote_reviewed=False,
-            complete_machine_cost_jpy=None,physical_gates='OPEN'))
+            complete_machine_cost_jpy=None,physical_gates='OPEN')
+        results.append(result);by_hash[response_hash]=result
+    withdrawn={}
+    for event in data['withdrawals']:
+        exact_keys(event,('response_sha256','withdrawn_on','reason','original'))
+        target=event['response_sha256']
+        if target not in by_hash or target in withdrawn:raise ValueError('unknown or duplicate withdrawal')
+        if not nonblank(event['reason']) or not response_date(by_hash[target]['issued_on'])<=response_date(event['withdrawn_on'])<=as_of:
+            raise ValueError('invalid withdrawal chronology or reason')
+        check_artifact(event['original'],root)
+        if event['original']['role']!='supplier_withdrawal_original':raise ValueError('wrong withdrawal artifact role')
+        withdrawn[target]=dict(**event,event_sha256=digest(event))
+    for result in results:
+        h=result['response_sha256'];result['superseded']=h in superseded;result['withdrawal']=withdrawn.get(h)
+        current=result['declared_complete'] and result['unexpired'] and h not in superseded and h not in withdrawn
+        total=result['declared_historical_quote_total_jpy']
+        result['current_complete_transmission_quote_jpy']=total if current else None
+        result['current_quote_per_arm_jpy']=total/result['arm_count'] if current else None
+        result['status']='WITHDRAWN' if h in withdrawn else 'SUPERSEDED' if h in superseded else 'EXPIRED' if not result['unexpired'] else 'INCOMPLETE' if not result['declared_complete'] else 'DATE_VALID_ARITHMETIC_COMPLETE_UNVERIFIED'
     return dict(schema_version=VERSION,as_of=as_of.isoformat(),screen_sha256=digest(screen),responses_sha256=digest(data),
                 candidate_lots=[dict(candidate_id=req['candidate_id'],request_id=req['request_id'],arm_count=n,
                     lot_id=req['request_id']+':'+str(n),

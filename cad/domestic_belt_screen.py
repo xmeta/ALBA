@@ -8,7 +8,7 @@ from datetime import date
 from pathlib import Path
 
 ROOT=Path(__file__).resolve().parents[1]
-VERSION='alba-domestic-belt-screen-v4'
+VERSION='alba-domestic-belt-screen-v5'
 
 def digest(x):
     return hashlib.sha256(json.dumps(x,sort_keys=True,separators=(',',':'),allow_nan=False).encode()).hexdigest()
@@ -130,16 +130,25 @@ def observation_records(cfg):
         row['normalized_observation_sha256']=digest(row['extracted_observation'])
     return rows
 
-def check_observation_baseline(observations):
-    baseline=json.loads((ROOT/'config/domestic_belt_observation_baseline.json').read_text(encoding='utf-8'))
+BASELINE_SHA256='a0e2dd8c4169cee7ceeb95090bd13f3ab13806bf801538ace95fb5997e630d6c'
+BASELINE_REVIEWED_PR=46
+BASELINE_REVIEWED_HEAD='93161401fa6daa6ed4bff83e11e5eafd1b1b36d7'
+BASELINE_COMPARISON_REVIEW='https://github.com/xmeta/ALBA/pull/47#pullrequestreview-6137377576'
+
+def check_observation_baseline(observations,baseline_path=ROOT/'config/domestic_belt_observation_baseline.json'):
+    from transmission_evidence_ledger import read_json
+    baseline=read_json(baseline_path)
+    if digest(baseline)!=BASELINE_SHA256:raise ValueError('reviewed baseline pin mismatch')
     exact_keys(baseline,('schema_version','reviewed_pr','reviewed_head','scope','observations'))
     if baseline['schema_version']!='alba-domestic-observation-baseline-v1' or baseline['scope']!='REVIEWED_RECORDED_OBSERVATIONS_NOT_AUTHENTICATED_SOURCE':
         raise ValueError('observation baseline schema')
+    if type(baseline['reviewed_pr']) is not int or baseline['reviewed_pr']!=BASELINE_REVIEWED_PR or baseline['reviewed_head']!=BASELINE_REVIEWED_HEAD:
+        raise ValueError('reviewed baseline identity mismatch')
     actual=[{k:v for k,v in row.items() if k not in ('evidence_record_sha256','normalized_observation_sha256')} for row in observations]
     if actual!=baseline['observations']:raise ValueError('observations differ from reviewed baseline')
     return digest(baseline)
 
-def quote_schedule(stages,width,pitch,candidate_id,family,config_sha,nominal_sha):
+def quote_schedule(stages,width,pitch,candidate_id,family,config_sha,nominal_sha,baseline_sha):
     """One candidate per quote; separate mechanical positions even for equal teeth."""
     lines=[]
     for stage,g in stages.items():
@@ -150,14 +159,15 @@ def quote_schedule(stages,width,pitch,candidate_id,family,config_sha,nominal_sha
             lines.append(dict(line_id=stage+'-pulley-'+position,stage=stage,part_kind='pulley',length_mm=None,
                               pitch_mm=pitch,width_mm=width,pulley_teeth=z,position=position,
                               actual_sku=None,actual_drawing=None,unit_price_jpy=None))
+    for line in lines:line['quantities_by_arm_count']={'1':1,'10':10}
     identity=dict(candidate_id=candidate_id,family=family,config_sha256=config_sha,nominal_file_sha256=nominal_sha,
-                  request_schema='alba-domestic-quote-request-v1',lines=lines)
+                  observation_baseline_sha256=baseline_sha,request_schema='alba-domestic-quote-request-v2',arm_counts=[1,10],lines=lines)
     request_id=digest(identity)
     for line in lines:
-        line['quantities_by_arm_count']={'1':1,'10':10}
         line['lot_line_ids']={str(n):request_id+':'+str(n)+':'+line['line_id'] for n in (1,10)}
     return dict(scope='ONE_CANDIDATE_ONLY_NOT_A_PURCHASE_ORDER',request_id=request_id,
-                candidate_id=candidate_id,family=family,config_sha256=config_sha,nominal_file_sha256=nominal_sha,lines=lines,
+                candidate_id=candidate_id,family=family,config_sha256=config_sha,nominal_file_sha256=nominal_sha,
+                observation_baseline_sha256=baseline_sha,request_schema='alba-domestic-quote-request-v2',lines=lines,
                 lot_conditions=[dict(arm_count=n,lot_id=request_id+':'+str(n),belt_count=3*n,pulley_count=6*n,
                     tooling_jpy=None,engineering_jpy=None,minimum_order_quantity=None,lead_time=None,
                     tax_jpy=None,shipping_jpy=None,quote_valid_until=None,total_jpy=None) for n in (1,10)],
@@ -211,13 +221,13 @@ def report(config_path=ROOT/'config/domestic_belt_candidates.json',nominal_path=
                 stages[k]=g
             rows.append(dict(candidate_id=f'{key}-J1-{L}',family=f['family'],source_url=f['url'],
                 stages=stages,reference_pulley_observation=f['pulley_reference'],unknowns=cfg['unknowns'],
-                quote_request=quote_schedule(stages,width,p,f'{key}-J1-{L}',f['family'],cfg_sha,nom_sha),
+                quote_request=quote_schedule(stages,width,p,f'{key}-J1-{L}',f['family'],cfg_sha,nom_sha,baseline_sha),
                 supplier_approved=False,physical_gates='OPEN'))
     ids=[x['candidate_id'] for x in rows]
     if len(ids)!=len(set(ids)):raise ValueError('duplicate candidate identity')
     return dict(study_version=VERSION,status='CATALOGUE_GEOMETRY_ONLY_OPEN',source_observation_date=cfg['observation_date'],
                 source_revision=cfg['source_revision'],config_sha256=cfg_sha,
-                reviewed_observation_baseline_sha256=baseline_sha,source_observations=observations,
+                reviewed_observation_baseline_sha256=baseline_sha,baseline_comparison_review=BASELINE_COMPARISON_REVIEW,source_observations=observations,
                 nominal_file_sha256=nom_sha,
                 nominal_consistency=dict(remote_length_derived_center_mm=remote,configured_remote_center_mm=b['remote_center']*1000,
                     arm_L1_mm=nom['arm']['L1']*1000,primary_ratios=ratios),

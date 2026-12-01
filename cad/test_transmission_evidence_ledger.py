@@ -67,7 +67,7 @@ class LedgerTests(unittest.TestCase):
                 lambda x:x['gates'][0]['record'].update(revision='retested'),
                 lambda x:x['gates'][1]['record'].update(scope_approved_at='2026-12-02T01:00:00Z'),
                 lambda x:x['gates'][1]['record'].update(test_started_at='2026-12-02T04:00:00'),
-                lambda x:x['gates'][2]['record'].update(calibration_valid_from='2026-12-03T00:00:00Z'))::
+                lambda x:x['gates'][2]['record'].update(calibration_valid_from='2026-12-03T00:00:00Z')):
                 bad=copy.deepcopy(d);change(bad)
                 with self.assertRaises(ValueError):validate(bad,root,now)
             path=root/d['gates'][0]['record']['artifacts'][0]['path'];path.write_text('tampered')

@@ -78,3 +78,11 @@ See [DRIVE_INTAKE_TRACES.md](DRIVE_INTAKE_TRACES.md) for synchronized
 primary input/load port proxies and ideal remote torque/relative-speed
 traces, including compensation mismatch. Not a complete manufacturer
 selection input or actual transmitted-load envelope.
+
+## Evidence acquisition and handoff
+
+[TRANSMISSION_VALIDATION_PLAN.md](TRANSMISSION_VALIDATION_PLAN.md) separates
+preliminary manufacturer inquiry from final selection and specifies the
+measurements, evidence IDs, and hold points required for all three drives.
+The inquiry is not sent. No proxy or hypothetical stop is submitted as
+actual duty or an approved fault envelope.

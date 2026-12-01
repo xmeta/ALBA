@@ -331,3 +331,26 @@ using T+0.048F. Report required average axial bond shear and plug axial
 and transverse section stresses separately; no real capacity or combined
 stress, peel, stop/fault or fatigue acceptance. Positive web is a study
 priority, not selected hardware. Manufacturer and physical gates OPEN.
+
+## Blind hollow insert comparison (PR #54 follow-up)
+
+Retain the eight positive-web parents and 20/30/40 mm outer engagement.
+Compare solid and bore radii 4.5/5.5/6.5 mm (96 cases), with 5 mm
+solid root and blind cylindrical bore open at distal end. The 7.8 mm
+outer radius and 0.2 mm assumed radial adhesive gap are unchanged.
+Calculate exact primitive mass/moment changes, minimum section area,
+I/J and serial axial/pure-moment/pure-torsion compliance ratios, not
+material or actual joint stiffness. Transition/fillet stress unknown.
+Separate illustrative distal point-force bending from average section
+traction; neither represents arbitrary distributed bond loads. Enumerate
+own tube engagement and opposite tube/bore nominal gaps; actual internal
+web/tip/fastener geometry remains unmodeled. Recompute full distal ideal
+force/torque, signed sampled full-body wrench shifted to x48 and
+conditional equal-force/axial-couple split, not actual cut-local load.
+Include 0.1/0.2/0.5 s ideal linear stops from configured absolute-speed
+box, independent 800/2000 N reaction support projections and conditional
+rim-to-bridge cut demand. Exclude actual drive inertia/loss/fault forces,
+stop capability, peel, fatigue, thermal mismatch, actual material and
+manufacturing capacity; no physical qualification. Test all 96 identities,
+6624 pad records (repeated across bore/length), 192 normal and 576 stop
+hypotheses, independent primitive mass/moment and load arithmetic.

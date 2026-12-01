@@ -1,0 +1,30 @@
+{
+  "schema_version": "alba-belt-mass-reference-v1",
+  "observed_date": "2026-12-02",
+  "manufacturer": "Mitsuboshi",
+  "url": "https://product.mitsuboshi.com/files/ot_te_DOCTOR_TENSION_TYPE-IV_Manual.pdf#page=13",
+  "printed_page": 13,
+  "source_note": "Manufacturer shipping-standard unit mass, indicative only; varies with width/thickness/length, wear. Page visually checked; raw hash and revision not acquired.",
+  "unit": "kg/(10 mm width x 1 m length)",
+  "remote_width_mm": 25,
+  "remote_length_mm": 700,
+  "reference_rows": [
+    {
+      "family": "S5M",
+      "profile": "Super Torque G S5M",
+      "unit_mass_kg": 0.034
+    },
+    {
+      "family": "G",
+      "profile": "Mega Torque G MTS5M",
+      "unit_mass_kg": 0.035
+    },
+    {
+      "family": "EX",
+      "profile": "Mega Torque EX MTS5M",
+      "unit_mass_kg": 0.029
+    }
+  ],
+  "actual_mass_kg": null,
+  "actual_installed_sku": null
+}

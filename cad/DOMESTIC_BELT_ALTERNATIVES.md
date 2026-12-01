@@ -527,3 +527,21 @@ retained allocations, bridge/post groups: these are not achievable
 mass reductions. A group cannot be removed merely to meet the target.
 Actual CAD, joint/fit, material, fatigue, FEA, cost and vendor evidence
 remain OPEN. No manufacturing or motion authorization.
+
+## Cross-roller architecture handoff (PR #64 follow-up)
+
+Use reviewed RE 2008/2508/3010 moment cases, ring z0/5, common
+fore lane z31, two existing domestic J1 candidates. Replace annular
+allocations explicitly, retain same upper insert and CFRP allocations,
+add side-gap flanges, positive web and 30 mm/r5.5 fore inserts/pads.
+Recompute local contact cut, external station checks, mass/COM/I,
+72 normal cycles and 192 same-task conditions per candidate. Compare
+paired control records without treating incomplete clearance as equivalent.
+Record all overlaps/unresolved checks; axial force zero in equivalent
+radial reference screen. RE3510/4010 incompatible with old hub/rim
+radial geometry, not globally excluded. Prices only illustrative RE3010
+suffix and same tube blank, other costs null. Manufacturer DOCTOR TENSION
+Type-IV manual p13 lists S5M .034, MTS5M G .035, EX .029 kg per 10 mm
+width x 1m length. For 25x700 mm, indicative 59.5/61.25/50.75 g; retain
+70 g allocation in all comparable model rows. Exact SKU and measured
+mass, capacity, complete geometry, FEA/fit/fatigue and costs OPEN.

@@ -195,7 +195,13 @@ def report(m,audit,equal,low,insert,motor,handoff,axial,web,seed):
                 _compare(e['fixed_common_interval_N'],z['common_interval_N'],'control interval')
                 _compare(e['max_unnotched_root_MPa'],z['max_root_stress_MPa'],'control root stress')
                 _compare(e['max_average_bond_shear_MPa'],z['max_average_bond_shear_MPa'],'control bond demand')
+                previous={(b['payload_kg'],b['setting_kg'],tuple(b['pose_deg']),tuple(b['ray'])):b for b in e['cases']}
+                if len(previous)!=192 or len(e['cases'])!=192:raise ValueError('control stop identities')
+                for b in z['conditions']:
+                    k=(b['payload_kg'],b['setting_kg'],tuple(b['pose']),tuple(b['ray']));p=previous[k]
+                    for old,new in (('bounds','bounds'),('conditional_support','support'),('conditional_insert','insert'),('conditional_cut_MPa','conditional_cut_MPa')):_compare(p[old],b[new],'control stop '+old)
                 normals={(b['payload_kg'],b['setting_kg'],b['move'],b['relative_drag_Nm']):b for b in mm[cid]['cycles']}
+                if len(normals)!=72 or len(mm[cid]['cycles'])!=72:raise ValueError('control cycle identities')
                 for b in z['cycles']:
                     x=dict(b);x['relative_drag_Nm']=x.pop('drag_Nm');key=(x['payload_kg'],x['setting_kg'],x['move'],x['relative_drag_Nm'])
                     _compare(normals[key],dict(x,T_s=.5 if x['payload_kg']==3 else .65),'control cycle')

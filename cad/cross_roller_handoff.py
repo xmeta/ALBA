@@ -12,7 +12,7 @@ from envelope import ROOT,load_model
 from evidence_contract import load_evidence,digest,_compare
 from transmission_evidence_ledger import read_json
 from integrated_elbow import components,retained,rectangle,ring_allocation,model_from_rows,MOVES
-from elbow_retention import stations,Annulus,interface
+from elbow_retention import Annulus,interface
 from elbow_torque_interfaces import contact_properties,cut_minimum
 from elbow_drive_interfaces import drive_parts,span_interval,box_interval,distance,interval_gap
 from domestic_axial_trade import stack_parts
@@ -42,9 +42,28 @@ def belt_references(m,ref,domestic):
 def stock(m,c,cat):
     # Rebuild from reviewed moment source, at new z31 lane, 0.75 mm side
     # gaps and relocated positive 2.5 mm web as in paired comparison.
-    seed=dict(design_key=dict(bearing=c['bearing']))
     local,boxes,_,root,hub=components(m,'moment',c,cat)
-    base=stations(seed,c,cat,25.)
+    # Generalize the existing RE3010 retention geometry to the two smaller
+    # ring sizes; the legacy stations() dispatch recognizes only RE3010.
+    r,R,z,b=cat['d']/2,cat['D']/2,c['ring_z_mm'],cat['B']/2
+    base=[
+        Annulus('steel_stub','upper',r-3,r,root,z+b+2,7850.),
+        Annulus('ring_catalogue','bearing',r,R,z-b,z+b,None),
+        Annulus('outer_seat','fore',R,hub,z-b,z+b,2810.),
+        Annulus('rotor_extension','fore',R,hub,z+b+2,30.,2810.),
+        Annulus('rim','fore',31.,34.5,-12.5,12.5,2810.),
+        Annulus('web','fore',hub,31.,z-1.25,z+1.25,2810.)]
+    for name,lo,hi in (('negative',z-b-2,z-b),('positive',z+b,z+b+2)):
+        base.extend((Annulus('inner_clamp_'+name,'upper',r,cat['ds_max']/2,lo,hi,7850.),
+                     Annulus('outer_clamp_'+name,'fore',cat['Dh_min']/2,hub,lo,hi,2810.)))
+    # Independently reconcile original stock against the locked component masses.
+    groups={}
+    for a in base:
+        if a.density is None:continue
+        name='two_inner_clamp_shoulders' if a.name.startswith('inner_clamp_') else 'two_outer_clamp_shoulders' if a.name.startswith('outer_clamp_') else a.name
+        groups[name]=groups.get(name,0.)+a.mass()
+    for name,kg in groups.items():
+        if not math.isclose(kg,c['components_kg'][name],rel_tol=1e-10,abs_tol=1e-12):raise ValueError('locked moment stock mass mismatch')
     rotor=[]
     for a in base:
         if a.name=='rotor_extension':a=replace(a,z1=31.)

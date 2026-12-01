@@ -1,5 +1,5 @@
 {
-  "schema_version": "alba-transmission-evidence-ledger-v2",
+  "schema_version": "alba-transmission-evidence-ledger-v3",
   "configuration": null,
   "fixture": null,
   "gates": [
@@ -95,5 +95,6 @@
       "status": "OPEN",
       "record": null
     }
-  ]
+  ],
+  "incidents": []
 }

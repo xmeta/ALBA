@@ -29,3 +29,12 @@ subtract them from the unresolved total. No physical gates closed,
 mass ledger updated, or real tooth, belt, fastener, fit, strength or
 tolerance claim. CI regenerates the report and digest manifest from
 both validated input paths.
+
+## Review follow-up v2
+
+The three new drive hypotheses are checked against each other, including
+wrap/flange axial face contact (1584 mm² on either side, zero distance).
+These possible guide interfaces remain OPEN, not accepted sliding contacts.
+All 3×21 pairs, previous unresolved mappings, dimensions and relation/method
+semantics are regression checked. Axial-only bounds and exact ideal distances
+are distinguished explicitly. See [ELBOW_WEB_RELOCATION.md](ELBOW_WEB_RELOCATION.md).

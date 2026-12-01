@@ -97,5 +97,12 @@ def main():
             a,b=(json.loads((t/f'drive-{label}{suffix}').read_text()) for label in ('tracked','regenerated'))
             if a!=b:raise AssertionError('drive interface evidence mismatch '+suffix)
             print('PASS derived drive interface evidence: '+suffix)
+        for source,label in ((ROOT/'results','tracked'),(t/'results','regenerated')):
+            run('cad/elbow_web_relocation.py','--evidence-dir',source,
+                '--report',t/f'web-{label}.json','--manifest',t/f'web-{label}-manifest.json')
+        for suffix in ('.json','-manifest.json'):
+            a,b=(json.loads((t/f'web-{label}{suffix}').read_text()) for label in ('tracked','regenerated'))
+            if a!=b:raise AssertionError('web relocation evidence mismatch '+suffix)
+            print('PASS derived web relocation evidence: '+suffix)
 
 if __name__=='__main__': main()

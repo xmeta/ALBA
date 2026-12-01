@@ -701,3 +701,22 @@ Separate rotating shafts, catalog bearings and stationary local seat
 mass; carrier replacement is incomplete shaft-only arithmetic and no
 revised dynamics or nominal change. Full strength, fatigue, cost,
 clearance, actual housing and hardware gates OPEN.
+
+## J1 bracketed support trade (PR #72 follow-up)
+
+Keep existing primary/remote lanes and OD25 aluminium J2 sleeve. Compare
+legacy J1 supports (-115,-104)/(-116,-102) with bracketed supports
+(-164,-104)/(-168,-102); shaft lower face -167.5/-171.5 for latter.
+ID12/14, OD17. Enumerate internal and proxy separations and open fits;
+no housing or assembly approval. Primary reaction 300/600/900/1200/1500
+N sensitivities and corrected gross moving-force and first generalized
+torque references from eight combined-root parents. 320 conditions.
+Invert independent triangle reactions for strict C0/reference ratios
+1/2/3; not actual belt tension or load limits. Integrate constant-section
+Euler-Bernoulli point load moment with zero displacement at two supports;
+point displacements at primary and terminal only, independent unit-load
+virtual work regression. Shear/bearing compliance, combined stress and
+fatigue OPEN. Separate shaft/sleeve/base seats and catalogue bearing
+mass; no revised moving-link allocation or dynamics. Validate source
+and geometry inputs, zero load ratio, prior parent regeneration and
+legacy demand controls. Full upstream independent oracle OPEN.

@@ -118,5 +118,12 @@ def main():
             a,b=(json.loads((t/f'distal-{label}{suffix}').read_text()) for label in ('tracked','regenerated'))
             if a!=b:raise AssertionError('distal load evidence mismatch '+suffix)
             print('PASS derived distal load evidence: '+suffix)
+        for source,label in ((ROOT/'results','tracked'),(t/'results','regenerated')):
+            run('cad/elbow_tension_sensitivity.py','--evidence-dir',source,
+                '--report',t/f'tension-{label}.json','--manifest',t/f'tension-{label}-manifest.json')
+        for suffix in ('.json','-manifest.json'):
+            a,b=(json.loads((t/f'tension-{label}{suffix}').read_text()) for label in ('tracked','regenerated'))
+            if a!=b:raise AssertionError('tension sensitivity evidence mismatch '+suffix)
+            print('PASS derived tension sensitivity evidence: '+suffix)
 
 if __name__=='__main__': main()

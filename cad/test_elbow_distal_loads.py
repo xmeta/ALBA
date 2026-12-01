@@ -1,6 +1,9 @@
 import math
 import unittest
-from elbow_distal_loads import ROOT,report,manifest
+from elbow_distal_loads import ROOT,report,manifest,evaluate
+from elbow_web_relocation import report as web_report
+from elbow_adapter_relief import report as relief_report
+from elbow_torque_interfaces import evaluate as torque_evaluate
 from evidence_contract import digest,_read
 from envelope import load_model
 
@@ -34,6 +37,7 @@ class DistalLoadTests(unittest.TestCase):
             self.assertFalse(c['transmission_envelope_complete']);self.assertFalse(c['command_guard_approved'])
             self.assertEqual(c['physical_gates'],'OPEN')
             mass,x,I=c['fore_mass_com_I']
+            self.assertEqual({(b['payload_kg'],b['T_s']) for b in c['benchmarks']},{(3.,.5),(5.,.65)})
             for b in c['benchmarks']:
                 p,T=b['payload_kg'],b['T_s'];mt=m.arm.tool_mass+p
                 v=1.875*math.pi/(3*T);a=10*math.pi/(3*math.sqrt(3)*T*T)
@@ -42,6 +46,25 @@ class DistalLoadTests(unittest.TestCase):
                 self.assertAlmostEqual(b['ideal_effective_tension_difference_box_bound_N'],bound*1000*math.pi/110)
                 self.assertEqual(set(b['moves']),{'corotation','counterrotation','shoulder_only','forearm_only'})
                 for name,z in b['moves'].items():
+                    self.assertEqual(z['sample_count'],1001)
+                    delta={'corotation':(60,60),'counterrotation':(60,-60),'shoulder_only':(60,0),'forearm_only':(0,60)}[name]
+                    torques=[];forces=[]
+                    for k in range(1001):
+                        s=k/1000
+                        tracks=[(math.radians(d)*(10*s**3-15*s**4+6*s**5),math.radians(d)*30*s**2*(1-s)**2/T,math.radians(d)*60*s*(1-s)*(1-2*s)/T**2) for d in delta]
+                        (q1,w1,a1),(q2,w2,a2)=tracks
+                        fx=fy=0.;tau=I*a2
+                        for kg,L in ((mass,x),(mt,m.arm.L2)):
+                            ax=ay=0.
+                            for length,(q,vel,acc) in zip((m.arm.L1,L),tracks):
+                                ax-=length*(math.cos(q)*vel*vel+math.sin(q)*acc)
+                                ay+=length*(-math.sin(q)*vel*vel+math.cos(q)*acc)
+                            fx-=kg*ax;fy-=kg*(9.81+ay)
+                            tau+=kg*L*(math.cos(q2)*(ay+9.81)-math.sin(q2)*ax)
+                        torques.append(tau);forces.append(math.hypot(fx,fy))
+                    self.assertAlmostEqual(z['sampled_min_signed_Nm'],min(torques),places=8)
+                    self.assertAlmostEqual(z['sampled_max_signed_Nm'],max(torques),places=8)
+                    self.assertAlmostEqual(z['sampled_distal_resultant_N'],max(forces),places=8)
                     self.assertGreaterEqual(z['sampled_abs_peak_Nm'],9.81*(mass*x+mt*m.arm.L2)-1e-10)
                     self.assertLessEqual(z['sampled_abs_peak_Nm'],bound+1e-8)
                     self.assertAlmostEqual(z['sampled_abs_peak_Nm'],max(abs(z['sampled_min_signed_Nm']),abs(z['sampled_max_signed_Nm'])))
@@ -50,5 +73,22 @@ class DistalLoadTests(unittest.TestCase):
                     if k:self.assertAlmostEqual(z['conditional_if_full_torque_crosses_cut_MPa'],1000*z['sampled_abs_peak_Nm']/k)
                     else:self.assertIsNone(z['conditional_if_full_torque_crosses_cut_MPa'])
         self.assertEqual(manifest(self.r)['canonical_report_sha256'],digest(self.r))
+
+    def test_parent_identity(self):
+        m=load_model(ROOT/'config/nominal.toml')
+        seeds={x['concept_id']:x for x in _read(ROOT/'results/cad_integrated_elbow.json')['candidates']}
+        web=web_report(ROOT/'results')
+        by={x['relief_id']:x for x in relief_report(ROOT/'results')['cases']}
+        rows={x['parent_case_id']:x for x in self.r['cases']}
+        for c in web['cases']:
+            p=by[c['design_key']['parent_relief_id']]
+            seed=seeds[p['design_key']['parent_concept_id']]
+            actual=rows[c['case_id']]
+            self.assertEqual(actual['parent_concept_id'],seed['concept_id'])
+            self.assertEqual(actual['parent_relief_id'],p['relief_id'])
+            self.assertEqual(actual['cut_evidence_sha256'],digest(torque_evaluate(c)))
+            with self.assertRaises(ValueError):evaluate(m,{**seed,'concept_id':'same-bearing-other-design'},c,p)
+            with self.assertRaises(ValueError):evaluate(m,seed,c,{**p,'relief_id':'other-relief'})
+            with self.assertRaises(ValueError):evaluate(m,seed,c,{**p,'bearing':'wrong-bearing'})
 
 if __name__=='__main__':unittest.main()

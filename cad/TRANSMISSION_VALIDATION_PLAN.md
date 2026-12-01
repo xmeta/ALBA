@@ -65,3 +65,19 @@ screen is sufficient to qualify a candidate.
 All H0–H6 evidence and acceptance dispositions are currently OPEN;
 no contact, purchase, physical test or actual command authorization
 has been performed. Issue #2 and #17 remain open.
+
+## Machine-readable evidence intake
+
+`config/transmission_evidence_ledger.json` is the OPEN baseline. Run
+`python cad/transmission_evidence_ledger.py --as-of YYYY-MM-DD` to
+check its structure. H1 requires preliminary vendor fixture limits and
+independent fixture authorization before H2; H3 final selection follows H2.
+Non-OPEN records require a single configuration/fixture scope, named
+responsible and independent reviewer, approved scope, criteria and abort
+criteria, dated calibration/test/review, disposition, approval reference,
+and hash-verified local evidence files. PASS requires every defined role
+and prerequisite PASS; FAIL retains evidence. The validator checks file
+integrity and declared metadata only, not contents, identities, real
+calibration, authenticated signatures or engineering approval. Even a
+complete synthetic PASS ledger never authorizes hardware motion. No
+actual evidence, manufacturer reply or signed approval has been obtained.

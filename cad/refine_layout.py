@@ -61,7 +61,15 @@ def pair_lower_bounds(m, layout):
     separation is a lower bound on envelope.clearance by its definition.
     No angular sampling is used. Unknown groups fail closed.
     """
-    parts = candidate_parts(m, 0., 0., layout)
+    return represented_pair_lower_bounds(candidate_parts(m, 0., 0., layout))
+
+
+def represented_pair_lower_bounds(parts):
+    """Shared pair proof for explicitly audited proxy motion groups at zero pose.
+
+    Callers must preserve group membership, invariant axial lanes, and
+    fixed/common-rigid motion assumptions of pair_lower_bounds.
+    """
     rows = []
     for a, b in itertools.combinations(parts, 2):
         groups = frozenset((a.group, b.group))

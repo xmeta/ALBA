@@ -54,4 +54,41 @@ class TorqueTests(unittest.TestCase):
         self.assertEqual(sum(x['parent_local_pass'] for x in self.r['cases']),6)
         self.assertEqual(manifest(self.r)['canonical_report_sha256'],digest(self.r))
 
+    def test_reject_invalid_graph(self):
+        e=lambda p:dict(pair=p,radial_first_moment_mm3=1.)
+        for edges in ([e(['a','b']),e(['b','a'])],[e(['a','b','a'])],[e(['a','a'])],[e(['a','c'])]):
+            with self.assertRaises(ValueError):cut_minimum({'a','b'},edges,'a','b')
+        with self.assertRaises(ValueError):cut_minimum(['a','b','b'],[],'a','b')
+        with self.assertRaises(ValueError):cut_minimum(['a',2],[],'a',2)
+
+    def test_independent_min_cut(self):
+        for c in self.r['cases']:
+            b=c['bearing'];mode=c['web_mode'];g=c['side_gap_mm'];local=c['adapter_mode']=='local_counterbore'
+            h=18 if b=='61903-2RS1' else 19
+            sink='adapter_body' if local else 'adapter'
+            if mode=='negative' and h==18:
+                K=0.;edges=set()
+            elif mode=='negative':
+                K=2*math.pi*h*h
+                edges={frozenset(('web','hub'))}
+            elif mode=='positive' and g==0.:
+                K=math.pi*31**2
+                edges={frozenset(('web','flange_positive'))}
+            else:
+                K=2*math.pi*h*h*2.5
+                if mode=='centered':edges={frozenset(('web','hub'))}
+                else:
+                    edges={frozenset(('web',sink))}
+                    if h==19:
+                        edges.add(frozenset(('web','hub')))
+                        if local:edges.add(frozenset(('web','adapter_relief')))
+            self.assertAlmostEqual(c['minimum_moment_sum_mm3'],K,places=8)
+            # All limiting cuts must have the independent crossing set.
+            for cut in c['limiting_cuts']:
+                self.assertEqual({frozenset(p) for p in cut['crossing_pairs']},edges)
+            self.assertEqual([x['torque_Nm'] for x in c['necessary_peak_traction_lower_bound_MPa']],[10.,30.,40.,60.])
+            for x in c['necessary_peak_traction_lower_bound_MPa']:
+                if K:self.assertAlmostEqual(x['traction_MPa'],1000*x['torque_Nm']/K)
+                else:self.assertIsNone(x['traction_MPa'])
+
 if __name__=='__main__':unittest.main()

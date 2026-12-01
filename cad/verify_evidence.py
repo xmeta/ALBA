@@ -111,5 +111,12 @@ def main():
             a,b=(json.loads((t/f'torque-{label}{suffix}').read_text()) for label in ('tracked','regenerated'))
             if a!=b:raise AssertionError('torque interface evidence mismatch '+suffix)
             print('PASS derived torque interface evidence: '+suffix)
+        for source,label in ((ROOT/'results','tracked'),(t/'results','regenerated')):
+            run('cad/elbow_distal_loads.py','--evidence-dir',source,
+                '--report',t/f'distal-{label}.json','--manifest',t/f'distal-{label}-manifest.json')
+        for suffix in ('.json','-manifest.json'):
+            a,b=(json.loads((t/f'distal-{label}{suffix}').read_text()) for label in ('tracked','regenerated'))
+            if a!=b:raise AssertionError('distal load evidence mismatch '+suffix)
+            print('PASS derived distal load evidence: '+suffix)
 
 if __name__=='__main__': main()

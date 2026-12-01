@@ -11,7 +11,7 @@ moment of contact area, in mm³. Uniform tangential traction carrying
 all an illustrative torque T would require T/K (N mm/mm³ = MPa).
 This is not the actual load sharing.
 
-For any vertex cut between rim and terminal adapter, equilibrium under
+For any edge cut induced by a vertex partition between rim and terminal adapter, equilibrium under
 pure axial torque requires T ≤ τ ΣK if all contact tractions have
 magnitude ≤ τ. Enumerate every cut; the minimum ΣK gives the strongest
 necessary lower bound on peak traction. It is not sufficient for
@@ -28,3 +28,10 @@ or safety factor asserted, no changes to existing mass/limits/gates.
 Both the report and its manifest are generated twice from locked
 input paths in CI. Independent contact integral and cut graph oracles
 include a parallel path and a disconnected negative example.
+
+## Review follow-up v2
+
+Reject duplicate undirected edges, malformed endpoint lists and invalid nodes.
+Independent closed-form minimum cut and limiting edge sets are checked for
+all 24 cases. See [ELBOW_DISTAL_LOADS.md](ELBOW_DISTAL_LOADS.md) for the
+updated ideal rigid-body load sensitivity, not a complete transmitted envelope.

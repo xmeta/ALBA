@@ -645,3 +645,39 @@ lower bounds, unresolved lower bounds not collisions; tube joins open.
 No fabrication or motion. Stock regression checks parent dimensions,
 340 stations, totals and explicit direct-match residual classifications;
 aggregate partition is still unresolved, no CAD union mass claim.
+
+## Shoulder root subset geometry and load sensitivity (PR #70 follow-up)
+
+Reconcile preform stock against parent stations and check lot arithmetic.
+Refine box/capsule bounds using common-rotation planar AABBs and finite
+nominal relative joint range; label only matching post/tube joins and
+report both nominal 3mm and 1mm-debited separation. Eight focus parents
+(paired pocket/shaft r5.5 and RE2008/2508 z0, two J1 alternatives),
+W52 z25 bore6 root: control, top trim plate/posts 2mm, side-through
+slot x45..49/z10..23 in each post, combined. Preserve outer contact
+faces where material remains; exact local mass moments, partial tube
+face intersection and post section properties. Recompute 72 cycles
+and 192 stop conditions per variant plus conditional gross shoulder
+moving-link inertia/gravity force/torque and plug demand. Actual belt,
+balancer, brake/support forces, coaxial coupling, bearing/fit, complete
+clearance, strength/fatigue, tool radius, costs and actual material OPEN.
+No nominal change or hardware operation.
+
+### Corrected shoulder load definitions (PR #71 P1)
+
+In absolute-angle coordinates the first generalized torque is not the
+whole-assembly moment about the shoulder. With S=m1*c1+(m2+mt)*L1,
+D=m2*c2+mt*L2, A=I1+m1*c1^2+(m2+mt)*L1^2,
+B=I2+m2*c2^2+mt*L2^2, H=L1*D and hi=hypot(ai,Vi^2),
+Q1=A*a1+H*h2+g*S, Q2=B*a2+H*h1+g*D. A simultaneous virtual rigid
+rotation gives tau1+tau2, hence Qwhole=Q1+Q2 is a sufficient triangle
+bound for the gross moving-mass moment. At rest horizontal it equals
+g*(S+D). Separate report fields for Q1, Q2 and Qwhole replace the
+ambiguous gross_shoulder_torque field. The illustrative full-assembly
+transfer through the upper plug pair now uses Qwhole+0.051*F and 34 mm
+couple spacing, NOT Q1 alone. This is a hypothetical wrench routing,
+not an actual root load bound. Actual independent J2, belt, balancer,
+brake, support and out-of-plane loads remain unknown. Independent
+signed COM Newton–Euler test at static horizontal, simultaneous
+acceleration and counterrotation; normal and stop report arithmetic
+regressions. No changes to existing motor/stop equations or geometry.

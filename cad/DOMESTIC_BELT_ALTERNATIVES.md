@@ -497,3 +497,17 @@ exact retrieval timestamps and TDS/SDS revisions still unavailable.
 Reject duplicate SKF SKU and invalid price basis/quantity/geometry;
 round up whole bearing packages; report normal peak gate and partial
 dominators separately. No supplier contact, motion or procurement.
+
+## Lightweight subset concepts (PR #62 follow-up)
+
+Eight partial-front parents, four controlled variants: unchanged, three
+previous rounded bridge pockets, shaft bore radius 6 to 7 mm and web
+thickness 2.5 to 1.5 mm (positive side low face retained), and combined.
+Exact removed primitive mass/first/polar moments; retain external stock
+envelopes, recompute shaft I/J and represented rotor positive-area edge
+cut, local bridge straight-section area and bending I. No stress
+concentration, torsion or structural capacity conclusion. Recompute
+72 normal cycles and 192 equal-task smooth-stop cases per variant,
+conditional common midpoint, support/insert/cut demands. Nominal model
+unchanged. All actual manufacturing, material, fatigue, interface and
+hardware gates OPEN. More substantial architecture and cost work needed.

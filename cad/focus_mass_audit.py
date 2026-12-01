@@ -54,12 +54,14 @@ def report(m,equal,motor,remote,insert,smooth,prices,procurement,handoff,distal,
     _compare(regenerate_equal(m,motor,remote,insert,smooth,prices,procurement),equal,'equal task')
     if handoff['distal_manifest']!=distal_manifest(distal) or distal['integrated_parent_sha256']!=digest(integrated):raise ValueError('parent chain mismatch')
     ins=unique(insert['cases'],'case_id');ds=unique(distal['cases'],'parent_case_id');hs=unique(handoff['cases'],'case_id');seeds=unique(integrated['candidates'],'concept_id')
-    rows=[]
+    motors=unique(motor['cases'],'case_id');rows=[]
     for c in equal['cases']:
         old=ins[c['case_id']];h=hs[old['design_key']['parent_case_id']];d=ds[h['design_key']['parent_case_id']];seed=seeds[h['parent_concept_id']]
         if h['bearing']!=c['bearing'] or d['bearing']!=c['bearing'] or h['design_key']!=old['upstream_design_key']:raise ValueError('ledger parent identity mismatch')
         stock,u,f=ledger_for(m,seed,d,h,old)
         _compare(c['allocated_arm_mass_kg'],u[0]+f[0],'total allocation')
+        _compare(motors[c['case_id']]['upper_mass_com_I'],u,'motor upper ledger')
+        _compare(motors[c['case_id']]['fore_mass_com_I'],f,'motor fore ledger')
         by={}
         for x in stock:
             k=x['allocation_stage'];by[k]=by.get(k,0.)+x['mass_kg']

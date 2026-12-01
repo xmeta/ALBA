@@ -13,8 +13,15 @@ class MassAuditTests(unittest.TestCase):
         r=read_json(ROOT/'results/cad_focus_mass_audit.json')
         e=read_json(ROOT/'results/cad_focus_equal_task.json');by={x['case_id']:x for x in e['cases']}
         self.assertEqual(len(r['cases']),16);self.assertEqual({x['case_id'] for x in r['cases']},set(by));self.assertEqual(r['actual_qualified_ids'],[])
+        motors={x['case_id']:x for x in read_json(ROOT/'results/cad_fore_motor_cycle.json')['cases']}
         for c in r['cases']:
-            rows=c['mass_ledger'];self.assertAlmostEqual(sum(x['mass_kg'] for x in rows),by[c['case_id']]['allocated_arm_mass_kg'])
+            rows=c['mass_ledger'];self.assertEqual(len({(x['owner'],x['name']) for x in rows}),len(rows))
+            self.assertEqual(rows,sorted(rows,key=lambda x:-x['mass_kg']));self.assertEqual(c['largest_five_allocations'],rows[:5])
+            self.assertEqual(set(c['stage_totals_kg']),{'retained_seed','replacement_annuli','extension','pad_and_insert'})
+            for k,v in c['stage_totals_kg'].items():self.assertAlmostEqual(v,sum(x['mass_kg'] for x in rows if x['allocation_stage']==k))
+            for key in ('upper_mass_com_I','fore_mass_com_I'):
+                for a,b in zip(c[key],motors[c['case_id']][key]):self.assertAlmostEqual(a,b,places=10)
+            self.assertAlmostEqual(sum(x['mass_kg'] for x in rows),by[c['case_id']]['allocated_arm_mass_kg'])
             for owner,key in [('upper','upper_mass_com_I'),('fore','fore_mass_com_I')]:
                 m,x,I=c[key];rr=[v for v in rows if v['owner']==owner]
                 self.assertAlmostEqual(sum(v['mass_kg'] for v in rr),m)

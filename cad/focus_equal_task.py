@@ -19,6 +19,7 @@ TASKS=((3.,4.,.2),(5.,3.,.3))
 def price_inputs(prices,procurement):
     if prices['schema_version']!='alba-price-observations-v1' or procurement['schema_version']!='alba-focus-procurement-observations-v1':raise ValueError('price schema')
     basis=prices['basis']
+    if type(basis['lot_robots']) is not int:raise ValueError('lot type')
     if (basis['region'],basis['currency'],basis['tax'],basis['shipping'],basis['lot_robots'])!=('JP','JPY','included','excluded_unknown',1):raise ValueError('price basis')
     price=unique([x for x in prices['observations'] if x['manufacturer']=='SKF'],'sku')
     cat=unique(procurement['bearing_catalog_leads'],'sku')
@@ -28,6 +29,7 @@ def price_inputs(prices,procurement):
     for sku,o in price.items():
         if type(o['package_qty']) is not int or o['package_qty']<=0 or not yen(o['package_price_JPY']) or not positive(cat[sku]['static_rating_reference_N']):raise ValueError('invalid bearing observation')
     tube=procurement['tube']
+    if any(type(tube[k]) not in (int,float) for k in ('od_mm','id_mm','stock_length_mm')):raise ValueError('tube dimension type')
     if tube['sku']!='CPFT1816RC' or (tube['od_mm'],tube['id_mm'])!=(18,16) or tube['stock_length_mm']!=1000 or not positive(tube['approx_mass_g']) or not yen(tube['price_jpy_tax_included']):raise ValueError('tube observation mismatch')
     return price,cat,tube
 

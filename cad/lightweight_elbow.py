@@ -33,7 +33,11 @@ STRESS_SCREEN_MPA=150.
 MIN_WALL_MM=1.5
 
 
-def evaluate(m,b,spacing,shaft_id,base):
+def evaluate(m,b,spacing,shaft_id):
+    return _evaluate(m,b,spacing,shaft_id,baseline_report(m))
+
+
+def _evaluate(m,b,spacing,shaft_id,base):
     if b not in BEARINGS: raise ValueError('unsupported bearing')
     if spacing not in (20,24,30) or shaft_id not in (12,14,16): raise ValueError('unsupported trade point')
     if (b.bore_mm-shaft_id)/2<MIN_WALL_MM: raise ValueError('thin shaft wall')
@@ -70,7 +74,7 @@ def evaluate(m,b,spacing,shaft_id,base):
 
 def report(m):
     base=baseline_report(m)
-    cases=[evaluate(m,b,s,d,base) for b,s,d in itertools.product(BEARINGS,(20,24,30),(12,14,16)) if (b.bore_mm-d)/2>=MIN_WALL_MM]
+    cases=[_evaluate(m,b,s,d,base) for b,s,d in itertools.product(BEARINGS,(20,24,30),(12,14,16)) if (b.bore_mm-d)/2>=MIN_WALL_MM]
     return dict(status='TRADE_SCREEN_ONLY_OPEN',accessed=ACCESSED,catalogue=[asdict(b) for b in (BASE_BEARING,*BEARINGS)],
                 baseline_catalogue_mass_delta_two_kg=2*(BASE_BEARING.allocated_mass_kg-BASE_BEARING.catalog_mass_kg),
                 baseline_subtotal_kg=base['mass']['subtotal_kg'],budget_kg=base['mass']['available_combined_elbow_budget_kg'],

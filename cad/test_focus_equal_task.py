@@ -23,6 +23,12 @@ class EqualTaskTests(unittest.TestCase):
         self.assertEqual((r['case_count'],r['condition_count']),(16,3072))
         self.assertEqual(r['actual_qualified_ids'],[])
         self.assertEqual(len(r['partial_model_front_ids']),8)
+        metrics=('allocated_arm_mass_kg','partial_purchase_JPY','max_unnotched_root_MPa','max_plug_normal_MPa','max_average_bond_shear_MPa')
+        eligible=[x for x in r['cases'] if not x['model_gate_exclusion_reasons']]
+        for c in eligible:
+            ids={x['case_id'] for x in eligible if all(x[k]<=c[k] for k in metrics) and any(x[k]<c[k] for k in metrics)}
+            self.assertEqual(set(c['partial_dominators']),ids)
+        self.assertEqual(set(r['partial_model_front_ids']),{x['case_id'] for x in eligible if not x['partial_dominators']})
         self.assertEqual(len({c['case_id'] for c in r['cases']}),16)
         for c in r['cases']:
             rays={(a,b) for a,b in product((-1.,-.5,0.,.5,1.),repeat=2) if max(abs(a),abs(b))==1}

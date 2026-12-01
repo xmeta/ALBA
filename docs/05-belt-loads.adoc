@@ -18,7 +18,7 @@ T_e=T_1-T_2=\frac{|\tau|}{r}
 T_e\approx503\;N.
 ++++
 
-44T remote pulleyへJ2 peak output 28.5 Nmを伝える場合は約814 Nである。
+44T remote pulleyへJ2のモータ側公称peak output 28.5 Nmのみを伝える例では約814 Nとなる。これは遠隔ベルトの最大有効張力ではない。J2バランサーは遠隔ベルトの上流にあり、遠隔ベルトは補償後のモータ残差ではなく前腕側の全伝達トルクを負担する。5 kg時の理想バランサー係数9.3195 Nmとの単純加算37.8195 Nmは例示であり、到達可能最大値や保証上界ではない。詳細は link:../cad/ELBOW_STACK.md[肘荷重経路の解析] を参照。
 
 === Installation tensionを単純式で決めない
 
@@ -46,6 +46,8 @@ High-Dynamic release前に以下を全て満たすこと。
 . 現行Gates DesignFlexまたはGates engineeringによるactual belt/sprocket combinationのdocumented sizing
 . continuous power / speed / duty cycleのrating確認
 . short-duration peak torque / shock service factorの確認
+. 全伝達トルク、payloadとbalancer設定の不一致、損失方向、伝達慣性、外乱・故障時を含む遠隔ベルトの荷重包絡を確定
+. 取付張力と張力差から軸反力を評価し、proof caseの妥当性とtransmitted-torque command guardを検証（モータトルク制限だけでは不十分）
 . actual sprocket material、flange、tooth geometryの適合確認
 . installed tensionをsonic method等で記録
 . P1 benchでrated thermal dutyを通過

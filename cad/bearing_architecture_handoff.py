@@ -29,16 +29,20 @@ def root_segment(P,F,root,end,ro,ri,E=E_MPA):
     theta=(M0*L-slope*L**2/2)/(E*I)
     delta=(M0*L**2/2-slope*L**3/6)/(E*I)
     return dict(root_z_mm=root,end_z_mm=end,length_mm=L,section_area_mm2=A,section_I_mm4=I,
-        assumed_E_MPa=E,root_moment_Nmm=M0,root_bending_MPa=M0*ro/I,
+        assumed_E_MPa=E,model_scope='FIXED_ROOT_CONSTANT_SECTION_EULER_BERNOULLI_ONLY',root_moment_Nmm=M0,root_bending_MPa=M0*ro/I,
         segment_rotation_upper_rad=theta,segment_end_deflection_upper_mm=delta,
         actual_full_joint_stiffness_Nm_rad=None,actual_tcp_deflection_mm=None)
 
 def cross_prices(leads):
     if leads['schema_version']!='alba-cross-roller-price-leads-v1' or (leads['currency'],leads['tax'],leads['shipping'],leads['lot_robots'])!=('JPY','included','excluded_unknown',1) or type(leads['lot_robots']) is not int or leads['actual_quote'] is not None:raise ValueError('price basis')
+    if leads['observed_date']!='2026-12-02':raise ValueError('price observation date')
     by=unique(leads['observations'],'bearing')
     expected={'RE 2008':('RE2008UUC0',20,36,8,3100,.04),'RE 2508':('RE2508UUC0',25,41,8,3830,.05)}
     if set(by)!=set(expected):raise ValueError('price identity')
     for k,x in by.items():
+        item,dispatch=('75110926','27日以内出荷') if k=='RE 2008' else ('75110953','16日以内出荷')
+        if x['seller']!='MonotaRO' or x['seller_item']!=item or x['url']!='https://www.monotaro.com/p/'+item[:4]+'/'+item[4:]+'/' or x['displayed_dispatch']!=dispatch or x['private_home_delivery'] is not False or x['shipping_surcharge_possible'] is not True or x['returnable'] is not False or x['raw_source_sha256'] is not None or x['actual_stock'] is not None:raise ValueError('listing provenance')
+        if any(type(x[v]) not in (int,float) or not math.isfinite(x[v]) or x[v]<=0 for v in ('d_mm','D_mm','B_mm','C0_N','mass_kg')):raise ValueError('catalogue type')
         if tuple(x[v] for v in ('sku','d_mm','D_mm','B_mm','C0_N','mass_kg'))!=expected[k] or type(x['package_qty']) is not int or x['package_qty']!=1 or type(x['package_price_JPY']) is not int or x['package_price_JPY']<0:raise ValueError('price record')
     return by
 
@@ -73,7 +77,7 @@ def report(m,common,cross,light,insert,prices,proc,leads):
             bearing_sku_price_reference=obs['sku'],bearing_listing_url=obs['url'],bearing_packages=packages,bearing_purchase_JPY=price,
             tube_blank_purchase_JPY=tube['price_jpy_tax_included'],partial_purchase_JPY=price+tube['price_jpy_tax_included'],
             actual_machining_cost_JPY=None,full_machine_cost_JPY=None,actual_qualified=False))
-    return dict(study_version=VERSION,common_parent_sha256=digest(common),price_leads_sha256=digest(leads),
+    return dict(study_version=VERSION,common_parent_sha256=digest(common),insert_parent_sha256=digest(insert),price_leads_sha256=digest(leads),
         fixed_reference=dict(mean_N=P,span_reserve_N=SLACK,assumed_axial_N=AXIAL,strict_ratio_reference=RATIO),
         case_count=len(rows),passing_count=sum(x['common_point_met'] for x in rows),cases=rows,
         actual_qualified_ids=[],hardware_motion_authorized=False,physical_gates='OPEN',

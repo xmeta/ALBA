@@ -90,10 +90,15 @@ def report(m,insert,low,handoff,axial,web,seed,distal):
         extrema={}
         for field in ('motor_peak_abs_torque_Nm','motor_rms_torque_Nm','motor_peak_abs_phase_current_A',
                       'bus_peak_source_W','bus_peak_regeneration_W','mean_positive_bus_power_W'):
-            value,cid,move=peak(field);extrema[field]=dict(value=value,case_id=cid,move=move)
+            value,cid,move=peak(field)
+            source=next(b for i,b in g if i==cid and b['move']==move)
+            axes=[i+1 for i,v in enumerate(source[field]) if v==value] if isinstance(source[field],list) else []
+            extrema[field]=dict(value=value,case_id=cid,move=move,motor_axes=axes)
         summary.append(dict(payload_kg=k[0],setting_kg=k[1],relative_drag_Nm=k[2],cycle_count=len(g),
             sampled_guard_pass_count=sum(b['model_sampled_peak_guard_at_min_bus'] for _,b in g),
             rated_rms_reference_pass_count=sum(b['rated_torque_rms_reference_met'] for _,b in g),
+            peak_phase_current_reference_pass_count=sum(b['peak_phase_current_reference_met'] for _,b in g),
+            mean_positive_bus_power_reference_pass_count=sum(b['mean_positive_bus_power_reference_met'] for _,b in g),
             extrema=extrema))
     return dict(study_version=VERSION,summary=summary,insert_report_sha256=digest(insert),distal_report_sha256=digest(distal),
         case_count=len(rows),cycle_count=len(flat),sampled_model_guard_pass_count=sum(b['model_sampled_peak_guard_at_min_bus'] for b in flat),

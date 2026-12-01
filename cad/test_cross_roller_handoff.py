@@ -1,8 +1,9 @@
 import math
+import copy
 import unittest
 from itertools import product,combinations
 # Import the subject first so dependencies cannot mask missing path setup.
-from cross_roller_handoff import belt_references,tension_trade
+from cross_roller_handoff import belt_references,tension_trade,validate_initial_tension_reference
 from envelope import ROOT,load_model
 from transmission_evidence_ledger import read_json
 
@@ -11,6 +12,10 @@ class CrossRollerTests(unittest.TestCase):
         m=load_model(ROOT/'config/nominal.toml')
         r=belt_references(m,read_json(ROOT/'bom/belt_mass_reference.json'),read_json(ROOT/'config/domestic_belt_candidates.json'))
         self.assertEqual(len(r),3)
+        ref=read_json(ROOT/'bom/belt_mass_reference.json');validate_initial_tension_reference(ref)
+        for key,val in [('actual_installation_tension_N',300),('G_speed_correction',[]),('width_mm',True),('scope','running tension')]:
+            bad=copy.deepcopy(ref);bad['initial_tension_reference'][key]=val
+            with self.assertRaises(ValueError):validate_initial_tension_reference(bad)
         for x in r:self.assertAlmostEqual(x['nominal_size_reference_mass_kg'],{'S5M':.0595,'G':.06125,'EX':.05075}[x['family']])
     def test_open_interval(self):
         m=load_model(ROOT/'config/nominal.toml')
@@ -29,6 +34,15 @@ class CrossRollerTests(unittest.TestCase):
                 if ratio is not None:self.assertGreater(x['midpoint_worst_support']['reference_C0_over_screen'],ratio)
             else:self.assertIsNone(x['midpoint_worst_support'])
 
+    def test_boundary_and_invalid(self):
+        m=load_model(ROOT/'config/nominal.toml');cat=dict(d=20.,dp=29.,C0_N=40.)
+        # Q=F=0, slack=10, k=2 -> upper=10, exact empty interval.
+        rows=tension_trade(m,[dict(bounds=dict(combined_remote_bound_Nm=0.,combined_force_bound_N=0.))],cat,0.,-19.5)['rows']
+        x=next(x for x in rows if x['strict_span_reserve_N']==10 and x['assumed_axial_N']==0 and x['strict_ratio_reference']==2)
+        self.assertEqual(x['open_lower_N'],x['open_upper_N']);self.assertFalse(x['nonempty']);self.assertIsNone(x['feasible_demand_infimum'])
+        for value in (-1.,float('nan'),float('inf'),True):
+            with self.assertRaises(ValueError):tension_trade(m,[dict(bounds=dict(combined_remote_bound_Nm=value,combined_force_bound_N=0.))],cat,0.,-19.5)
+
     def test_report(self):
         r=read_json(ROOT/'results/cad_cross_roller_handoff.json')
         self.assertEqual(len(r['cases']),12);self.assertEqual(len(r['paired_controls']),8)
@@ -39,7 +53,7 @@ class CrossRollerTests(unittest.TestCase):
         light=read_json(ROOT/'results/cad_lightweight_subset.json')
         self.assertEqual({x['case_id'] for x in r['paired_controls']},{x['parent_case_id'] for x in light['cases'] if x['variant']=='control'})
         self.assertEqual(len({c['case_id'] for c in r['cases']}),12)
-        totals=(0,0,0)
+        totals={k:0 for k in (None,2.,3.,5.)}
         expected={('RE 2008',0):(722.308139,5828.963369,1557.274480),('RE 2008',5):(724.348407,5828.963369,1957.078940),('RE 2508',0):(752.050371,7439.029604,1527.655033),('RE 2508',5):(755.388509,7439.029604,1868.578755),('RE 3010',0):(871.582095,7547.676350,1491.630766),('RE 3010',5):(875.224968,7547.676350,1757.824416)}
         for c in r['cases']:
             key=c['design_key'];mass,K,force=expected[key['bearing'],key['ring_z_mm']]
@@ -79,6 +93,9 @@ class CrossRollerTests(unittest.TestCase):
                 hi=975. if ratio is None else min(975.,(cat['C0_N']/ratio-F*(1+2*abs(31-z)/cat['dp'])-.44*axial)/(2+4*abs(z)/cat['dp']))
                 self.assertAlmostEqual(x['open_lower_N'],lo);self.assertAlmostEqual(x['open_upper_N'],hi);self.assertAlmostEqual(x['width_N'],max(0,hi-lo))
                 self.assertEqual(x['nonempty'],lo<hi)
+                totals[ratio]+=x['nonempty']
+                self.assertAlmostEqual(x['demand_at_excluded_lower_boundary']['equivalent_radial_screen_N'],2*lo+F+2*(2*lo*abs(z)+F*abs(31-z))/cat['dp']+.44*axial)
+                self.assertEqual(x['feasible_demand_infimum'],x['demand_at_excluded_lower_boundary'] if lo<hi else None)
                 if lo<hi:
                     P=x['illustrative_midpoint_N'];self.assertAlmostEqual(P,(lo+hi)/2)
                     self.assertAlmostEqual(x['midpoint_worst_support']['equivalent_radial_screen_N'],2*P+F+2*(2*P*abs(z)+F*abs(31-z))/cat['dp']+.44*axial)
@@ -95,6 +112,7 @@ class CrossRollerTests(unittest.TestCase):
             self.assertEqual(set(overlap),{frozenset(x) for x in c['geometry']['overlap_pairs']})
             self.assertEqual(set(cross),{frozenset(x) for x in c['geometry']['cross_owner_contacts']})
             self.assertIsNone(c['external_screen']['actual_clearance'])
+        self.assertEqual(totals,{None:144,2.:144,3.:116,5.:48})
         self.assertEqual(r['actual_qualified_ids'],[])
 
 if __name__=='__main__':unittest.main()

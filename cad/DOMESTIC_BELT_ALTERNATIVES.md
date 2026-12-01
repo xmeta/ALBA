@@ -77,3 +77,23 @@ tensioning travel and clearance unknown. A zero ideal change does not
 establish physical interchangeability. See [MITSUBOSHI_PRELIMINARY_INQUIRY_JA.md](MITSUBOSHI_PRELIMINARY_INQUIRY_JA.md)
 for a supplier-ready unsent inquiry, including the official industrial
 product contact channel and separate commercial quote requirements.
+
+## Screen v3: source identity and procurement line schedule
+
+Bind each family size-table URL and the G pulley reference URL to its
+specific evidence role. Check the 44T pitch diameter against 44p/pi
+within the 0.005 mm half-unit of the displayed two-decimal precision;
+this is not a manufacturing tolerance. Validate nominal thresholds
+before converting units. The report retains page/table locators and
+hashes the normalized extracted observations; original HTML bytes were
+not archived, so original_bytes_sha256 stays null. These hashes detect
+changes to the recorded observations, not authenticity or current
+supplier availability.
+
+Each candidate has its own nine-line quote request: three belts and
+six separately identified pulleys, including two 30T and two 44T.
+One- and ten-arm lot quantities are separate; stage-specific hub
+drawings, SKU, unit prices, initial tooling and engineering, tax,
+shipping, minimum order, lead time and total remain unknown. Do not
+sum alternative candidates or assume equal-tooth pulleys share a SKU.
+See the updated Japanese inquiry. All physical gates OPEN.

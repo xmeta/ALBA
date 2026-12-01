@@ -62,7 +62,7 @@ class HandoffIntegrationTests(unittest.TestCase):
         parents={x['case_id']:x for x in self.web['cases']}
         handoff={x['case_id']:x for x in self.h['cases']}
         seeds={x['concept_id']:x for x in self.seed['candidates']}
-        total=separation=0
+        total=separation=external_count=internal_count=external_sep_count=0
         for x in self.r['cases']:
             self.assertIn(x['case_id'],ids)
             self.assertEqual(x['design_key']['fore_z_mm'],31)
@@ -90,20 +90,49 @@ class HandoffIntegrationTests(unittest.TestCase):
             self.assertAlmostEqual(min(y['lower_bound_mm'] for y in sep),expected_min,places=8)
             cov=x['coverage'];self.assertEqual(len(cov['coarse_85_pair_bounds']),85)
             self.assertEqual({tuple(y['pair']) for y in cov['stock_external_checks']},{(a,p) for a in stations for p in external|boxes|{'remote_elbow_flange'}})
-            self.assertEqual(len(cov['internal_annular_contacts']),len(stations)*(len(stations)-1)//2)
+            ex=cov['stock_external_checks'];self.assertEqual(len(ex),len(stations)*22)
+            external_count+=len(ex)
+            es=[y for y in ex if y['relation']=='separation_required']
+            external_sep_count+=len(es)
+            self.assertEqual(len(es),326 if parent['adapter_mode']=='through_bore' else 347)
+            self.assertTrue(all(y['lower_bound_mm']>=3 and y['status']=='REPRESENTED_GAP_AT_LEAST_3MM' for y in es))
+            self.assertEqual(cov['stock_external_unresolved'],[])
+            ins=cov['internal_annular_contacts']
+            self.assertEqual(len(ins),len(stations)*(len(stations)-1)//2);internal_count+=len(ins)
+            from itertools import combinations
+            self.assertEqual({frozenset(y['pair']) for y in ins},{frozenset(p) for p in combinations(stations,2)})
+            by={v['name']:v for v in x['dimensioned_stock']['annular_stations']+[x['dimensioned_stock']['belt_wrap']]}
+            for y in ins:
+                A,B=[by[n] for n in y['pair']]
+                dr=min(A['ro'],B['ro'])-max(A['ri'],B['ri']);dz=min(A['z1'],B['z1'])-max(A['z0'],B['z0'])
+                status=('POSITIVE_VOLUME_OVERLAP' if dr>0 and dz>0 else 'AXIAL_FACE_CONTACT' if dr>0 and dz==0 else
+                        'RADIAL_SURFACE_CONTACT' if dr==0 and dz>0 else 'EDGE_CONTACT' if dr==dz==0 else 'DISJOINT')
+                self.assertEqual(y['status'],status);self.assertEqual(y['owners'],[A['owner'],B['owner']])
+                self.assertTrue(y['required_evidence']);self.assertFalse(y['physical_interface_verified'])
             self.assertEqual(len(cov['belt_entry_checks']),4)
             for y in cov['belt_entry_checks']:
                 self.assertAlmostEqual(y['axial_gap_mm'],.75);self.assertAlmostEqual(y['hypothetical_side_target_margin_mm'],0)
             self.assertFalse(cov['complete_assembly_coverage'])
             path=x['ideal_rim_to_bridge_path'];face=path['bridge_face'];K=2*math.pi/3*(a['ro']**3-a['ri']**3)
             self.assertAlmostEqual(face['radial_first_moment_mm3'],K)
-            self.assertGreater(path['minimum_moment_sum_mm3'],0);self.assertLessEqual(path['minimum_moment_sum_mm3'],K+1e-8)
+            expected_cut=(5089.380098815464 if x['bearing']=='61903-2RS1' else
+                          5670.574739729576 if parent['design_key']['mode']=='positive' else 2268.229895891830)
+            self.assertAlmostEqual(path['minimum_moment_sum_mm3'],expected_cut,places=8)
+            self.assertAlmostEqual(face['area_mm2'],math.pi*(a['ro']**2-a['ri']**2))
+            for cut in path['limiting_cuts']:
+                side=set(cut['source_side']);self.assertIn('rim',side);self.assertNotIn('fore_bridge',side)
+                crossing=[e for e in path['edges'] if len(set(e['pair'])&side)==1]
+                self.assertEqual({frozenset(e['pair']) for e in crossing},{frozenset(p) for p in cut['crossing_pairs']})
+                self.assertAlmostEqual(sum(e['radial_first_moment_mm3'] for e in crossing),expected_cut,places=8)
             for demand,bm in zip(path['conditional_benchmark_demands'],x['benchmarks']):
                 self.assertAlmostEqual(demand['conditional_if_full_torque_crosses_bridge_face_MPa'],bm['ideal_distal_torque_box_bound_Nm']*1000/K)
+                self.assertAlmostEqual(demand['conditional_if_full_torque_crosses_network_MPa'],bm['ideal_distal_torque_box_bound_Nm']*1000/expected_cut)
+                self.assertAlmostEqual(demand['conditional_uniform_transverse_face_traction_MPa'],bm['ideal_distal_force_box_bound_N']/face['area_mm2'])
             self.assertFalse(path['tube_path_connected_verified'])
             self.assertFalse(x['actual_qualified'])
             self.assertIsNone(x['actual_shoulder_stack'])
         self.assertEqual((total,separation),(690,642))
+        self.assertEqual((external_count,internal_count,external_sep_count),(4356,1536,4038))
         self.assertEqual(self.r['actual_qualified_ids'],[])
 
     def test_status_and_geometry_tampering(self):

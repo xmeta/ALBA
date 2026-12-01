@@ -305,3 +305,29 @@ fastener/preload and fatigue evidence are required. No physical or
 procurement gate closes. Integration tests check exact old added-pair
 identities, minima and counts, independent extension mass, coverage
 population and bridge-face moment formula. No real joint selection.
+
+## Positive-web forearm insert trade (PR #53 follow-up)
+
+Internal contact inventory now distinguishes belt engagement and guide,
+bearing envelopes, cross-owner separation and structural joins; all are
+OPEN. Independent regression fixes the 4356 external / 4038 separation /
+1536 internal pair counts and the three reviewed minimum-cut values.
+
+For eight positive-web low-overhang parents, evaluate 20/30/40 mm plugs
+(24 hypotheses). Existing fore tube allocation OD18/ID16, x48..188,
+y +/-15, z31 mm is the hypothesis. Make a 6 mm longitudinal pad at each
+bridge end, full 18 x 18 mm transverse envelope; book only the material
+outside the existing bridge volume. Solid aluminum radius 7.8 mm plugs
+and 0.2 mm radial adhesive gap occupy the hypothesized bore. Book both
+plug and adhesive mass and update planar COM/I and ideal full distal
+benchmark force/torque. The root insert allocation was removed in the
+integrated parent, so added stock is not silently included twice.
+No actual adhesive grade, tube wall or monolithic machining verified.
+Pad-vs-listed external stock is screened with invariant intervals; tube
+and plug engagement is intentional, but actual full assembly unknown.
+For conditional equal direct force sharing and an axial force couple at
+30 mm spacing, transfer the full ideal torque and force to the x48 plane
+using T+0.048F. Report required average axial bond shear and plug axial
+and transverse section stresses separately; no real capacity or combined
+stress, peel, stop/fault or fatigue acceptance. Positive web is a study
+priority, not selected hardware. Manufacturer and physical gates OPEN.

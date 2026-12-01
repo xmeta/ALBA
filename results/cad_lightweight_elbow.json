@@ -1,0 +1,779 @@
+{
+  "status": "TRADE_SCREEN_ONLY_OPEN",
+  "accessed": "2026-12-01",
+  "catalogue": [
+    {
+      "name": "W 61904",
+      "bore_mm": 20,
+      "od_mm": 37,
+      "width_mm": 9,
+      "C_N": 5530,
+      "C0_N": 3650,
+      "catalog_mass_kg": 0.0364,
+      "allocated_mass_kg": 0.04,
+      "source": "https://www.skf.com/in/products/rolling-bearings/ball-bearings/deep-groove-ball-bearings/productid-W%2061904",
+      "revision": "live product page; revision not stated"
+    },
+    {
+      "name": "61804-2RS1",
+      "bore_mm": 20,
+      "od_mm": 32,
+      "width_mm": 7,
+      "C_N": 4030,
+      "C0_N": 2320,
+      "catalog_mass_kg": 0.018,
+      "allocated_mass_kg": 0.02,
+      "source": "https://cdn.skfmediahub.skf.com/api/public/0901d1968063464b/pdf_preview_medium/0901d1968063464b_pdf_preview_medium.pdf#page=61",
+      "revision": "printed p.354; edition not established"
+    },
+    {
+      "name": "61903-2RS1",
+      "bore_mm": 17,
+      "od_mm": 30,
+      "width_mm": 7,
+      "C_N": 4620,
+      "C0_N": 2550,
+      "catalog_mass_kg": 0.017,
+      "allocated_mass_kg": 0.02,
+      "source": "https://cdn.skfmediahub.skf.com/api/public/0901d1968063464b/pdf_preview_medium/0901d1968063464b_pdf_preview_medium.pdf#page=61",
+      "revision": "printed p.354; edition not established"
+    },
+    {
+      "name": "61803-2RS1",
+      "bore_mm": 17,
+      "od_mm": 26,
+      "width_mm": 5,
+      "C_N": 2030,
+      "C0_N": 1270,
+      "catalog_mass_kg": 0.0082,
+      "allocated_mass_kg": 0.009,
+      "source": "https://cdn.skfmediahub.skf.com/api/public/0901d1968063464b/pdf_preview_medium/0901d1968063464b_pdf_preview_medium.pdf#page=61",
+      "revision": "printed p.354; edition not established"
+    }
+  ],
+  "baseline_catalogue_mass_delta_two_kg": 0.007199999999999998,
+  "baseline_subtotal_kg": 0.32073313169342,
+  "budget_kg": 0.20855395834955082,
+  "assumed_reserve_kg": 0.02,
+  "assumed_radial_ratio_threshold": 2.0,
+  "assumed_unnotched_stress_threshold_MPa": 150.0,
+  "case_count": 21,
+  "passing_count": 0,
+  "cases": [
+    {
+      "bearing": "61804-2RS1",
+      "spacing_mm": 20,
+      "shaft_id_mm": 12,
+      "shaft_wall_mm": 4.0,
+      "root_z_mm": -22.0,
+      "shaft_end_z_mm": 15.5,
+      "hub_half_mm": 15.0,
+      "components_kg": {
+        "bearings": 0.04,
+        "shaft": 0.05918760559363171,
+        "hub": 0.027807807373250056,
+        "rim": 0.05059476063744108,
+        "web": 0.013241813034880978,
+        "adapter": 0.03178035128371435,
+        "inserts": 0.029266172382158288
+      },
+      "subtotal_kg": 0.25187851030507646,
+      "budget_remaining_after_reserve_kg": -0.06332455195552565,
+      "radial_reactions_N": [
+        1086.345639488507,
+        1172.691278977014
+      ],
+      "C0_over_radial_screen": 1.9783552940069868,
+      "root_bending_Nm": 48.48997325340236,
+      "unnotched_stress_MPa": 70.93215931684539,
+      "shaft_EI_Nm2": 1367.221122842278,
+      "exploratory_filters": {
+        "mass_with_reserve": false,
+        "radial_ratio": false,
+        "nominal_bending": true
+      },
+      "all_exploratory_filters": false
+    },
+    {
+      "bearing": "61804-2RS1",
+      "spacing_mm": 20,
+      "shaft_id_mm": 14,
+      "shaft_wall_mm": 3.0,
+      "root_z_mm": -22.0,
+      "shaft_end_z_mm": 15.5,
+      "hub_half_mm": 15.0,
+      "components_kg": {
+        "bearings": 0.04,
+        "shaft": 0.04716512320742527,
+        "hub": 0.027807807373250056,
+        "rim": 0.05059476063744108,
+        "web": 0.013241813034880978,
+        "adapter": 0.03178035128371435,
+        "inserts": 0.029266172382158288
+      },
+      "subtotal_kg": 0.23985602791887,
+      "budget_remaining_after_reserve_kg": -0.051302069569319195,
+      "radial_reactions_N": [
+        1086.345639488507,
+        1172.691278977014
+      ],
+      "C0_over_radial_screen": 1.9783552940069868,
+      "root_bending_Nm": 48.48997325340236,
+      "unnotched_stress_MPa": 81.24667912801979,
+      "shaft_EI_Nm2": 1193.6481287314418,
+      "exploratory_filters": {
+        "mass_with_reserve": false,
+        "radial_ratio": false,
+        "nominal_bending": true
+      },
+      "all_exploratory_filters": false
+    },
+    {
+      "bearing": "61804-2RS1",
+      "spacing_mm": 20,
+      "shaft_id_mm": 16,
+      "shaft_wall_mm": 2.0,
+      "root_z_mm": -22.0,
+      "shaft_end_z_mm": 15.5,
+      "hub_half_mm": 15.0,
+      "components_kg": {
+        "bearings": 0.04,
+        "shaft": 0.03329302814641784,
+        "hub": 0.027807807373250056,
+        "rim": 0.05059476063744108,
+        "web": 0.013241813034880978,
+        "adapter": 0.03178035128371435,
+        "inserts": 0.029266172382158288
+      },
+      "subtotal_kg": 0.22598393285786258,
+      "budget_remaining_after_reserve_kg": -0.03742997450831177,
+      "radial_reactions_N": [
+        1086.345639488507,
+        1172.691278977014
+      ],
+      "C0_over_radial_screen": 1.9783552940069868,
+      "root_bending_Nm": 48.48997325340236,
+      "unnotched_stress_MPa": 104.57207227198887,
+      "shaft_EI_Nm2": 927.398151339707,
+      "exploratory_filters": {
+        "mass_with_reserve": false,
+        "radial_ratio": false,
+        "nominal_bending": true
+      },
+      "all_exploratory_filters": false
+    },
+    {
+      "bearing": "61804-2RS1",
+      "spacing_mm": 24,
+      "shaft_id_mm": 12,
+      "shaft_wall_mm": 4.0,
+      "root_z_mm": -24.0,
+      "shaft_end_z_mm": 17.5,
+      "hub_half_mm": 17.0,
+      "components_kg": {
+        "bearings": 0.04,
+        "shaft": 0.06550095019028576,
+        "hub": 0.031515515023016735,
+        "rim": 0.05059476063744108,
+        "web": 0.013241813034880978,
+        "adapter": 0.027542971112552432,
+        "inserts": 0.029266172382158288
+      },
+      "subtotal_kg": 0.2576621823803353,
+      "budget_remaining_after_reserve_kg": -0.06910822403078447,
+      "radial_reactions_N": [
+        1064.7592296163803,
+        1151.1048691048873
+      ],
+      "C0_over_radial_screen": 2.0154549444344365,
+      "root_bending_Nm": 52.66266453237938,
+      "unnotched_stress_MPa": 77.03606044777955,
+      "shaft_EI_Nm2": 1367.221122842278,
+      "exploratory_filters": {
+        "mass_with_reserve": false,
+        "radial_ratio": true,
+        "nominal_bending": true
+      },
+      "all_exploratory_filters": false
+    },
+    {
+      "bearing": "61804-2RS1",
+      "spacing_mm": 24,
+      "shaft_id_mm": 14,
+      "shaft_wall_mm": 3.0,
+      "root_z_mm": -24.0,
+      "shaft_end_z_mm": 17.5,
+      "hub_half_mm": 17.0,
+      "components_kg": {
+        "bearings": 0.04,
+        "shaft": 0.05219606968288396,
+        "hub": 0.031515515023016735,
+        "rim": 0.05059476063744108,
+        "web": 0.013241813034880978,
+        "adapter": 0.027542971112552432,
+        "inserts": 0.029266172382158288
+      },
+      "subtotal_kg": 0.24435730187293347,
+      "budget_remaining_after_reserve_kg": -0.05580334352338266,
+      "radial_reactions_N": [
+        1064.7592296163803,
+        1151.1048691048873
+      ],
+      "C0_over_radial_screen": 2.0154549444344365,
+      "root_bending_Nm": 52.66266453237938,
+      "unnotched_stress_MPa": 88.23817214600253,
+      "shaft_EI_Nm2": 1193.6481287314418,
+      "exploratory_filters": {
+        "mass_with_reserve": false,
+        "radial_ratio": true,
+        "nominal_bending": true
+      },
+      "all_exploratory_filters": false
+    },
+    {
+      "bearing": "61804-2RS1",
+      "spacing_mm": 24,
+      "shaft_id_mm": 16,
+      "shaft_wall_mm": 2.0,
+      "root_z_mm": -24.0,
+      "shaft_end_z_mm": 17.5,
+      "hub_half_mm": 17.0,
+      "components_kg": {
+        "bearings": 0.04,
+        "shaft": 0.036844284482035736,
+        "hub": 0.031515515023016735,
+        "rim": 0.05059476063744108,
+        "web": 0.013241813034880978,
+        "adapter": 0.027542971112552432,
+        "inserts": 0.029266172382158288
+      },
+      "subtotal_kg": 0.22900551667208524,
+      "budget_remaining_after_reserve_kg": -0.04045155832253443,
+      "radial_reactions_N": [
+        1064.7592296163803,
+        1151.1048691048873
+      ],
+      "C0_over_radial_screen": 2.0154549444344365,
+      "root_bending_Nm": 52.66266453237938,
+      "unnotched_stress_MPa": 113.57077746230914,
+      "shaft_EI_Nm2": 927.398151339707,
+      "exploratory_filters": {
+        "mass_with_reserve": false,
+        "radial_ratio": true,
+        "nominal_bending": true
+      },
+      "all_exploratory_filters": false
+    },
+    {
+      "bearing": "61804-2RS1",
+      "spacing_mm": 30,
+      "shaft_id_mm": 12,
+      "shaft_wall_mm": 4.0,
+      "root_z_mm": -27.0,
+      "shaft_end_z_mm": 20.5,
+      "hub_half_mm": 20.0,
+      "components_kg": {
+        "bearings": 0.04,
+        "shaft": 0.07497096708526682,
+        "hub": 0.03707707649766675,
+        "rim": 0.05059476063744108,
+        "web": 0.013241813034880978,
+        "adapter": 0.021186900855809567,
+        "inserts": 0.029266172382158288
+      },
+      "subtotal_kg": 0.2663376904932235,
+      "budget_remaining_after_reserve_kg": -0.07778373214367267,
+      "radial_reactions_N": [
+        1043.1728197442535,
+        1129.5184592327605
+      ],
+      "C0_over_radial_screen": 2.0539726296955685,
+      "root_bending_Nm": 58.9217014508449,
+      "unnotched_stress_MPa": 86.19191214418076,
+      "shaft_EI_Nm2": 1367.221122842278,
+      "exploratory_filters": {
+        "mass_with_reserve": false,
+        "radial_ratio": true,
+        "nominal_bending": true
+      },
+      "all_exploratory_filters": false
+    },
+    {
+      "bearing": "61804-2RS1",
+      "spacing_mm": 30,
+      "shaft_id_mm": 14,
+      "shaft_wall_mm": 3.0,
+      "root_z_mm": -27.0,
+      "shaft_end_z_mm": 20.5,
+      "hub_half_mm": 20.0,
+      "components_kg": {
+        "bearings": 0.04,
+        "shaft": 0.059742489396072004,
+        "hub": 0.03707707649766675,
+        "rim": 0.05059476063744108,
+        "web": 0.013241813034880978,
+        "adapter": 0.021186900855809567,
+        "inserts": 0.029266172382158288
+      },
+      "subtotal_kg": 0.25110921280402865,
+      "budget_remaining_after_reserve_kg": -0.06255525445447783,
+      "radial_reactions_N": [
+        1043.1728197442535,
+        1129.5184592327605
+      ],
+      "C0_over_radial_screen": 2.0539726296955685,
+      "root_bending_Nm": 58.9217014508449,
+      "unnotched_stress_MPa": 98.72541167297665,
+      "shaft_EI_Nm2": 1193.6481287314418,
+      "exploratory_filters": {
+        "mass_with_reserve": false,
+        "radial_ratio": true,
+        "nominal_bending": true
+      },
+      "all_exploratory_filters": false
+    },
+    {
+      "bearing": "61804-2RS1",
+      "spacing_mm": 30,
+      "shaft_id_mm": 16,
+      "shaft_wall_mm": 2.0,
+      "root_z_mm": -27.0,
+      "shaft_end_z_mm": 20.5,
+      "hub_half_mm": 20.0,
+      "components_kg": {
+        "bearings": 0.04,
+        "shaft": 0.042171168985462595,
+        "hub": 0.03707707649766675,
+        "rim": 0.05059476063744108,
+        "web": 0.013241813034880978,
+        "adapter": 0.021186900855809567,
+        "inserts": 0.029266172382158288
+      },
+      "subtotal_kg": 0.23353789239341927,
+      "budget_remaining_after_reserve_kg": -0.044983934043868454,
+      "radial_reactions_N": [
+        1043.1728197442535,
+        1129.5184592327605
+      ],
+      "C0_over_radial_screen": 2.0539726296955685,
+      "root_bending_Nm": 58.9217014508449,
+      "unnotched_stress_MPa": 127.06883524778952,
+      "shaft_EI_Nm2": 927.398151339707,
+      "exploratory_filters": {
+        "mass_with_reserve": false,
+        "radial_ratio": true,
+        "nominal_bending": true
+      },
+      "all_exploratory_filters": false
+    },
+    {
+      "bearing": "61903-2RS1",
+      "spacing_mm": 20,
+      "shaft_id_mm": 12,
+      "shaft_wall_mm": 2.5,
+      "root_z_mm": -22.0,
+      "shaft_end_z_mm": 15.5,
+      "hub_half_mm": 15.0,
+      "components_kg": {
+        "bearings": 0.04,
+        "shaft": 0.033524229730767956,
+        "hub": 0.026218789809064343,
+        "rim": 0.05059476063744108,
+        "web": 0.014058391505365305,
+        "adapter": 0.03095273796903429,
+        "inserts": 0.029266172382158288
+      },
+      "subtotal_kg": 0.22461508203383126,
+      "budget_remaining_after_reserve_kg": -0.03606112368428045,
+      "radial_reactions_N": [
+        1086.345639488507,
+        1172.691278977014
+      ],
+      "C0_over_radial_screen": 2.1744853447059556,
+      "root_bending_Nm": 48.48997325340236,
+      "unnotched_stress_MPa": 133.7349972100977,
+      "shaft_EI_Nm2": 616.3902961113598,
+      "exploratory_filters": {
+        "mass_with_reserve": false,
+        "radial_ratio": true,
+        "nominal_bending": true
+      },
+      "all_exploratory_filters": false
+    },
+    {
+      "bearing": "61903-2RS1",
+      "spacing_mm": 20,
+      "shaft_id_mm": 14,
+      "shaft_wall_mm": 1.5,
+      "root_z_mm": -22.0,
+      "shaft_end_z_mm": 15.5,
+      "hub_half_mm": 15.0,
+      "components_kg": {
+        "bearings": 0.04,
+        "shaft": 0.021501747344561516,
+        "hub": 0.026218789809064343,
+        "rim": 0.05059476063744108,
+        "web": 0.014058391505365305,
+        "adapter": 0.03095273796903429,
+        "inserts": 0.029266172382158288
+      },
+      "subtotal_kg": 0.21259259964762484,
+      "budget_remaining_after_reserve_kg": -0.02403864129807402,
+      "radial_reactions_N": [
+        1086.345639488507,
+        1172.691278977014
+      ],
+      "C0_over_radial_screen": 2.1744853447059556,
+      "root_bending_Nm": 48.48997325340236,
+      "unnotched_stress_MPa": 186.1556767506038,
+      "shaft_EI_Nm2": 442.8173020005238,
+      "exploratory_filters": {
+        "mass_with_reserve": false,
+        "radial_ratio": true,
+        "nominal_bending": false
+      },
+      "all_exploratory_filters": false
+    },
+    {
+      "bearing": "61903-2RS1",
+      "spacing_mm": 24,
+      "shaft_id_mm": 12,
+      "shaft_wall_mm": 2.5,
+      "root_z_mm": -24.0,
+      "shaft_end_z_mm": 17.5,
+      "hub_half_mm": 17.0,
+      "components_kg": {
+        "bearings": 0.04,
+        "shaft": 0.037100147568716546,
+        "hub": 0.02971462845027292,
+        "rim": 0.05059476063744108,
+        "web": 0.014058391505365305,
+        "adapter": 0.02682570623982972,
+        "inserts": 0.029266172382158288
+      },
+      "subtotal_kg": 0.22755980678378385,
+      "budget_remaining_after_reserve_kg": -0.039005848434233034,
+      "radial_reactions_N": [
+        1064.7592296163803,
+        1151.1048691048873
+      ],
+      "C0_over_radial_screen": 2.215262977718885,
+      "root_bending_Nm": 52.66266453237938,
+      "unnotched_stress_MPa": 145.2432497231765,
+      "shaft_EI_Nm2": 616.3902961113598,
+      "exploratory_filters": {
+        "mass_with_reserve": false,
+        "radial_ratio": true,
+        "nominal_bending": true
+      },
+      "all_exploratory_filters": false
+    },
+    {
+      "bearing": "61903-2RS1",
+      "spacing_mm": 24,
+      "shaft_id_mm": 14,
+      "shaft_wall_mm": 1.5,
+      "root_z_mm": -24.0,
+      "shaft_end_z_mm": 17.5,
+      "hub_half_mm": 17.0,
+      "components_kg": {
+        "bearings": 0.04,
+        "shaft": 0.023795267061314747,
+        "hub": 0.02971462845027292,
+        "rim": 0.05059476063744108,
+        "web": 0.014058391505365305,
+        "adapter": 0.02682570623982972,
+        "inserts": 0.029266172382158288
+      },
+      "subtotal_kg": 0.21425492627638207,
+      "budget_remaining_after_reserve_kg": -0.025700967926831252,
+      "radial_reactions_N": [
+        1064.7592296163803,
+        1151.1048691048873
+      ],
+      "C0_over_radial_screen": 2.215262977718885,
+      "root_bending_Nm": 52.66266453237938,
+      "unnotched_stress_MPa": 202.17486828222226,
+      "shaft_EI_Nm2": 442.8173020005238,
+      "exploratory_filters": {
+        "mass_with_reserve": false,
+        "radial_ratio": true,
+        "nominal_bending": false
+      },
+      "all_exploratory_filters": false
+    },
+    {
+      "bearing": "61903-2RS1",
+      "spacing_mm": 30,
+      "shaft_id_mm": 12,
+      "shaft_wall_mm": 2.5,
+      "root_z_mm": -27.0,
+      "shaft_end_z_mm": 20.5,
+      "hub_half_mm": 20.0,
+      "components_kg": {
+        "bearings": 0.04,
+        "shaft": 0.042464024325639414,
+        "hub": 0.03495838641208579,
+        "rim": 0.05059476063744108,
+        "web": 0.014058391505365305,
+        "adapter": 0.020635158646022857,
+        "inserts": 0.029266172382158288
+      },
+      "subtotal_kg": 0.23197689390871273,
+      "budget_remaining_after_reserve_kg": -0.04342293555916192,
+      "radial_reactions_N": [
+        1043.1728197442535,
+        1129.5184592327605
+      ],
+      "C0_over_radial_screen": 2.257599226605043,
+      "root_bending_Nm": 58.9217014508449,
+      "unnotched_stress_MPa": 162.50562849279464,
+      "shaft_EI_Nm2": 616.3902961113598,
+      "exploratory_filters": {
+        "mass_with_reserve": false,
+        "radial_ratio": true,
+        "nominal_bending": false
+      },
+      "all_exploratory_filters": false
+    },
+    {
+      "bearing": "61903-2RS1",
+      "spacing_mm": 30,
+      "shaft_id_mm": 14,
+      "shaft_wall_mm": 1.5,
+      "root_z_mm": -27.0,
+      "shaft_end_z_mm": 20.5,
+      "hub_half_mm": 20.0,
+      "components_kg": {
+        "bearings": 0.04,
+        "shaft": 0.027235546636444587,
+        "hub": 0.03495838641208579,
+        "rim": 0.05059476063744108,
+        "web": 0.014058391505365305,
+        "adapter": 0.020635158646022857,
+        "inserts": 0.029266172382158288
+      },
+      "subtotal_kg": 0.2167484162195179,
+      "budget_remaining_after_reserve_kg": -0.028194457869967087,
+      "radial_reactions_N": [
+        1043.1728197442535,
+        1129.5184592327605
+      ],
+      "C0_over_radial_screen": 2.257599226605043,
+      "root_bending_Nm": 58.9217014508449,
+      "unnotched_stress_MPa": 226.20365557965,
+      "shaft_EI_Nm2": 442.8173020005238,
+      "exploratory_filters": {
+        "mass_with_reserve": false,
+        "radial_ratio": true,
+        "nominal_bending": false
+      },
+      "all_exploratory_filters": false
+    },
+    {
+      "bearing": "61803-2RS1",
+      "spacing_mm": 20,
+      "shaft_id_mm": 12,
+      "shaft_wall_mm": 2.5,
+      "root_z_mm": -21.0,
+      "shaft_end_z_mm": 14.5,
+      "hub_half_mm": 14.0,
+      "components_kg": {
+        "bearings": 0.018,
+        "shaft": 0.03173627081179367,
+        "hub": 0.02150470436864671,
+        "rim": 0.05059476063744108,
+        "web": 0.01555913031598515,
+        "adapter": 0.023411525445669566,
+        "inserts": 0.029266172382158288
+      },
+      "subtotal_kg": 0.19007256396169447,
+      "budget_remaining_after_reserve_kg": -0.001518605612143658,
+      "radial_reactions_N": [
+        1086.345639488507,
+        1172.691278977014
+      ],
+      "C0_over_radial_screen": 1.0829789755986523,
+      "root_bending_Nm": 46.403627613913855,
+      "unnotched_stress_MPa": 127.98087095355834,
+      "shaft_EI_Nm2": 616.3902961113598,
+      "exploratory_filters": {
+        "mass_with_reserve": false,
+        "radial_ratio": false,
+        "nominal_bending": true
+      },
+      "all_exploratory_filters": false
+    },
+    {
+      "bearing": "61803-2RS1",
+      "spacing_mm": 20,
+      "shaft_id_mm": 14,
+      "shaft_wall_mm": 1.5,
+      "root_z_mm": -21.0,
+      "shaft_end_z_mm": 14.5,
+      "hub_half_mm": 14.0,
+      "components_kg": {
+        "bearings": 0.018,
+        "shaft": 0.0203549874861849,
+        "hub": 0.02150470436864671,
+        "rim": 0.05059476063744108,
+        "web": 0.01555913031598515,
+        "adapter": 0.023411525445669566,
+        "inserts": 0.029266172382158288
+      },
+      "subtotal_kg": 0.1786912806360857,
+      "budget_remaining_after_reserve_kg": 0.009862677713465124,
+      "radial_reactions_N": [
+        1086.345639488507,
+        1172.691278977014
+      ],
+      "C0_over_radial_screen": 1.0829789755986523,
+      "root_bending_Nm": 46.403627613913855,
+      "unnotched_stress_MPa": 178.1460809847946,
+      "shaft_EI_Nm2": 442.8173020005238,
+      "exploratory_filters": {
+        "mass_with_reserve": true,
+        "radial_ratio": false,
+        "nominal_bending": false
+      },
+      "all_exploratory_filters": false
+    },
+    {
+      "bearing": "61803-2RS1",
+      "spacing_mm": 24,
+      "shaft_id_mm": 12,
+      "shaft_wall_mm": 2.5,
+      "root_z_mm": -23.0,
+      "shaft_end_z_mm": 16.5,
+      "hub_half_mm": 16.0,
+      "components_kg": {
+        "bearings": 0.018,
+        "shaft": 0.03531218864974225,
+        "hub": 0.024576804992739096,
+        "rim": 0.05059476063744108,
+        "web": 0.01555913031598515,
+        "adapter": 0.020485084764960877,
+        "inserts": 0.029266172382158288
+      },
+      "subtotal_kg": 0.19379414174302673,
+      "budget_remaining_after_reserve_kg": -0.0052401833934759105,
+      "radial_reactions_N": [
+        1064.7592296163803,
+        1151.1048691048873
+      ],
+      "C0_over_radial_screen": 1.1032878359619545,
+      "root_bending_Nm": 50.576318892890875,
+      "unnotched_stress_MPa": 139.4891234666371,
+      "shaft_EI_Nm2": 616.3902961113598,
+      "exploratory_filters": {
+        "mass_with_reserve": false,
+        "radial_ratio": false,
+        "nominal_bending": true
+      },
+      "all_exploratory_filters": false
+    },
+    {
+      "bearing": "61803-2RS1",
+      "spacing_mm": 24,
+      "shaft_id_mm": 14,
+      "shaft_wall_mm": 1.5,
+      "root_z_mm": -23.0,
+      "shaft_end_z_mm": 16.5,
+      "hub_half_mm": 16.0,
+      "components_kg": {
+        "bearings": 0.018,
+        "shaft": 0.02264850720293813,
+        "hub": 0.024576804992739096,
+        "rim": 0.05059476063744108,
+        "web": 0.01555913031598515,
+        "adapter": 0.020485084764960877,
+        "inserts": 0.029266172382158288
+      },
+      "subtotal_kg": 0.18113046029622262,
+      "budget_remaining_after_reserve_kg": 0.007423498053328193,
+      "radial_reactions_N": [
+        1064.7592296163803,
+        1151.1048691048873
+      ],
+      "C0_over_radial_screen": 1.1032878359619545,
+      "root_bending_Nm": 50.576318892890875,
+      "unnotched_stress_MPa": 194.16527251641307,
+      "shaft_EI_Nm2": 442.8173020005238,
+      "exploratory_filters": {
+        "mass_with_reserve": true,
+        "radial_ratio": false,
+        "nominal_bending": false
+      },
+      "all_exploratory_filters": false
+    },
+    {
+      "bearing": "61803-2RS1",
+      "spacing_mm": 30,
+      "shaft_id_mm": 12,
+      "shaft_wall_mm": 2.5,
+      "root_z_mm": -26.0,
+      "shaft_end_z_mm": 19.5,
+      "hub_half_mm": 19.0,
+      "components_kg": {
+        "bearings": 0.018,
+        "shaft": 0.04067606540666512,
+        "hub": 0.02918495592887767,
+        "rim": 0.05059476063744108,
+        "web": 0.01555913031598515,
+        "adapter": 0.01609542374389783,
+        "inserts": 0.029266172382158288
+      },
+      "subtotal_kg": 0.19937650841502513,
+      "budget_remaining_after_reserve_kg": -0.010822550065474317,
+      "radial_reactions_N": [
+        1043.1728197442535,
+        1129.5184592327605
+      ],
+      "C0_over_radial_screen": 1.1243729481523155,
+      "root_bending_Nm": 56.83535581135639,
+      "unnotched_stress_MPa": 156.75150223625525,
+      "shaft_EI_Nm2": 616.3902961113598,
+      "exploratory_filters": {
+        "mass_with_reserve": false,
+        "radial_ratio": false,
+        "nominal_bending": false
+      },
+      "all_exploratory_filters": false
+    },
+    {
+      "bearing": "61803-2RS1",
+      "spacing_mm": 30,
+      "shaft_id_mm": 14,
+      "shaft_wall_mm": 1.5,
+      "root_z_mm": -26.0,
+      "shaft_end_z_mm": 19.5,
+      "hub_half_mm": 19.0,
+      "components_kg": {
+        "bearings": 0.018,
+        "shaft": 0.026088786778067974,
+        "hub": 0.02918495592887767,
+        "rim": 0.05059476063744108,
+        "web": 0.01555913031598515,
+        "adapter": 0.01609542374389783,
+        "inserts": 0.029266172382158288
+      },
+      "subtotal_kg": 0.184789229786428,
+      "budget_remaining_after_reserve_kg": 0.0037647285631228107,
+      "radial_reactions_N": [
+        1043.1728197442535,
+        1129.5184592327605
+      ],
+      "C0_over_radial_screen": 1.1243729481523155,
+      "root_bending_Nm": 56.83535581135639,
+      "unnotched_stress_MPa": 218.19405981384074,
+      "shaft_EI_Nm2": 442.8173020005238,
+      "exploratory_filters": {
+        "mass_with_reserve": true,
+        "radial_ratio": false,
+        "nominal_bending": false
+      },
+      "all_exploratory_filters": false
+    }
+  ],
+  "scope": "Same ideal cantilever point loads and omitted load paths as elbow_stack. Screening thresholds and reserve are hypotheses, not qualification. Actual tooth/flange, bridge, retention, bearing fit/preload, material fatigue, cable/encoder, balancer guide forces and real tolerances remain OPEN. No nominal design changed."
+}

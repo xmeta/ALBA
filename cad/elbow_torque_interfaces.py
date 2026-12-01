@@ -12,7 +12,7 @@ from pathlib import Path
 from elbow_web_relocation import ROOT,report as web_report,manifest as web_manifest
 from evidence_contract import digest
 
-VERSION='alba-rotor-interface-demand-v1'
+VERSION='alba-rotor-interface-demand-v2'
 # Arbitrary illustrative torques, not the operating envelope or proof loads.
 TORQUES_NM=(10.,30.,40.,60.)
 
@@ -35,10 +35,19 @@ def contact_properties(a,b):
 
 def cut_minimum(nodes,edges,source,sink):
     """Exhaust all source-side vertex sets; graph edges are undirected."""
+    nodes=list(nodes)
+    if any(not isinstance(n,str) or not n for n in nodes) or len(nodes)!=len(set(nodes)):
+        raise ValueError('invalid nodes')
     nodes=set(nodes)
     if source==sink or not {source,sink}<=nodes:raise ValueError('invalid endpoints')
-    if any(not set(e['pair'])<=nodes or len(set(e['pair']))!=2 or not math.isfinite(e['radial_first_moment_mm3']) or e['radial_first_moment_mm3']<=0 for e in edges):
-        raise ValueError('invalid edge')
+    seen=set()
+    for e in edges:
+        p=e['pair'];k=e['radial_first_moment_mm3']
+        if not isinstance(p,(list,tuple)) or len(p)!=2 or any(not isinstance(n,str) or n not in nodes for n in p) or p[0]==p[1] or type(k) not in (int,float) or not math.isfinite(k) or k<=0:
+            raise ValueError('invalid edge')
+        key=frozenset(p)
+        if key in seen:raise ValueError('duplicate undirected edge')
+        seen.add(key)
     internal=sorted(nodes-{source,sink});cuts=[]
     for n in range(len(internal)+1):
         for subset in combinations(internal,n):

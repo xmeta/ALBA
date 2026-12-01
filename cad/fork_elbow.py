@@ -36,6 +36,19 @@ def rotor_to_shaft(force, z, spacing):
     return [(a,force*(b-z)/spacing),(b,force*(z-a)/spacing)]
 
 
+def fork_parts(m,reach,width,thickness,post_radius,d,a,b):
+    # Local fixed fork envelope at q1=0 (elbow center at L1,0).
+    x=m.arm.L1*1000
+    return [Part('near_rail','fork',(x-reach,0),(x,0),width/2,a,thickness/2),
+           Part('far_rail','fork',(x-reach,0),(x,0),width/2,b,thickness/2),
+           Part('post','fork',(x-reach,0),(x-reach,0),post_radius,(a+b)/2,(b-a)/2),
+           *[Part(n,'fork',(x,0),(x,0),d/2+3,z,thickness/2) for n,z in [('near_collar',a),('far_collar',b)]]]
+
+
+def local_pairs(m,parts,q2):
+    existing=candidate_parts(m,0.,q2,CANDIDATES['reduced_chord_and_offset'])
+    return [(p,q) for p,q in itertools.product(parts,existing) if q.group in {'upper','remote_end','remote_span','fore'}]
+
 def _candidate(m, ref, f, reach, width, thickness, post_radius):
     # Same bearings, rotating parts, and existing insert allocations. The added
     # fork is intentionally not treated as a mass-free boundary condition.
@@ -66,20 +79,13 @@ def _candidate(m, ref, f, reach, width, thickness, post_radius):
     rail_load=max(reactions)
     rail_stress=rail_load*reach*(width/2)/rail_I
     rail_deflection=rail_load*reach**3/(3*70000*rail_I)
-    # Local fixed fork envelope at q1=0 (elbow center at L1,0).
-    x=m.arm.L1*1000
-    parts=[Part('near_rail','fork',(x-reach,0),(x,0),width/2,a,thickness/2),
-           Part('far_rail','fork',(x-reach,0),(x,0),width/2,b,thickness/2),
-           Part('post','fork',(x-reach,0),(x-reach,0),post_radius,(a+b)/2,(b-a)/2),
-           *[Part(n,'fork',(x,0),(x,0),d/2+3,z,thickness/2) for n,z in [('near_collar',a),('far_collar',b)]]]
+    parts=fork_parts(m,reach,width,thickness,post_radius,d,a,b)
     static_min=float('inf'); moving_min=float('inf'); sampled_min=float('inf'); worst=None
     # Fixed relative to upper arm, so q1=0 sufficient for these LOCAL interfaces.
     # Forearm distances are 1-Lipschitz in point displacement; outer radius
     # L2+15+9 mm is conservative for represented forearm capsules.
     for q2 in range(-150,151,5):
-        existing=candidate_parts(m,0.,q2,CANDIDATES['reduced_chord_and_offset'])
-        for p,q in itertools.product(parts,existing):
-            if q.group not in {'upper','remote_end','remote_span','fore'}:continue
+        for p,q in local_pairs(m,parts,q2):
             gap=clearance(p,q)
             if gap<sampled_min:
                 sampled_min=gap; worst=[p.name,q.name,q2]

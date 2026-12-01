@@ -1,7 +1,6 @@
 import math
 import unittest
 from envelope import ROOT,load_model
-from evidence_contract import _compare
 import copy
 from transmission_evidence_ledger import read_json
 from fore_insert_trade import pads,inserts,demand,section_properties,report

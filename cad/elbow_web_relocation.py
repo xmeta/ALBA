@@ -15,7 +15,7 @@ from envelope import load_model
 from refine_layout import CANDIDATES,candidate_parts
 from evidence_contract import digest,_read
 
-VERSION='alba-web-relocation-v1'
+VERSION='alba-web-relocation-v2'
 SIDE_DEBIT=.25
 SIDE_TARGET=.50
 WEB_TARGET=3.
@@ -75,6 +75,8 @@ def evaluate(m,c,parent,seed,mode,side_gap):
     web_gaps=[dict(span=p.name,distance_mm=distance(asdict(web),span_interval(p,E))['distance_mm']) for p in spans]
     side=[dict(flange=a.name,axial_gap_mm=max(a.z0-wrap.z1,wrap.z0-a.z1,0.),
                residual_mm=max(a.z0-wrap.z1,wrap.z0-a.z1,0.)-SIDE_DEBIT,
+               target_margin_mm=max(a.z0-wrap.z1,wrap.z0-a.z1,0.)-SIDE_DEBIT-SIDE_TARGET,
+               interface_status='BELT_WRAP_SIDE_GUIDE_OPEN',
                ideal_distance_mm=dist(a,wrap)) for a in flanges]
     # New flange stock and changed web/rim vs all old external parts,
     # retaining old coarse elbow flange as a separately unresolved proxy.
@@ -94,6 +96,16 @@ def evaluate(m,c,parent,seed,mode,side_gap):
             d=distance(asdict(a),box_interval(box,E))['distance_mm']
             outside.append(dict(pair=[a.name,box['name']],method='ideal_distance',value_mm=d,
                                 relation='separation_required',gap_at_least_3mm=d>=WEB_TARGET))
+    entry=[]
+    for a in flanges:
+        for p in spans:
+            x=distance(asdict(a),span_interval(p,E))
+            entry.append(dict(pair=[a.name,p.name],**x,external_target_mm=WEB_TARGET,
+                external_target_margin_mm=x['distance_mm']-WEB_TARGET,
+                hypothetical_axial_residual_mm=x['axial_gap_mm']-SIDE_DEBIT,
+                hypothetical_side_target_margin_mm=x['axial_gap_mm']-SIDE_DEBIT-SIDE_TARGET,
+                status='BELT_ENTRY_INTERFACE_OPEN',
+                unresolved_reason='actual belt lateral tracking, entry geometry and guide clearance not established'))
     key=dict(parent_relief_id=c['relief_id'],mode=mode,side_gap_mm=side_gap,web_near_mm=WEB_NEAR,
              side_debit_mm=SIDE_DEBIT,side_target_mm=SIDE_TARGET,web_target_mm=WEB_TARGET,version=VERSION)
     # Local filters only; external findings remain independently OPEN.
@@ -108,7 +120,8 @@ def evaluate(m,c,parent,seed,mode,side_gap):
                 stations=[asdict(a) for a in solids],wrap=asdict(wrap),solid_interfaces=pairs,
                 positive_overlap_pairs=overlap,cross_owner_contact_pairs=cross,
                 structural_edges=edges,reachable_from_hub=sorted(seen),
-                web_span_gaps=web_gaps,web_wrap_gap_mm=dist(web,wrap),belt_side_gaps=side,
+                web_span_gaps=web_gaps,web_wrap_gap_mm=dist(web,wrap),belt_side_gaps=side,belt_entry_interfaces=entry,
+                local_pass_includes_external_clearance=False,
                 wrap_vs_solids=[dict(station=a.name,distance_mm=dist(wrap,a),
                     contact=interface(wrap,a)) for a in solids],
                 external_checks=outside,local_filters=flags,passes_local_sensitivity=all(flags.values()),

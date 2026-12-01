@@ -31,3 +31,13 @@ CI generates versioned report/manifest from tracked and regenerated
 parent inputs. Reproduce with python cad/test_elbow_web_relocation.py
 and python cad/elbow_web_relocation.py --report results/cad_elbow_web_relocation.json
 --manifest results/cad_elbow_web_relocation_manifest.json (one command).
+
+## Review follow-up v2
+
+All four flange-to-span entry interfaces remain OPEN per candidate; their
+ideal 0.75 mm gap is 2.25 mm below the separate external 3 mm target.
+The side target margin is zero at 0.75 mm for both wrap and entry under
+the hypothetical debit. The local pass explicitly excludes external
+clearance. Full station/edge/pair sets and connection areas are tested.
+See [ELBOW_TORQUE_INTERFACES.md](ELBOW_TORQUE_INTERFACES.md) for conditional
+traction demand, not an allowable or fastening approval.

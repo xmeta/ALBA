@@ -8,6 +8,7 @@ import numpy as np
 from fore_insert_trade import report as regenerate_insert
 from envelope import ROOT,load_model
 from evidence_contract import digest,_compare
+from elbow_distal_loads import manifest as distal_manifest
 from transmission_evidence_ledger import read_json
 from drive_intake_traces import prepare,SETTINGS,split_linear_work
 from integrated_elbow import MOVES
@@ -31,7 +32,7 @@ def cycle(m,p,T,dwell,prepared,setting,D):
     drag=np.where(np.abs(relative)>MOTION_EPS,D*np.sign(relative),0.)
     tau=gross-balance+np.column_stack((-drag,drag))
     torque,speed,current,copper,mechanical,axis,bus,bus_current=electrical_power_series(m,tau,w,a)
-    dt=np.diff(times);duration=times[-1]
+    dt=np.diff(times);duration=float(times[-1])
     def mean(v):return np.sum(dt[:,None]*(v[:-1]+v[1:])/2,axis=0)/duration
     pos,neg=split_linear_work(bus,dt)
     peak=np.max(np.abs(torque),axis=0);rms=np.sqrt(mean(torque**2))
@@ -54,7 +55,9 @@ def cycle(m,p,T,dwell,prepared,setting,D):
 def report(m,insert,low,handoff,axial,web,seed,distal):
     _compare(regenerate_insert(low,handoff,axial,web,seed,m),insert,'insert parent')
     # The verified same-run handoff identifies the existing upper-link stock.
+    if handoff['distal_manifest']!=distal_manifest(distal):raise ValueError('distal manifest mismatch')
     upper={c['parent_case_id']:c['upper_mass_com_I'] for c in distal['cases']}
+    if len(upper)!=len(distal['cases']):raise ValueError('duplicate upper parent')
     rows=[]
     for c in insert['cases']:
         k=c['design_key']
@@ -75,7 +78,24 @@ def report(m,insert,low,handoff,axial,web,seed,distal):
             total_allocated_mass_kg=c['total_allocated_mass_kg'],cycles=cases))
     if len(rows)!=16 or any(len(x['cycles'])!=72 for x in rows):raise ValueError('focus population changed')
     flat=[b for c in rows for b in c['cycles']]
-    return dict(study_version=VERSION,insert_report_sha256=digest(insert),distal_report_sha256=digest(distal),
+    groups={}
+    for c in rows:
+        for b in c['cycles']:
+            k=(b['payload_kg'],b['setting_kg'],b['relative_drag_Nm'])
+            g=groups.setdefault(k,[]);g.append((c['case_id'],b))
+    summary=[]
+    for k,g in sorted(groups.items()):
+        def peak(field):
+            return max((max(b[field]) if isinstance(b[field],list) else b[field],cid,b['move']) for cid,b in g)
+        extrema={}
+        for field in ('motor_peak_abs_torque_Nm','motor_rms_torque_Nm','motor_peak_abs_phase_current_A',
+                      'bus_peak_source_W','bus_peak_regeneration_W','mean_positive_bus_power_W'):
+            value,cid,move=peak(field);extrema[field]=dict(value=value,case_id=cid,move=move)
+        summary.append(dict(payload_kg=k[0],setting_kg=k[1],relative_drag_Nm=k[2],cycle_count=len(g),
+            sampled_guard_pass_count=sum(b['model_sampled_peak_guard_at_min_bus'] for _,b in g),
+            rated_rms_reference_pass_count=sum(b['rated_torque_rms_reference_met'] for _,b in g),
+            extrema=extrema))
+    return dict(study_version=VERSION,summary=summary,insert_report_sha256=digest(insert),distal_report_sha256=digest(distal),
         case_count=len(rows),cycle_count=len(flat),sampled_model_guard_pass_count=sum(b['model_sampled_peak_guard_at_min_bus'] for b in flat),
         cases=rows,actual_qualified_ids=[],hardware_motion_authorized=False,physical_gates='OPEN',
         limitations=['16 focus leads only, not Pareto qualification. Same-run parent artifacts; upper stock unchanged.',

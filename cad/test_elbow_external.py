@@ -29,7 +29,17 @@ class ExternalTests(unittest.TestCase):
             self.assertEqual(len(c['pairs']),c['pair_count'])
             self.assertEqual(c['physical_gates'],'OPEN')
             self.assertEqual(c['unresolved_count'],len(c['unresolved_pairs']))
-            self.assertIn(['hub','remote_elbow_flange'],c['unresolved_pairs'])
+            expected={(a,'remote_elbow_flange') for a in names}
+            expected|={(a,b) for a in ('rim','web') for b in ('remote_span-1','remote_span1')}
+            expected|={('shaft','upper_bridge'),('adapter' if c['mode']=='through_bore' else 'adapter_body','fore_bridge')}
+            self.assertEqual(set(map(tuple,c['unresolved_pairs'])),expected)
+            self.assertEqual(c['unresolved_count'],19 if c['mode']=='through_bore' else 20)
+            fixed={x for x in external if x.startswith(('primary','motor'))}
+            for p in c['pairs']:
+                q=p['pair'][1]
+                self.assertEqual(p['scope'],'COARSE_ELBOW_DRIVE_ENVELOPE' if q=='remote_elbow_flange' else 'EXTERNAL_PROXY')
+                self.assertEqual(p['method'],'invariant_axial_only' if q in fixed else 'rotation_invariant_disk_capsule')
+                self.assertEqual(p['lower_semantics'],'nonnegative_distance_lower_bound' if q in fixed else 'signed_enclosing_proxy_gap')
             self.assertEqual({tuple(x['pair']) for x in c['pairs'] if x['status']=='NOT_ESTABLISHED'},set(map(tuple,c['unresolved_pairs'])))
         self.assertEqual(manifest(self.r)['canonical_report_sha256'],digest(self.r))
 
@@ -54,5 +64,12 @@ class ExternalTests(unittest.TestCase):
                         actual=clearance(x,by[row['pair'][1]])
                         if row['method']=='invariant_axial_only':actual=max(0.,actual)
                         self.assertGreaterEqual(actual+1e-8,row['lower_mm'],row['pair'])
+                        if row['method']=='rotation_invariant_disk_capsule':self.assertAlmostEqual(actual,row['lower_mm'],places=8)
+
+    def test_unknown_motion_group(self):
+        from envelope import Part
+        a=Part('a','annular_upper',(0.,0.),(0.,0.),1.,0.,1.)
+        q=Part('q','new_axis',(4.,0.),(4.,0.),1.,0.,1.)
+        with self.assertRaises(ValueError):pair_screen(a,q)
 
 if __name__=='__main__':unittest.main()

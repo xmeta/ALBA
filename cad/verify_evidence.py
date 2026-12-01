@@ -90,5 +90,12 @@ def main():
             a,b=(json.loads((t/f'external-{label}{suffix}').read_text()) for label in ('tracked','regenerated'))
             if a!=b:raise AssertionError('external evidence mismatch '+suffix)
             print('PASS derived external evidence: '+suffix)
+        for source,label in ((ROOT/'results','tracked'),(t/'results','regenerated')):
+            run('cad/elbow_drive_interfaces.py','--evidence-dir',source,
+                '--report',t/f'drive-{label}.json','--manifest',t/f'drive-{label}-manifest.json')
+        for suffix in ('.json','-manifest.json'):
+            a,b=(json.loads((t/f'drive-{label}{suffix}').read_text()) for label in ('tracked','regenerated'))
+            if a!=b:raise AssertionError('drive interface evidence mismatch '+suffix)
+            print('PASS derived drive interface evidence: '+suffix)
 
 if __name__=='__main__': main()

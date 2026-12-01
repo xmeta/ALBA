@@ -13,9 +13,10 @@ from integrated_elbow import box_proxy
 from elbow_adapter_relief import report as relief_report,manifest as relief_manifest
 from evidence_contract import digest,_read
 
-VERSION='alba-relief-external-envelope-v1'
+VERSION='alba-relief-external-envelope-v2'
 TARGET_MM=3.
 FIXED={'primary1','primary2','motor1','motor2'}
+ROTATION_INVARIANT={'upper','fore','remote_end','remote_span','upper_attachment','fore_attachment'}
 
 def disk(a,E):
     return Part(a['name'],'annular_'+a['owner'],(E,0.),(E,0.),a['ro'],
@@ -27,16 +28,20 @@ def pair_screen(a,q):
         # Across all shoulder angles only invariant axial lower bound.
         lower=max(0.,axial)
         method='invariant_axial_only'
-    else:
+        semantics='nonnegative_distance_lower_bound'
+    elif q.group in ROTATION_INVARIANT:
         # Both centres/axes either co-rotate or rotate around the circular
         # annulus centre. Radial gap is invariant over both joint angles.
         lower=clearance(a,q)
         method='rotation_invariant_disk_capsule'
+        semantics='signed_enclosing_proxy_gap'
+    else:
+        raise ValueError('unclassified external motion group: '+q.group)
     # The filled elbow flange intentionally encloses the coaxial assembly;
     # no internal bore or contact inference is possible from it.
     scope='COARSE_ELBOW_DRIVE_ENVELOPE' if q.name=='remote_elbow_flange' else 'EXTERNAL_PROXY'
     return dict(pair=[a.name,q.name],method=method,scope=scope,
-                lower_mm=lower,status='PROXY_GAP_AT_LEAST_3MM' if lower>=TARGET_MM else 'NOT_ESTABLISHED')
+                lower_mm=lower,lower_semantics=semantics,status='PROXY_GAP_AT_LEAST_3MM' if lower>=TARGET_MM else 'NOT_ESTABLISHED')
 
 def evaluate(m,c,seed):
     if c['bearing']!=seed['design_key']['bearing'] or c['design_key']['parent_concept_id']!=seed['concept_id']:

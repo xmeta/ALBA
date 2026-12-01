@@ -26,3 +26,11 @@ from tracked and regenerated inputs in CI.
 Reproduce with python cad/test_elbow_external.py and
 python cad/elbow_external.py --report results/cad_elbow_external.json
 --manifest results/cad_elbow_external_manifest.json (one command).
+
+## Review follow-up v2
+
+Unknown motion groups fail closed. `lower_semantics` distinguishes the
+nonnegative axial distance bound from the signed enclosing proxy gap.
+The exact 19/20 unresolved pair sets and invariant equalities are regression
+checked. A subsequent refinement retains all original unresolved pairs as
+an audit trail; see [ELBOW_DRIVE_INTERFACES.md](ELBOW_DRIVE_INTERFACES.md).

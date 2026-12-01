@@ -94,12 +94,17 @@ def retained(m):
     return out
 
 
-def resultant_peak(m,p,T,move):
-    q,w,a=trajectory(T,move);u=np.stack([np.cos(q),np.sin(q)],axis=-1);v=np.stack([-np.sin(q),np.cos(q)],axis=-1)
+def resultant_series(m,p,q,w,a):
+    """Ideal signed planar distal support force in absolute-angle coordinates."""
+    u=np.stack([np.cos(q),np.sin(q)],axis=-1);v=np.stack([-np.sin(q),np.cos(q)],axis=-1)
     acc=-w[...,None]**2*u+a[...,None]*v
     arm=m.arm;mt=p+arm.tool_mass;mass=arm.m2+mt
     force=mass*np.array([0.,-9.81])-mass*arm.L1*acc[:,0,:]-(arm.m2*arm.c2+mt*arm.L2)*acc[:,1,:]
-    return float(np.max(np.linalg.norm(force,axis=1)))
+    return force
+
+
+def resultant_peak(m,p,T,move):
+    return float(np.max(np.linalg.norm(resultant_series(m,p,*trajectory(T,move)),axis=1)))
 
 
 def box_proxy(b,E,q2=0.):
@@ -137,7 +142,13 @@ def gap_screen(m,boxes,offset):
                 r=certify(lambda a:clearance(at(p,a),at(q,a)),moving_radius(moving,(E,0)),axial)
             rows.append(dict(pair=p.name+' / '+q.name,**r))
     status='VIOLATION_SAMPLE' if any(x['status']=='VIOLATION_SAMPLE' for x in rows) else 'UNPROVEN' if any(x['status']=='UNPROVEN' for x in rows) else 'PROVEN_PROXY'
-    return dict(status=status,pairs=rows,added_pair_count=len(rows),old_pair_lower_mm=pair_lower_bounds(m,layout)[0]['lower_bound_mm'],lower_mm=min(x['lower_mm'] for x in rows))
+    old_lower=pair_lower_bounds(m,layout)[0]['lower_bound_mm']
+    added_lower=min(x['lower_mm'] for x in rows)
+    return dict(status=status,pairs=rows,added_pair_count=len(rows),
+                old_pair_lower_mm=old_lower,added_stock_lower_mm=added_lower,
+                combined_represented_lower_mm=min(old_lower,added_lower),
+                old_hypothetical_debit_mm=1.,added_stock_hypothetical_debit_mm=0.,
+                old_after_hypothetical_debit_mm=old_lower-1.)
 
 
 def report(m,evidence_dir):
@@ -168,7 +179,7 @@ def report(m,evidence_dir):
         out.append(dict(concept_id='attachment-'+digest(concept_key),concept_key=concept_key,parent_id=parent,parent_source_sha256=provenance[kind]['canonical_snapshot_sha256'],design_key=key,
                         attachment_boxes=boxes,mass_ledger=rows,whole_arm_allocated_mass_kg=a[0]+b[0],upper_mass_com_I=a,fore_mass_com_I=b,
                         local_parent_mass_kg=c['subtotal_kg'],attachment_stock_mass_kg=sum(x['mass_kg'] for x in boxes),benchmarks=bench,
-                        proof_plus_sampled_force_at_fore_lane_only=dict(peak_sampled_distal_force_N=f,ratio=ratio,unnotched_root_stress_MPa=stress),
+                        proof_plus_sampled_force_at_fore_lane_only=dict(peak_sampled_distal_force_N=f,root_bending_moment_Nm=M,ratio=ratio,unnotched_root_stress_MPa=stress),
                         clearance=gap_screen(m,boxes,offset),complete_machine_cost_JPY=None,physical_gates='OPEN'))
     return dict(status='ATTACHMENT_CONCEPT_ONLY_OPEN',comparison_contract=VERSION,guard_configuration=guard_configuration(m),candidates=out,
                 limitations=['Three selected seed concepts, not full search or a Pareto front. Old annular allocations plus rectangular stock; holes, fasteners, actual mating geometry and real ownership omitted. Volume overlaps at intended interfaces not subtracted; mass is an allocation, not a CAD lower bound.',

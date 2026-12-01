@@ -1,0 +1,1562 @@
+{
+  "status": "CONCEPT_SCREEN_ONLY_OPEN",
+  "threshold_mm": 3.0,
+  "debit_mm": 1.0,
+  "scope": "All real angles for enumerated proxy pairs only; no claim for omitted parts or actual tolerances. Elbow load and EI are separate preliminary screens.",
+  "variants": [
+    {
+      "name": "baseline_offset",
+      "layout": {
+        "spar_offset_mm": 18.0,
+        "spar_trim_mm": 48.0,
+        "forearm_z_mm": 35.0
+      },
+      "pair_count": 85,
+      "continuous_proxy_lower_bound_mm": 2.6499349916882124,
+      "gap_after_1mm_debit_mm": 1.6499349916882124,
+      "meets_proxy_target_with_debit": false,
+      "pairs": [
+        {
+          "pair": "remote_elbow_flange / upper-1",
+          "lower_bound_mm": 2.6499349916882124,
+          "method": "common rigid rotation"
+        },
+        {
+          "pair": "remote_elbow_flange / upper1",
+          "lower_bound_mm": 2.6499349916882124,
+          "method": "common rigid rotation"
+        },
+        {
+          "pair": "remote_shoulder_flange / upper-1",
+          "lower_bound_mm": 2.6499349916882124,
+          "method": "common rigid rotation"
+        },
+        {
+          "pair": "remote_shoulder_flange / upper1",
+          "lower_bound_mm": 2.6499349916882124,
+          "method": "common rigid rotation"
+        },
+        {
+          "pair": "remote_span-1 / upper-1",
+          "lower_bound_mm": 3.4140874802169723,
+          "method": "common rigid rotation"
+        },
+        {
+          "pair": "remote_span1 / upper1",
+          "lower_bound_mm": 3.4140874802169723,
+          "method": "common rigid rotation"
+        },
+        {
+          "pair": "fore-1 / remote_elbow_flange",
+          "lower_bound_mm": 9.5,
+          "method": "invariant axial lower bound"
+        },
+        {
+          "pair": "fore-1 / remote_shoulder_flange",
+          "lower_bound_mm": 9.5,
+          "method": "invariant axial lower bound"
+        },
+        {
+          "pair": "fore1 / remote_elbow_flange",
+          "lower_bound_mm": 9.5,
+          "method": "invariant axial lower bound"
+        },
+        {
+          "pair": "fore1 / remote_shoulder_flange",
+          "lower_bound_mm": 9.5,
+          "method": "invariant axial lower bound"
+        },
+        {
+          "pair": "motor2 / primary1_output",
+          "lower_bound_mm": 10.0,
+          "method": "fixed invariant"
+        },
+        {
+          "pair": "fore-1 / remote_span-1",
+          "lower_bound_mm": 13.5,
+          "method": "invariant axial lower bound"
+        },
+        {
+          "pair": "fore-1 / remote_span1",
+          "lower_bound_mm": 13.5,
+          "method": "invariant axial lower bound"
+        },
+        {
+          "pair": "fore1 / remote_span-1",
+          "lower_bound_mm": 13.5,
+          "method": "invariant axial lower bound"
+        },
+        {
+          "pair": "fore1 / remote_span1",
+          "lower_bound_mm": 13.5,
+          "method": "invariant axial lower bound"
+        },
+        {
+          "pair": "fore-1 / upper-1",
+          "lower_bound_mm": 16.0,
+          "method": "invariant axial lower bound"
+        },
+        {
+          "pair": "fore-1 / upper1",
+          "lower_bound_mm": 16.0,
+          "method": "invariant axial lower bound"
+        },
+        {
+          "pair": "fore1 / upper-1",
+          "lower_bound_mm": 16.0,
+          "method": "invariant axial lower bound"
+        },
+        {
+          "pair": "fore1 / upper1",
+          "lower_bound_mm": 16.0,
+          "method": "invariant axial lower bound"
+        },
+        {
+          "pair": "primary2_input / upper-1",
+          "lower_bound_mm": 38.5,
+          "method": "invariant axial lower bound"
+        },
+        {
+          "pair": "primary2_input / upper1",
+          "lower_bound_mm": 38.5,
+          "method": "invariant axial lower bound"
+        },
+        {
+          "pair": "primary2_output / upper-1",
+          "lower_bound_mm": 38.5,
+          "method": "invariant axial lower bound"
+        },
+        {
+          "pair": "primary2_output / upper1",
+          "lower_bound_mm": 38.5,
+          "method": "invariant axial lower bound"
+        },
+        {
+          "pair": "remote_span-1 / upper1",
+          "lower_bound_mm": 39.41408748021697,
+          "method": "common rigid rotation"
+        },
+        {
+          "pair": "remote_span1 / upper-1",
+          "lower_bound_mm": 39.41408748021697,
+          "method": "common rigid rotation"
+        },
+        {
+          "pair": "motor2 / primary1_span1",
+          "lower_bound_mm": 39.609767858212486,
+          "method": "fixed invariant"
+        },
+        {
+          "pair": "primary1_output / primary2_output",
+          "lower_bound_mm": 42.0,
+          "method": "fixed invariant"
+        },
+        {
+          "pair": "primary2_span-1 / upper-1",
+          "lower_bound_mm": 42.5,
+          "method": "invariant axial lower bound"
+        },
+        {
+          "pair": "primary2_span-1 / upper1",
+          "lower_bound_mm": 42.5,
+          "method": "invariant axial lower bound"
+        },
+        {
+          "pair": "primary2_span1 / upper-1",
+          "lower_bound_mm": 42.5,
+          "method": "invariant axial lower bound"
+        },
+        {
+          "pair": "primary2_span1 / upper1",
+          "lower_bound_mm": 42.5,
+          "method": "invariant axial lower bound"
+        },
+        {
+          "pair": "primary1_output / primary2_input",
+          "lower_bound_mm": 43.26532835885789,
+          "method": "fixed invariant"
+        },
+        {
+          "pair": "primary1_input / primary2_output",
+          "lower_bound_mm": 44.970731091941936,
+          "method": "fixed invariant"
+        },
+        {
+          "pair": "primary1_output / primary2_span-1",
+          "lower_bound_mm": 46.0,
+          "method": "fixed invariant"
+        },
+        {
+          "pair": "primary1_output / primary2_span1",
+          "lower_bound_mm": 46.0,
+          "method": "fixed invariant"
+        },
+        {
+          "pair": "primary1_span-1 / primary2_output",
+          "lower_bound_mm": 46.2432219461165,
+          "method": "fixed invariant"
+        },
+        {
+          "pair": "primary1_span1 / primary2_output",
+          "lower_bound_mm": 46.2432219461165,
+          "method": "fixed invariant"
+        },
+        {
+          "pair": "primary1_span1 / primary2_span-1",
+          "lower_bound_mm": 50.052840839032335,
+          "method": "fixed invariant"
+        },
+        {
+          "pair": "primary1_input / primary2_span-1",
+          "lower_bound_mm": 67.69546237095034,
+          "method": "fixed invariant"
+        },
+        {
+          "pair": "fore-1 / primary2_input",
+          "lower_bound_mm": 74.5,
+          "method": "invariant axial lower bound"
+        },
+        {
+          "pair": "fore-1 / primary2_output",
+          "lower_bound_mm": 74.5,
+          "method": "invariant axial lower bound"
+        },
+        {
+          "pair": "fore1 / primary2_input",
+          "lower_bound_mm": 74.5,
+          "method": "invariant axial lower bound"
+        },
+        {
+          "pair": "fore1 / primary2_output",
+          "lower_bound_mm": 74.5,
+          "method": "invariant axial lower bound"
+        },
+        {
+          "pair": "motor2 / upper-1",
+          "lower_bound_mm": 75.5,
+          "method": "invariant axial lower bound"
+        },
+        {
+          "pair": "motor2 / upper1",
+          "lower_bound_mm": 75.5,
+          "method": "invariant axial lower bound"
+        },
+        {
+          "pair": "fore-1 / primary2_span-1",
+          "lower_bound_mm": 78.5,
+          "method": "invariant axial lower bound"
+        },
+        {
+          "pair": "fore-1 / primary2_span1",
+          "lower_bound_mm": 78.5,
+          "method": "invariant axial lower bound"
+        },
+        {
+          "pair": "fore1 / primary2_span-1",
+          "lower_bound_mm": 78.5,
+          "method": "invariant axial lower bound"
+        },
+        {
+          "pair": "fore1 / primary2_span1",
+          "lower_bound_mm": 78.5,
+          "method": "invariant axial lower bound"
+        },
+        {
+          "pair": "primary1_span1 / primary2_input",
+          "lower_bound_mm": 78.59705740090698,
+          "method": "fixed invariant"
+        },
+        {
+          "pair": "motor1 / primary2_output",
+          "lower_bound_mm": 79.0,
+          "method": "fixed invariant"
+        },
+        {
+          "pair": "motor1 / primary2_span-1",
+          "lower_bound_mm": 86.12484305824867,
+          "method": "fixed invariant"
+        },
+        {
+          "pair": "motor1 / motor2",
+          "lower_bound_mm": 94.66495932057335,
+          "method": "fixed invariant"
+        },
+        {
+          "pair": "primary1_span-1 / primary2_span-1",
+          "lower_bound_mm": 100.0800756101562,
+          "method": "fixed invariant"
+        },
+        {
+          "pair": "primary1_span1 / primary2_span1",
+          "lower_bound_mm": 108.82678739843932,
+          "method": "fixed invariant"
+        },
+        {
+          "pair": "motor2 / primary1_input",
+          "lower_bound_mm": 109.30846079681636,
+          "method": "fixed invariant"
+        },
+        {
+          "pair": "primary1_span-1 / primary2_span1",
+          "lower_bound_mm": 109.33219033089628,
+          "method": "fixed invariant"
+        },
+        {
+          "pair": "fore-1 / motor2",
+          "lower_bound_mm": 111.5,
+          "method": "invariant axial lower bound"
+        },
+        {
+          "pair": "fore1 / motor2",
+          "lower_bound_mm": 111.5,
+          "method": "invariant axial lower bound"
+        },
+        {
+          "pair": "primary1_input / upper-1",
+          "lower_bound_mm": 113.5,
+          "method": "invariant axial lower bound"
+        },
+        {
+          "pair": "primary1_input / upper1",
+          "lower_bound_mm": 113.5,
+          "method": "invariant axial lower bound"
+        },
+        {
+          "pair": "primary1_output / upper-1",
+          "lower_bound_mm": 113.5,
+          "method": "invariant axial lower bound"
+        },
+        {
+          "pair": "primary1_output / upper1",
+          "lower_bound_mm": 113.5,
+          "method": "invariant axial lower bound"
+        },
+        {
+          "pair": "primary1_span-1 / upper-1",
+          "lower_bound_mm": 117.5,
+          "method": "invariant axial lower bound"
+        },
+        {
+          "pair": "primary1_span-1 / upper1",
+          "lower_bound_mm": 117.5,
+          "method": "invariant axial lower bound"
+        },
+        {
+          "pair": "primary1_span1 / upper-1",
+          "lower_bound_mm": 117.5,
+          "method": "invariant axial lower bound"
+        },
+        {
+          "pair": "primary1_span1 / upper1",
+          "lower_bound_mm": 117.5,
+          "method": "invariant axial lower bound"
+        },
+        {
+          "pair": "motor2 / primary1_span-1",
+          "lower_bound_mm": 127.64014010414331,
+          "method": "fixed invariant"
+        },
+        {
+          "pair": "motor1 / primary2_input",
+          "lower_bound_mm": 134.49661557737852,
+          "method": "fixed invariant"
+        },
+        {
+          "pair": "motor1 / primary2_span1",
+          "lower_bound_mm": 136.19962259030976,
+          "method": "fixed invariant"
+        },
+        {
+          "pair": "primary1_input / primary2_input",
+          "lower_bound_mm": 141.88560029957793,
+          "method": "fixed invariant"
+        },
+        {
+          "pair": "primary1_input / primary2_span1",
+          "lower_bound_mm": 142.30428213576053,
+          "method": "fixed invariant"
+        },
+        {
+          "pair": "fore-1 / primary1_input",
+          "lower_bound_mm": 149.5,
+          "method": "invariant axial lower bound"
+        },
+        {
+          "pair": "fore-1 / primary1_output",
+          "lower_bound_mm": 149.5,
+          "method": "invariant axial lower bound"
+        },
+        {
+          "pair": "fore1 / primary1_input",
+          "lower_bound_mm": 149.5,
+          "method": "invariant axial lower bound"
+        },
+        {
+          "pair": "fore1 / primary1_output",
+          "lower_bound_mm": 149.5,
+          "method": "invariant axial lower bound"
+        },
+        {
+          "pair": "motor1 / upper-1",
+          "lower_bound_mm": 150.5,
+          "method": "invariant axial lower bound"
+        },
+        {
+          "pair": "motor1 / upper1",
+          "lower_bound_mm": 150.5,
+          "method": "invariant axial lower bound"
+        },
+        {
+          "pair": "fore-1 / primary1_span-1",
+          "lower_bound_mm": 153.5,
+          "method": "invariant axial lower bound"
+        },
+        {
+          "pair": "fore-1 / primary1_span1",
+          "lower_bound_mm": 153.5,
+          "method": "invariant axial lower bound"
+        },
+        {
+          "pair": "fore1 / primary1_span-1",
+          "lower_bound_mm": 153.5,
+          "method": "invariant axial lower bound"
+        },
+        {
+          "pair": "fore1 / primary1_span1",
+          "lower_bound_mm": 153.5,
+          "method": "invariant axial lower bound"
+        },
+        {
+          "pair": "primary1_span-1 / primary2_input",
+          "lower_bound_mm": 160.28916776524798,
+          "method": "fixed invariant"
+        },
+        {
+          "pair": "fore-1 / motor1",
+          "lower_bound_mm": 186.5,
+          "method": "invariant axial lower bound"
+        },
+        {
+          "pair": "fore1 / motor1",
+          "lower_bound_mm": 186.5,
+          "method": "invariant axial lower bound"
+        }
+      ],
+      "bending": {
+        "ideal_EI_Nm2": 4408.125731884515,
+        "relative_to_nominal": 1.0,
+        "proxy_centerline_span_mm": 144.0
+      },
+      "elbow": [
+        {
+          "payload_kg": 3.0,
+          "move_s": 0.5,
+          "bearing_spacing_mm": 20.0,
+          "sampled_fore_resultant_peak_N": 68.70025097621946,
+          "sampled_offset_moment_peak_Nm": 2.4045087841676813,
+          "static_offset_moment_Nm": 1.1639565000000003,
+          "independent_proof_plus_sampled_bound_N": [
+            1085.8753137202743,
+            1154.5755646964938
+          ]
+        },
+        {
+          "payload_kg": 3.0,
+          "move_s": 0.5,
+          "bearing_spacing_mm": 30.0,
+          "sampled_fore_resultant_peak_N": 68.70025097621946,
+          "sampled_offset_moment_peak_Nm": 2.4045087841676813,
+          "static_offset_moment_Nm": 1.1639565000000003,
+          "independent_proof_plus_sampled_bound_N": [
+            1045.8001673174797,
+            1114.500418293699
+          ]
+        },
+        {
+          "payload_kg": 3.0,
+          "move_s": 0.5,
+          "bearing_spacing_mm": 40.0,
+          "sampled_fore_resultant_peak_N": 68.70025097621946,
+          "sampled_offset_moment_peak_Nm": 2.4045087841676813,
+          "static_offset_moment_Nm": 1.1639565000000003,
+          "independent_proof_plus_sampled_bound_N": [
+            1025.7625941160823,
+            1094.4628450923017
+          ]
+        },
+        {
+          "payload_kg": 5.0,
+          "move_s": 0.65,
+          "bearing_spacing_mm": 20.0,
+          "sampled_fore_resultant_peak_N": 86.34563948850698,
+          "sampled_offset_moment_peak_Nm": 3.0220973820977446,
+          "static_offset_moment_Nm": 1.8506565000000001,
+          "independent_proof_plus_sampled_bound_N": [
+            1107.9320493606338,
+            1194.2776888491408
+          ]
+        },
+        {
+          "payload_kg": 5.0,
+          "move_s": 0.65,
+          "bearing_spacing_mm": 30.0,
+          "sampled_fore_resultant_peak_N": 86.34563948850698,
+          "sampled_offset_moment_peak_Nm": 3.0220973820977446,
+          "static_offset_moment_Nm": 1.8506565000000001,
+          "independent_proof_plus_sampled_bound_N": [
+            1057.5637596590047,
+            1143.9093991475115
+          ]
+        },
+        {
+          "payload_kg": 5.0,
+          "move_s": 0.65,
+          "bearing_spacing_mm": 40.0,
+          "sampled_fore_resultant_peak_N": 86.34563948850698,
+          "sampled_offset_moment_peak_Nm": 3.0220973820977446,
+          "static_offset_moment_Nm": 1.8506565000000001,
+          "independent_proof_plus_sampled_bound_N": [
+            1032.3796148081901,
+            1118.7252542966971
+          ]
+        }
+      ]
+    },
+    {
+      "name": "trim_only",
+      "layout": {
+        "spar_offset_mm": 18.0,
+        "spar_trim_mm": 51.0,
+        "forearm_z_mm": 35.0
+      },
+      "pair_count": 85,
+      "continuous_proxy_lower_bound_mm": 3.4140874802169723,
+      "gap_after_1mm_debit_mm": 2.4140874802169723,
+      "meets_proxy_target_with_debit": false,
+      "pairs": [
+        {
+          "pair": "remote_span-1 / upper-1",
+          "lower_bound_mm": 3.4140874802169723,
+          "method": "common rigid rotation"
+        },
+        {
+          "pair": "remote_span1 / upper1",
+          "lower_bound_mm": 3.4140874802169723,
+          "method": "common rigid rotation"
+        },
+        {
+          "pair": "remote_elbow_flange / upper-1",
+          "lower_bound_mm": 5.469181651742865,
+          "method": "common rigid rotation"
+        },
+        {
+          "pair": "remote_elbow_flange / upper1",
+          "lower_bound_mm": 5.469181651742865,
+          "method": "common rigid rotation"
+        },
+        {
+          "pair": "remote_shoulder_flange / upper-1",
+          "lower_bound_mm": 5.469181651742865,
+          "method": "common rigid rotation"
+        },
+        {
+          "pair": "remote_shoulder_flange / upper1",
+          "lower_bound_mm": 5.469181651742865,
+          "method": "common rigid rotation"
+        },
+        {
+          "pair": "fore-1 / remote_elbow_flange",
+          "lower_bound_mm": 9.5,
+          "method": "invariant axial lower bound"
+        },
+        {
+          "pair": "fore-1 / remote_shoulder_flange",
+          "lower_bound_mm": 9.5,
+          "method": "invariant axial lower bound"
+        },
+        {
+          "pair": "fore1 / remote_elbow_flange",
+          "lower_bound_mm": 9.5,
+          "method": "invariant axial lower bound"
+        },
+        {
+          "pair": "fore1 / remote_shoulder_flange",
+          "lower_bound_mm": 9.5,
+          "method": "invariant axial lower bound"
+        },
+        {
+          "pair": "motor2 / primary1_output",
+          "lower_bound_mm": 10.0,
+          "method": "fixed invariant"
+        },
+        {
+          "pair": "fore-1 / remote_span-1",
+          "lower_bound_mm": 13.5,
+          "method": "invariant axial lower bound"
+        },
+        {
+          "pair": "fore-1 / remote_span1",
+          "lower_bound_mm": 13.5,
+          "method": "invariant axial lower bound"
+        },
+        {
+          "pair": "fore1 / remote_span-1",
+          "lower_bound_mm": 13.5,
+          "method": "invariant axial lower bound"
+        },
+        {
+          "pair": "fore1 / remote_span1",
+          "lower_bound_mm": 13.5,
+          "method": "invariant axial lower bound"
+        },
+        {
+          "pair": "fore-1 / upper-1",
+          "lower_bound_mm": 16.0,
+          "method": "invariant axial lower bound"
+        },
+        {
+          "pair": "fore-1 / upper1",
+          "lower_bound_mm": 16.0,
+          "method": "invariant axial lower bound"
+        },
+        {
+          "pair": "fore1 / upper-1",
+          "lower_bound_mm": 16.0,
+          "method": "invariant axial lower bound"
+        },
+        {
+          "pair": "fore1 / upper1",
+          "lower_bound_mm": 16.0,
+          "method": "invariant axial lower bound"
+        },
+        {
+          "pair": "primary2_input / upper-1",
+          "lower_bound_mm": 38.5,
+          "method": "invariant axial lower bound"
+        },
+        {
+          "pair": "primary2_input / upper1",
+          "lower_bound_mm": 38.5,
+          "method": "invariant axial lower bound"
+        },
+        {
+          "pair": "primary2_output / upper-1",
+          "lower_bound_mm": 38.5,
+          "method": "invariant axial lower bound"
+        },
+        {
+          "pair": "primary2_output / upper1",
+          "lower_bound_mm": 38.5,
+          "method": "invariant axial lower bound"
+        },
+        {
+          "pair": "remote_span-1 / upper1",
+          "lower_bound_mm": 39.41408748021697,
+          "method": "common rigid rotation"
+        },
+        {
+          "pair": "remote_span1 / upper-1",
+          "lower_bound_mm": 39.41408748021697,
+          "method": "common rigid rotation"
+        },
+        {
+          "pair": "motor2 / primary1_span1",
+          "lower_bound_mm": 39.609767858212486,
+          "method": "fixed invariant"
+        },
+        {
+          "pair": "primary1_output / primary2_output",
+          "lower_bound_mm": 42.0,
+          "method": "fixed invariant"
+        },
+        {
+          "pair": "primary2_span-1 / upper-1",
+          "lower_bound_mm": 42.5,
+          "method": "invariant axial lower bound"
+        },
+        {
+          "pair": "primary2_span-1 / upper1",
+          "lower_bound_mm": 42.5,
+          "method": "invariant axial lower bound"
+        },
+        {
+          "pair": "primary2_span1 / upper-1",
+          "lower_bound_mm": 42.5,
+          "method": "invariant axial lower bound"
+        },
+        {
+          "pair": "primary2_span1 / upper1",
+          "lower_bound_mm": 42.5,
+          "method": "invariant axial lower bound"
+        },
+        {
+          "pair": "primary1_output / primary2_input",
+          "lower_bound_mm": 43.26532835885789,
+          "method": "fixed invariant"
+        },
+        {
+          "pair": "primary1_input / primary2_output",
+          "lower_bound_mm": 44.970731091941936,
+          "method": "fixed invariant"
+        },
+        {
+          "pair": "primary1_output / primary2_span-1",
+          "lower_bound_mm": 46.0,
+          "method": "fixed invariant"
+        },
+        {
+          "pair": "primary1_output / primary2_span1",
+          "lower_bound_mm": 46.0,
+          "method": "fixed invariant"
+        },
+        {
+          "pair": "primary1_span-1 / primary2_output",
+          "lower_bound_mm": 46.2432219461165,
+          "method": "fixed invariant"
+        },
+        {
+          "pair": "primary1_span1 / primary2_output",
+          "lower_bound_mm": 46.2432219461165,
+          "method": "fixed invariant"
+        },
+        {
+          "pair": "primary1_span1 / primary2_span-1",
+          "lower_bound_mm": 50.052840839032335,
+          "method": "fixed invariant"
+        },
+        {
+          "pair": "primary1_input / primary2_span-1",
+          "lower_bound_mm": 67.69546237095034,
+          "method": "fixed invariant"
+        },
+        {
+          "pair": "fore-1 / primary2_input",
+          "lower_bound_mm": 74.5,
+          "method": "invariant axial lower bound"
+        },
+        {
+          "pair": "fore-1 / primary2_output",
+          "lower_bound_mm": 74.5,
+          "method": "invariant axial lower bound"
+        },
+        {
+          "pair": "fore1 / primary2_input",
+          "lower_bound_mm": 74.5,
+          "method": "invariant axial lower bound"
+        },
+        {
+          "pair": "fore1 / primary2_output",
+          "lower_bound_mm": 74.5,
+          "method": "invariant axial lower bound"
+        },
+        {
+          "pair": "motor2 / upper-1",
+          "lower_bound_mm": 75.5,
+          "method": "invariant axial lower bound"
+        },
+        {
+          "pair": "motor2 / upper1",
+          "lower_bound_mm": 75.5,
+          "method": "invariant axial lower bound"
+        },
+        {
+          "pair": "fore-1 / primary2_span-1",
+          "lower_bound_mm": 78.5,
+          "method": "invariant axial lower bound"
+        },
+        {
+          "pair": "fore-1 / primary2_span1",
+          "lower_bound_mm": 78.5,
+          "method": "invariant axial lower bound"
+        },
+        {
+          "pair": "fore1 / primary2_span-1",
+          "lower_bound_mm": 78.5,
+          "method": "invariant axial lower bound"
+        },
+        {
+          "pair": "fore1 / primary2_span1",
+          "lower_bound_mm": 78.5,
+          "method": "invariant axial lower bound"
+        },
+        {
+          "pair": "primary1_span1 / primary2_input",
+          "lower_bound_mm": 78.59705740090698,
+          "method": "fixed invariant"
+        },
+        {
+          "pair": "motor1 / primary2_output",
+          "lower_bound_mm": 79.0,
+          "method": "fixed invariant"
+        },
+        {
+          "pair": "motor1 / primary2_span-1",
+          "lower_bound_mm": 86.12484305824867,
+          "method": "fixed invariant"
+        },
+        {
+          "pair": "motor1 / motor2",
+          "lower_bound_mm": 94.66495932057335,
+          "method": "fixed invariant"
+        },
+        {
+          "pair": "primary1_span-1 / primary2_span-1",
+          "lower_bound_mm": 100.0800756101562,
+          "method": "fixed invariant"
+        },
+        {
+          "pair": "primary1_span1 / primary2_span1",
+          "lower_bound_mm": 108.82678739843932,
+          "method": "fixed invariant"
+        },
+        {
+          "pair": "motor2 / primary1_input",
+          "lower_bound_mm": 109.30846079681636,
+          "method": "fixed invariant"
+        },
+        {
+          "pair": "primary1_span-1 / primary2_span1",
+          "lower_bound_mm": 109.33219033089628,
+          "method": "fixed invariant"
+        },
+        {
+          "pair": "fore-1 / motor2",
+          "lower_bound_mm": 111.5,
+          "method": "invariant axial lower bound"
+        },
+        {
+          "pair": "fore1 / motor2",
+          "lower_bound_mm": 111.5,
+          "method": "invariant axial lower bound"
+        },
+        {
+          "pair": "primary1_input / upper-1",
+          "lower_bound_mm": 113.5,
+          "method": "invariant axial lower bound"
+        },
+        {
+          "pair": "primary1_input / upper1",
+          "lower_bound_mm": 113.5,
+          "method": "invariant axial lower bound"
+        },
+        {
+          "pair": "primary1_output / upper-1",
+          "lower_bound_mm": 113.5,
+          "method": "invariant axial lower bound"
+        },
+        {
+          "pair": "primary1_output / upper1",
+          "lower_bound_mm": 113.5,
+          "method": "invariant axial lower bound"
+        },
+        {
+          "pair": "primary1_span-1 / upper-1",
+          "lower_bound_mm": 117.5,
+          "method": "invariant axial lower bound"
+        },
+        {
+          "pair": "primary1_span-1 / upper1",
+          "lower_bound_mm": 117.5,
+          "method": "invariant axial lower bound"
+        },
+        {
+          "pair": "primary1_span1 / upper-1",
+          "lower_bound_mm": 117.5,
+          "method": "invariant axial lower bound"
+        },
+        {
+          "pair": "primary1_span1 / upper1",
+          "lower_bound_mm": 117.5,
+          "method": "invariant axial lower bound"
+        },
+        {
+          "pair": "motor2 / primary1_span-1",
+          "lower_bound_mm": 127.64014010414331,
+          "method": "fixed invariant"
+        },
+        {
+          "pair": "motor1 / primary2_input",
+          "lower_bound_mm": 134.49661557737852,
+          "method": "fixed invariant"
+        },
+        {
+          "pair": "motor1 / primary2_span1",
+          "lower_bound_mm": 136.19962259030976,
+          "method": "fixed invariant"
+        },
+        {
+          "pair": "primary1_input / primary2_input",
+          "lower_bound_mm": 141.88560029957793,
+          "method": "fixed invariant"
+        },
+        {
+          "pair": "primary1_input / primary2_span1",
+          "lower_bound_mm": 142.30428213576053,
+          "method": "fixed invariant"
+        },
+        {
+          "pair": "fore-1 / primary1_input",
+          "lower_bound_mm": 149.5,
+          "method": "invariant axial lower bound"
+        },
+        {
+          "pair": "fore-1 / primary1_output",
+          "lower_bound_mm": 149.5,
+          "method": "invariant axial lower bound"
+        },
+        {
+          "pair": "fore1 / primary1_input",
+          "lower_bound_mm": 149.5,
+          "method": "invariant axial lower bound"
+        },
+        {
+          "pair": "fore1 / primary1_output",
+          "lower_bound_mm": 149.5,
+          "method": "invariant axial lower bound"
+        },
+        {
+          "pair": "motor1 / upper-1",
+          "lower_bound_mm": 150.5,
+          "method": "invariant axial lower bound"
+        },
+        {
+          "pair": "motor1 / upper1",
+          "lower_bound_mm": 150.5,
+          "method": "invariant axial lower bound"
+        },
+        {
+          "pair": "fore-1 / primary1_span-1",
+          "lower_bound_mm": 153.5,
+          "method": "invariant axial lower bound"
+        },
+        {
+          "pair": "fore-1 / primary1_span1",
+          "lower_bound_mm": 153.5,
+          "method": "invariant axial lower bound"
+        },
+        {
+          "pair": "fore1 / primary1_span-1",
+          "lower_bound_mm": 153.5,
+          "method": "invariant axial lower bound"
+        },
+        {
+          "pair": "fore1 / primary1_span1",
+          "lower_bound_mm": 153.5,
+          "method": "invariant axial lower bound"
+        },
+        {
+          "pair": "primary1_span-1 / primary2_input",
+          "lower_bound_mm": 160.28916776524798,
+          "method": "fixed invariant"
+        },
+        {
+          "pair": "fore-1 / motor1",
+          "lower_bound_mm": 186.5,
+          "method": "invariant axial lower bound"
+        },
+        {
+          "pair": "fore1 / motor1",
+          "lower_bound_mm": 186.5,
+          "method": "invariant axial lower bound"
+        }
+      ],
+      "bending": {
+        "ideal_EI_Nm2": 4408.125731884515,
+        "relative_to_nominal": 1.0,
+        "proxy_centerline_span_mm": 138.0
+      },
+      "elbow": [
+        {
+          "payload_kg": 3.0,
+          "move_s": 0.5,
+          "bearing_spacing_mm": 20.0,
+          "sampled_fore_resultant_peak_N": 68.70025097621946,
+          "sampled_offset_moment_peak_Nm": 2.4045087841676813,
+          "static_offset_moment_Nm": 1.1639565000000003,
+          "independent_proof_plus_sampled_bound_N": [
+            1085.8753137202743,
+            1154.5755646964938
+          ]
+        },
+        {
+          "payload_kg": 3.0,
+          "move_s": 0.5,
+          "bearing_spacing_mm": 30.0,
+          "sampled_fore_resultant_peak_N": 68.70025097621946,
+          "sampled_offset_moment_peak_Nm": 2.4045087841676813,
+          "static_offset_moment_Nm": 1.1639565000000003,
+          "independent_proof_plus_sampled_bound_N": [
+            1045.8001673174797,
+            1114.500418293699
+          ]
+        },
+        {
+          "payload_kg": 3.0,
+          "move_s": 0.5,
+          "bearing_spacing_mm": 40.0,
+          "sampled_fore_resultant_peak_N": 68.70025097621946,
+          "sampled_offset_moment_peak_Nm": 2.4045087841676813,
+          "static_offset_moment_Nm": 1.1639565000000003,
+          "independent_proof_plus_sampled_bound_N": [
+            1025.7625941160823,
+            1094.4628450923017
+          ]
+        },
+        {
+          "payload_kg": 5.0,
+          "move_s": 0.65,
+          "bearing_spacing_mm": 20.0,
+          "sampled_fore_resultant_peak_N": 86.34563948850698,
+          "sampled_offset_moment_peak_Nm": 3.0220973820977446,
+          "static_offset_moment_Nm": 1.8506565000000001,
+          "independent_proof_plus_sampled_bound_N": [
+            1107.9320493606338,
+            1194.2776888491408
+          ]
+        },
+        {
+          "payload_kg": 5.0,
+          "move_s": 0.65,
+          "bearing_spacing_mm": 30.0,
+          "sampled_fore_resultant_peak_N": 86.34563948850698,
+          "sampled_offset_moment_peak_Nm": 3.0220973820977446,
+          "static_offset_moment_Nm": 1.8506565000000001,
+          "independent_proof_plus_sampled_bound_N": [
+            1057.5637596590047,
+            1143.9093991475115
+          ]
+        },
+        {
+          "payload_kg": 5.0,
+          "move_s": 0.65,
+          "bearing_spacing_mm": 40.0,
+          "sampled_fore_resultant_peak_N": 86.34563948850698,
+          "sampled_offset_moment_peak_Nm": 3.0220973820977446,
+          "static_offset_moment_Nm": 1.8506565000000001,
+          "independent_proof_plus_sampled_bound_N": [
+            1032.3796148081901,
+            1118.7252542966971
+          ]
+        }
+      ]
+    },
+    {
+      "name": "reduced_chord_and_offset",
+      "layout": {
+        "spar_offset_mm": 17.0,
+        "spar_trim_mm": 51.0,
+        "forearm_z_mm": 30.0
+      },
+      "pair_count": 85,
+      "continuous_proxy_lower_bound_mm": 4.414087480216972,
+      "gap_after_1mm_debit_mm": 3.4140874802169723,
+      "meets_proxy_target_with_debit": true,
+      "pairs": [
+        {
+          "pair": "remote_span-1 / upper-1",
+          "lower_bound_mm": 4.414087480216972,
+          "method": "common rigid rotation"
+        },
+        {
+          "pair": "remote_span1 / upper1",
+          "lower_bound_mm": 4.414087480216972,
+          "method": "common rigid rotation"
+        },
+        {
+          "pair": "fore-1 / remote_elbow_flange",
+          "lower_bound_mm": 4.5,
+          "method": "invariant axial lower bound"
+        },
+        {
+          "pair": "fore-1 / remote_shoulder_flange",
+          "lower_bound_mm": 4.5,
+          "method": "invariant axial lower bound"
+        },
+        {
+          "pair": "fore1 / remote_elbow_flange",
+          "lower_bound_mm": 4.5,
+          "method": "invariant axial lower bound"
+        },
+        {
+          "pair": "fore1 / remote_shoulder_flange",
+          "lower_bound_mm": 4.5,
+          "method": "invariant axial lower bound"
+        },
+        {
+          "pair": "remote_elbow_flange / upper-1",
+          "lower_bound_mm": 5.144632742645477,
+          "method": "common rigid rotation"
+        },
+        {
+          "pair": "remote_elbow_flange / upper1",
+          "lower_bound_mm": 5.144632742645477,
+          "method": "common rigid rotation"
+        },
+        {
+          "pair": "remote_shoulder_flange / upper-1",
+          "lower_bound_mm": 5.144632742645477,
+          "method": "common rigid rotation"
+        },
+        {
+          "pair": "remote_shoulder_flange / upper1",
+          "lower_bound_mm": 5.144632742645477,
+          "method": "common rigid rotation"
+        },
+        {
+          "pair": "fore-1 / remote_span-1",
+          "lower_bound_mm": 8.5,
+          "method": "invariant axial lower bound"
+        },
+        {
+          "pair": "fore-1 / remote_span1",
+          "lower_bound_mm": 8.5,
+          "method": "invariant axial lower bound"
+        },
+        {
+          "pair": "fore1 / remote_span-1",
+          "lower_bound_mm": 8.5,
+          "method": "invariant axial lower bound"
+        },
+        {
+          "pair": "fore1 / remote_span1",
+          "lower_bound_mm": 8.5,
+          "method": "invariant axial lower bound"
+        },
+        {
+          "pair": "motor2 / primary1_output",
+          "lower_bound_mm": 10.0,
+          "method": "fixed invariant"
+        },
+        {
+          "pair": "fore-1 / upper-1",
+          "lower_bound_mm": 11.0,
+          "method": "invariant axial lower bound"
+        },
+        {
+          "pair": "fore-1 / upper1",
+          "lower_bound_mm": 11.0,
+          "method": "invariant axial lower bound"
+        },
+        {
+          "pair": "fore1 / upper-1",
+          "lower_bound_mm": 11.0,
+          "method": "invariant axial lower bound"
+        },
+        {
+          "pair": "fore1 / upper1",
+          "lower_bound_mm": 11.0,
+          "method": "invariant axial lower bound"
+        },
+        {
+          "pair": "remote_span-1 / upper1",
+          "lower_bound_mm": 38.41408748021697,
+          "method": "common rigid rotation"
+        },
+        {
+          "pair": "remote_span1 / upper-1",
+          "lower_bound_mm": 38.41408748021697,
+          "method": "common rigid rotation"
+        },
+        {
+          "pair": "primary2_input / upper-1",
+          "lower_bound_mm": 38.5,
+          "method": "invariant axial lower bound"
+        },
+        {
+          "pair": "primary2_input / upper1",
+          "lower_bound_mm": 38.5,
+          "method": "invariant axial lower bound"
+        },
+        {
+          "pair": "primary2_output / upper-1",
+          "lower_bound_mm": 38.5,
+          "method": "invariant axial lower bound"
+        },
+        {
+          "pair": "primary2_output / upper1",
+          "lower_bound_mm": 38.5,
+          "method": "invariant axial lower bound"
+        },
+        {
+          "pair": "motor2 / primary1_span1",
+          "lower_bound_mm": 39.609767858212486,
+          "method": "fixed invariant"
+        },
+        {
+          "pair": "primary1_output / primary2_output",
+          "lower_bound_mm": 42.0,
+          "method": "fixed invariant"
+        },
+        {
+          "pair": "primary2_span-1 / upper-1",
+          "lower_bound_mm": 42.5,
+          "method": "invariant axial lower bound"
+        },
+        {
+          "pair": "primary2_span-1 / upper1",
+          "lower_bound_mm": 42.5,
+          "method": "invariant axial lower bound"
+        },
+        {
+          "pair": "primary2_span1 / upper-1",
+          "lower_bound_mm": 42.5,
+          "method": "invariant axial lower bound"
+        },
+        {
+          "pair": "primary2_span1 / upper1",
+          "lower_bound_mm": 42.5,
+          "method": "invariant axial lower bound"
+        },
+        {
+          "pair": "primary1_output / primary2_input",
+          "lower_bound_mm": 43.26532835885789,
+          "method": "fixed invariant"
+        },
+        {
+          "pair": "primary1_input / primary2_output",
+          "lower_bound_mm": 44.970731091941936,
+          "method": "fixed invariant"
+        },
+        {
+          "pair": "primary1_output / primary2_span-1",
+          "lower_bound_mm": 46.0,
+          "method": "fixed invariant"
+        },
+        {
+          "pair": "primary1_output / primary2_span1",
+          "lower_bound_mm": 46.0,
+          "method": "fixed invariant"
+        },
+        {
+          "pair": "primary1_span-1 / primary2_output",
+          "lower_bound_mm": 46.2432219461165,
+          "method": "fixed invariant"
+        },
+        {
+          "pair": "primary1_span1 / primary2_output",
+          "lower_bound_mm": 46.2432219461165,
+          "method": "fixed invariant"
+        },
+        {
+          "pair": "primary1_span1 / primary2_span-1",
+          "lower_bound_mm": 50.052840839032335,
+          "method": "fixed invariant"
+        },
+        {
+          "pair": "primary1_input / primary2_span-1",
+          "lower_bound_mm": 67.69546237095034,
+          "method": "fixed invariant"
+        },
+        {
+          "pair": "fore-1 / primary2_input",
+          "lower_bound_mm": 69.5,
+          "method": "invariant axial lower bound"
+        },
+        {
+          "pair": "fore-1 / primary2_output",
+          "lower_bound_mm": 69.5,
+          "method": "invariant axial lower bound"
+        },
+        {
+          "pair": "fore1 / primary2_input",
+          "lower_bound_mm": 69.5,
+          "method": "invariant axial lower bound"
+        },
+        {
+          "pair": "fore1 / primary2_output",
+          "lower_bound_mm": 69.5,
+          "method": "invariant axial lower bound"
+        },
+        {
+          "pair": "fore-1 / primary2_span-1",
+          "lower_bound_mm": 73.5,
+          "method": "invariant axial lower bound"
+        },
+        {
+          "pair": "fore-1 / primary2_span1",
+          "lower_bound_mm": 73.5,
+          "method": "invariant axial lower bound"
+        },
+        {
+          "pair": "fore1 / primary2_span-1",
+          "lower_bound_mm": 73.5,
+          "method": "invariant axial lower bound"
+        },
+        {
+          "pair": "fore1 / primary2_span1",
+          "lower_bound_mm": 73.5,
+          "method": "invariant axial lower bound"
+        },
+        {
+          "pair": "motor2 / upper-1",
+          "lower_bound_mm": 75.5,
+          "method": "invariant axial lower bound"
+        },
+        {
+          "pair": "motor2 / upper1",
+          "lower_bound_mm": 75.5,
+          "method": "invariant axial lower bound"
+        },
+        {
+          "pair": "primary1_span1 / primary2_input",
+          "lower_bound_mm": 78.59705740090698,
+          "method": "fixed invariant"
+        },
+        {
+          "pair": "motor1 / primary2_output",
+          "lower_bound_mm": 79.0,
+          "method": "fixed invariant"
+        },
+        {
+          "pair": "motor1 / primary2_span-1",
+          "lower_bound_mm": 86.12484305824867,
+          "method": "fixed invariant"
+        },
+        {
+          "pair": "motor1 / motor2",
+          "lower_bound_mm": 94.66495932057335,
+          "method": "fixed invariant"
+        },
+        {
+          "pair": "primary1_span-1 / primary2_span-1",
+          "lower_bound_mm": 100.0800756101562,
+          "method": "fixed invariant"
+        },
+        {
+          "pair": "fore-1 / motor2",
+          "lower_bound_mm": 106.5,
+          "method": "invariant axial lower bound"
+        },
+        {
+          "pair": "fore1 / motor2",
+          "lower_bound_mm": 106.5,
+          "method": "invariant axial lower bound"
+        },
+        {
+          "pair": "primary1_span1 / primary2_span1",
+          "lower_bound_mm": 108.82678739843932,
+          "method": "fixed invariant"
+        },
+        {
+          "pair": "motor2 / primary1_input",
+          "lower_bound_mm": 109.30846079681636,
+          "method": "fixed invariant"
+        },
+        {
+          "pair": "primary1_span-1 / primary2_span1",
+          "lower_bound_mm": 109.33219033089628,
+          "method": "fixed invariant"
+        },
+        {
+          "pair": "primary1_input / upper-1",
+          "lower_bound_mm": 113.5,
+          "method": "invariant axial lower bound"
+        },
+        {
+          "pair": "primary1_input / upper1",
+          "lower_bound_mm": 113.5,
+          "method": "invariant axial lower bound"
+        },
+        {
+          "pair": "primary1_output / upper-1",
+          "lower_bound_mm": 113.5,
+          "method": "invariant axial lower bound"
+        },
+        {
+          "pair": "primary1_output / upper1",
+          "lower_bound_mm": 113.5,
+          "method": "invariant axial lower bound"
+        },
+        {
+          "pair": "primary1_span-1 / upper-1",
+          "lower_bound_mm": 117.5,
+          "method": "invariant axial lower bound"
+        },
+        {
+          "pair": "primary1_span-1 / upper1",
+          "lower_bound_mm": 117.5,
+          "method": "invariant axial lower bound"
+        },
+        {
+          "pair": "primary1_span1 / upper-1",
+          "lower_bound_mm": 117.5,
+          "method": "invariant axial lower bound"
+        },
+        {
+          "pair": "primary1_span1 / upper1",
+          "lower_bound_mm": 117.5,
+          "method": "invariant axial lower bound"
+        },
+        {
+          "pair": "motor2 / primary1_span-1",
+          "lower_bound_mm": 127.64014010414331,
+          "method": "fixed invariant"
+        },
+        {
+          "pair": "motor1 / primary2_input",
+          "lower_bound_mm": 134.49661557737852,
+          "method": "fixed invariant"
+        },
+        {
+          "pair": "motor1 / primary2_span1",
+          "lower_bound_mm": 136.19962259030976,
+          "method": "fixed invariant"
+        },
+        {
+          "pair": "primary1_input / primary2_input",
+          "lower_bound_mm": 141.88560029957793,
+          "method": "fixed invariant"
+        },
+        {
+          "pair": "primary1_input / primary2_span1",
+          "lower_bound_mm": 142.30428213576053,
+          "method": "fixed invariant"
+        },
+        {
+          "pair": "fore-1 / primary1_input",
+          "lower_bound_mm": 144.5,
+          "method": "invariant axial lower bound"
+        },
+        {
+          "pair": "fore-1 / primary1_output",
+          "lower_bound_mm": 144.5,
+          "method": "invariant axial lower bound"
+        },
+        {
+          "pair": "fore1 / primary1_input",
+          "lower_bound_mm": 144.5,
+          "method": "invariant axial lower bound"
+        },
+        {
+          "pair": "fore1 / primary1_output",
+          "lower_bound_mm": 144.5,
+          "method": "invariant axial lower bound"
+        },
+        {
+          "pair": "fore-1 / primary1_span-1",
+          "lower_bound_mm": 148.5,
+          "method": "invariant axial lower bound"
+        },
+        {
+          "pair": "fore-1 / primary1_span1",
+          "lower_bound_mm": 148.5,
+          "method": "invariant axial lower bound"
+        },
+        {
+          "pair": "fore1 / primary1_span-1",
+          "lower_bound_mm": 148.5,
+          "method": "invariant axial lower bound"
+        },
+        {
+          "pair": "fore1 / primary1_span1",
+          "lower_bound_mm": 148.5,
+          "method": "invariant axial lower bound"
+        },
+        {
+          "pair": "motor1 / upper-1",
+          "lower_bound_mm": 150.5,
+          "method": "invariant axial lower bound"
+        },
+        {
+          "pair": "motor1 / upper1",
+          "lower_bound_mm": 150.5,
+          "method": "invariant axial lower bound"
+        },
+        {
+          "pair": "primary1_span-1 / primary2_input",
+          "lower_bound_mm": 160.28916776524798,
+          "method": "fixed invariant"
+        },
+        {
+          "pair": "fore-1 / motor1",
+          "lower_bound_mm": 181.5,
+          "method": "invariant axial lower bound"
+        },
+        {
+          "pair": "fore1 / motor1",
+          "lower_bound_mm": 181.5,
+          "method": "invariant axial lower bound"
+        }
+      ],
+      "bending": {
+        "ideal_EI_Nm2": 3990.2939089570737,
+        "relative_to_nominal": 0.9052132701421803,
+        "proxy_centerline_span_mm": 138.0
+      },
+      "elbow": [
+        {
+          "payload_kg": 3.0,
+          "move_s": 0.5,
+          "bearing_spacing_mm": 20.0,
+          "sampled_fore_resultant_peak_N": 68.70025097621946,
+          "sampled_offset_moment_peak_Nm": 2.061007529286584,
+          "static_offset_moment_Nm": 0.997677,
+          "independent_proof_plus_sampled_bound_N": [
+            1068.7002509762194,
+            1137.4005019524388
+          ]
+        },
+        {
+          "payload_kg": 3.0,
+          "move_s": 0.5,
+          "bearing_spacing_mm": 30.0,
+          "sampled_fore_resultant_peak_N": 68.70025097621946,
+          "sampled_offset_moment_peak_Nm": 2.061007529286584,
+          "static_offset_moment_Nm": 0.997677,
+          "independent_proof_plus_sampled_bound_N": [
+            1034.3501254881098,
+            1103.0503764643292
+          ]
+        },
+        {
+          "payload_kg": 3.0,
+          "move_s": 0.5,
+          "bearing_spacing_mm": 40.0,
+          "sampled_fore_resultant_peak_N": 68.70025097621946,
+          "sampled_offset_moment_peak_Nm": 2.061007529286584,
+          "static_offset_moment_Nm": 0.997677,
+          "independent_proof_plus_sampled_bound_N": [
+            1017.1750627440549,
+            1085.8753137202743
+          ]
+        },
+        {
+          "payload_kg": 5.0,
+          "move_s": 0.65,
+          "bearing_spacing_mm": 20.0,
+          "sampled_fore_resultant_peak_N": 86.34563948850698,
+          "sampled_offset_moment_peak_Nm": 2.5903691846552093,
+          "static_offset_moment_Nm": 1.586277,
+          "independent_proof_plus_sampled_bound_N": [
+            1086.345639488507,
+            1172.691278977014
+          ]
+        },
+        {
+          "payload_kg": 5.0,
+          "move_s": 0.65,
+          "bearing_spacing_mm": 30.0,
+          "sampled_fore_resultant_peak_N": 86.34563948850698,
+          "sampled_offset_moment_peak_Nm": 2.5903691846552093,
+          "static_offset_moment_Nm": 1.586277,
+          "independent_proof_plus_sampled_bound_N": [
+            1043.1728197442535,
+            1129.5184592327605
+          ]
+        },
+        {
+          "payload_kg": 5.0,
+          "move_s": 0.65,
+          "bearing_spacing_mm": 40.0,
+          "sampled_fore_resultant_peak_N": 86.34563948850698,
+          "sampled_offset_moment_peak_Nm": 2.5903691846552093,
+          "static_offset_moment_Nm": 1.586277,
+          "independent_proof_plus_sampled_bound_N": [
+            1021.5864098721268,
+            1107.9320493606338
+          ]
+        }
+      ]
+    }
+  ]
+}

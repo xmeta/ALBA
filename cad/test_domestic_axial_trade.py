@@ -12,6 +12,12 @@ class AxialTests(unittest.TestCase):
     def test_centered_oracles(self):
         r=self.r
         self.assertEqual(len(r['cases']),270)
+        for width,count,lo,hi in ((33,60,30,31.5),(44,0,31,37),(50,0,34,40)):
+            rows=[c for c in r['cases'] if c['remote_end_full_width_mm']==width]
+            self.assertEqual(len(rows),90)
+            self.assertEqual(sum(c['initial']['meets_proxy_target'] for c in rows),count)
+            self.assertEqual(min(c['adjusted']['fore_z_mm'] for c in rows),lo)
+            self.assertEqual(max(c['adjusted']['fore_z_mm'] for c in rows),hi)
         self.assertAlmostEqual(r['j2_primary_legacy_proxy_center_mm'],113.079911412,places=8)
         self.assertAlmostEqual(r['j2_primary_exact_pitch_center_mm'],113.028379627,places=8)
         e=math.hypot(48,15)-(110/math.pi+3.6+9)

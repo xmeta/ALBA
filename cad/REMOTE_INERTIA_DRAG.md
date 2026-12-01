@@ -27,3 +27,31 @@ omitted loads. Existing mass, nominal settings, proof and limits unchanged.
 No actual capacity, life, tension, fault envelope or approved guard.
 Independent scalar state/force/torque oracle, allocation closure and
 regeneration from both locked parent evidence paths.
+
+## Review follow-up v2: move-specific bounds, work and tension
+
+Keep the arbitrary-angle box unchanged. For the fixed 60-degree moves,
+co-rotation has zero relative drag and zero angle difference, so coupling
+is bounded by H*a1 rather than H*hypot(a1,v1²); shoulder-only has a2=0;
+forearm-only has a1=v1=0. Counterrotation uses the original broad box.
+These bounds cover only the stated conditional model and move family,
+not arbitrary trajectory tracking errors or emergency stops.
+
+For outbound and time-reversed return, integrate the signed generalized
+drag work (-g*w1,+g*w2), check sum against dissipated g*(w2-w1), and
+compare with 2D*|delta2-delta1| (deadband-free monotonic relative move).
+Report the combined deadband/quadrature difference, not an error bound.
+Both extra inertia shares have zero closed-path net work. Recompute
+primary motor port via the existing directional efficiency proxy after
+adding the drag pair, removing rotor acceleration, and record load work,
+primary proxy loss work and motor port work; do not add old loss again.
+These are not actual motor heat or real stage dissipation.
+
+For each of 1728 scenarios, project the move-specific bound into six
+fixed-mean loaded tension hypotheses (10368 records). Reuse signed
+endpoint tension_state and strict positivity; reject nonpositive span
+without predicting belt-only reaction. No previous hypothetical E=0/10/20
+Nm is added; the new bound already includes its own assumed inertia and
+drag. Arithmetic comparison to 2 kN is belt-only, not actual combined
+shaft load or proof sufficiency. Manufacturer slack and span limits,
+actual installed tension, physical loss and fault envelope remain OPEN.

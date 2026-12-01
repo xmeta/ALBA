@@ -29,3 +29,11 @@ transmission guard remain required.
 CI reproduces the report and manifest from validated input paths.
 Independent closed-form mass deltas, mass properties and ideal box
 bounds are tested along with signed sampled peak and tension identities.
+
+## Review follow-up v2
+
+Resolve seed identity via validated relief ID and concept ID, not bearing
+name. Record relief manifest and per-case cut digest. Scalar force and
+torque oracles verify all signed sampled extrema and resultant peaks.
+See [ELBOW_TENSION_SENSITIVITY.md](ELBOW_TENSION_SENSITIVITY.md) for the
+conditional common-mode tension study.

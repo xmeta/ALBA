@@ -135,7 +135,7 @@ def load_trade(geometry,bearing,manifest,canonical):
     # Production caller regenerates from the reviewed parent chain. A self-consistent
     # submitted report/manifest pair is not its own authority.
     _compare(canonical,bearing,'bearing parent')
-    if manifest!=bearing_manifest(canonical):raise ValueError('canonical bearing manifest mismatch')
+    if manifest!=bearing_manifest(canonical) or bearing_manifest(bearing)!=manifest:raise ValueError('canonical bearing manifest mismatch')
     if bearing['study_version']!='alba-paired-support-reaction-v2' or bearing_manifest(bearing)!=manifest:
         raise ValueError('bearing report provenance mismatch')
     if bearing['load_lanes_mm']!={'belt':0.,'fore':30.}:raise ValueError('bearing parent lane mismatch')

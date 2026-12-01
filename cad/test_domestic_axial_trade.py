@@ -1,8 +1,10 @@
+import copy
 import itertools
 import math
 import unittest
 from envelope import ROOT,load_model,clearance,PAIRS
-from domestic_axial_trade import geometry_report,stack_parts,bounds,project
+from domestic_axial_trade import geometry_report,stack_parts,bounds,project,load_trade
+from elbow_bearing_reactions import manifest as bearing_manifest
 
 class AxialTests(unittest.TestCase):
     @classmethod
@@ -63,5 +65,34 @@ class AxialTests(unittest.TestCase):
                 self.assertAlmostEqual(new['root_bending_triangle_bound_Nm']-base['root_bending_triangle_bound_Nm'],F*.007)
                 section=math.pi*(ro**4-6**4)/(4*ro)
                 self.assertAlmostEqual(new['unnotched_root_bending_triangle_bound_MPa'],new['root_bending_triangle_bound_Nm']*1000/section)
+
+    def test_load_trade_population_and_tampering(self):
+        # Synthetic parent only: production CLI regenerates actual parent chain.
+        b=dict(study_version='alba-paired-support-reaction-v2',
+               parent_manifest=dict(canonical_report_sha256='a'*64),
+               distal_manifest=dict(canonical_report_sha256='b'*64),
+               load_lanes_mm=dict(belt=0.,fore=30.),cases=[])
+        for i in range(24):
+            for p,T in ((3.,.5),(5.,.65)):
+                s=10. if i<12 else 12.;root=-22. if i<12 else -24.
+                b['cases'].append(dict(parent_case_id=str(i),parent_relief_id='r'+str(i),parent_concept_id='c'+str(i),
+                    bearing='synthetic',payload_kg=p,T_s=T,parent_local_pass=False,support_z_mm=[-s,s],
+                    root_z_mm=root,shaft_radii_mm=[8.5 if i<12 else 10.,6.],
+                    scenarios=[dict(loads=dict(ideal_distal_force_box_bound_N=100.+i+p))]))
+        manifest=bearing_manifest(b)
+        out=load_trade(self.r,b,manifest,b)
+        self.assertEqual(len(out['rows']),864)
+        self.assertEqual(len({(x['parent_case_id'],x['payload_kg'],x['T_s'],x['fore_z_mm'],x['independent_belt_reaction_hypothesis_N']) for x in out['rows']}),864)
+        for x in out['rows']:
+            F=x['ideal_distal_force_box_bound_N'];R=x['independent_belt_reaction_hypothesis_N'];z=x['fore_z_mm'];s=x['support_z_mm'][1]
+            self.assertAlmostEqual(x['conditional_loads']['right_radial_triangle_bound_N'],R/2+F*(s+z)/(2*s))
+            self.assertAlmostEqual(x['change_from_30mm']['root_bending_triangle_bound_Nm'],F*(z-30)/1000)
+        for change in (lambda x:x['cases'].pop(),
+                       lambda x:x['cases'].__setitem__(0,copy.deepcopy(x['cases'][1])),
+                       lambda x:x['cases'][0].update(parent_case_id='other'),
+                       lambda x:x['cases'][0]['scenarios'][0]['loads'].update(ideal_distal_force_box_bound_N=999.)):
+            bad=copy.deepcopy(b);change(bad)
+            with self.assertRaises(ValueError):load_trade(self.r,bad,bearing_manifest(bad),b)
+        with self.assertRaises(ValueError):load_trade(self.r,b,{**manifest,'canonical_report_sha256':'0'*64},b)
 
 if __name__=='__main__':unittest.main()

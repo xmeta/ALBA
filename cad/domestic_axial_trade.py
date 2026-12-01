@@ -9,7 +9,8 @@ from envelope import ROOT,load_model,clearance,PAIRS,point_seg,length,sub
 from refine_layout import CANDIDATES,represented_pair_lower_bounds,candidate_parts
 from domestic_packaging import parts_for,LAYOUT,DEBIT_MM,HALF_WIDTH_HYPOTHESES
 from domestic_belt_screen import report as catalogue_report,digest
-from elbow_bearing_reactions import manifest as bearing_manifest
+from elbow_bearing_reactions import manifest as bearing_manifest,report as regenerate_bearing
+from evidence_contract import _compare
 from transmission_evidence_ledger import read_json
 
 VERSION='alba-domestic-axial-trade-v1'
@@ -104,11 +105,19 @@ def geometry_report():
                 belt_force_lane_mm=0.,sufficient_fore_z_mm=needed,offset_constraints=constraints,
                 initial=initial,adjusted=adjusted,actual_stack_compatible=None))
     legacy_j2=length(next(x for x in candidate_parts(m,0.,0.,CANDIDATES[LAYOUT]) if x.name=='motor2').a)
+    summary=[]
+    for width in (33.,44.,50.):
+        group=[x for x in rows if x['remote_end_full_width_mm']==width]
+        margin=min(x['adjusted']['continuous_lower_bound_mm']-target for x in group)
+        summary.append(dict(width_mm=width,case_count=len(group),minimum_adjusted_target_margin_mm=margin,
+            limiting_cases=[dict(candidate_id=x['candidate_id'],shoulder_z_mm=x['shoulder_proxy_center_z_mm'],elbow_z_mm=x['elbow_proxy_center_z_mm'],pairs=x['adjusted']['limiting_pairs']) for x in group if math.isclose(x['adjusted']['continuous_lower_bound_mm']-target,margin,abs_tol=1e-9,rel_tol=0)],
+            initial_zero_pose_violation_count=sum(x['initial']['concrete_zero_pose_witness']['violates_proxy_target'] for x in group),
+            adjusted_zero_pose_violation_count=sum(x['adjusted']['concrete_zero_pose_witness']['violates_proxy_target'] for x in group)))
     return dict(study_version=VERSION,parent_catalogue_sha256=digest(p),nominal_file_sha256=p['nominal_file_sha256'],
                 target_before_debit_mm=target,offset_grid_mm=GRID_MM,base_fore_z_mm=BASE_Z,
                 j2_primary_legacy_proxy_center_mm=legacy_j2,
                 j2_primary_exact_pitch_center_mm=p['nominal_geometry']['j2_primary']['center_mm'],
-                cases=rows,physical_gates='OPEN',hardware_motion_authorized=False)
+                width_summary=summary,cases=rows,physical_gates='OPEN',hardware_motion_authorized=False)
 
 def project(c,F,R,z):
     a,b=c['support_z_mm'];root=c['root_z_mm'];ro,ri=c['shaft_radii_mm']
@@ -122,7 +131,11 @@ def project(c,F,R,z):
                 root_bending_triangle_bound_Nm=moment,
                 unnotched_root_bending_triangle_bound_MPa=moment*1000/section)
 
-def load_trade(geometry,bearing,manifest):
+def load_trade(geometry,bearing,manifest,canonical):
+    # Production caller regenerates from the reviewed parent chain. A self-consistent
+    # submitted report/manifest pair is not its own authority.
+    _compare(canonical,bearing,'bearing parent')
+    if manifest!=bearing_manifest(canonical) or bearing_manifest(bearing)!=manifest:raise ValueError('canonical bearing manifest mismatch')
     if bearing['study_version']!='alba-paired-support-reaction-v2' or bearing_manifest(bearing)!=manifest:
         raise ValueError('bearing report provenance mismatch')
     if bearing['load_lanes_mm']!={'belt':0.,'fore':30.}:raise ValueError('bearing parent lane mismatch')
@@ -147,10 +160,11 @@ def load_trade(geometry,bearing,manifest):
     return dict(parent_bearing_manifest=manifest,offsets_mm=offsets,rows=out,
                 scope='SAME_PARENT_MASS_AND_SUPPORT_GEOMETRY_FORCE_LANE_SENSITIVITY_ONLY',
                 actual_updated_mass_inertia=None,actual_manufacturing_cost_jpy=None,
-                hardware_qualified_ids=[],physical_gates='OPEN')
+                independently_regenerated_parent_checked=True,hardware_qualified_ids=[],physical_gates='OPEN')
 
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('--bearing-report',type=Path,required=True)
     p.add_argument('--bearing-manifest',type=Path,required=True);p.add_argument('--report',type=Path,required=True);a=p.parse_args()
-    g=geometry_report();g['support_load_trade']=load_trade(g,read_json(a.bearing_report),read_json(a.bearing_manifest))
+    g=geometry_report();canonical=regenerate_bearing(ROOT/'results')
+    g['support_load_trade']=load_trade(g,read_json(a.bearing_report),read_json(a.bearing_manifest),canonical)
     a.report.write_text(json.dumps(g,indent=2,allow_nan=False)+'\n')

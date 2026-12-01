@@ -35,3 +35,10 @@ Reproduce with python cad/test_elbow_adapter_relief.py and
 python cad/elbow_adapter_relief.py --report results/cad_adapter_relief.json
 --manifest results/cad_adapter_relief_manifest.json (one command).
 CI regenerates report and manifest from both locked input paths.
+
+## Review follow-up v2
+
+Record all stations, exact cross-owner pair sets, limiting pair names and
+residual minus target. The four passing modes have zero extra margin.
+Boundary tests change relief/debits by 0.001 mm to detect threshold drift;
+these are numerical sensitivity tests, not a machining specification.

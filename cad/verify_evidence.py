@@ -83,5 +83,12 @@ def main():
             a,b=(json.loads((t/f'relief-{label}{suffix}').read_text()) for label in ('tracked','regenerated'))
             if a!=b:raise AssertionError('adapter relief evidence mismatch '+suffix)
             print('PASS derived adapter relief evidence: '+suffix)
+        for source,label in ((ROOT/'results','tracked'),(t/'results','regenerated')):
+            run('cad/elbow_external.py','--evidence-dir',source,
+                '--report',t/f'external-{label}.json','--manifest',t/f'external-{label}-manifest.json')
+        for suffix in ('.json','-manifest.json'):
+            a,b=(json.loads((t/f'external-{label}{suffix}').read_text()) for label in ('tracked','regenerated'))
+            if a!=b:raise AssertionError('external evidence mismatch '+suffix)
+            print('PASS derived external evidence: '+suffix)
 
 if __name__=='__main__': main()

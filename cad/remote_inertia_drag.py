@@ -11,12 +11,12 @@ from envelope import ROOT,load_model
 from drive_intake_traces import model_for,prepare,trace,SETTINGS
 from integrated_elbow import MOVES
 from system_trade import distal_coefficients
-from alba2_model import electrical_power_series
+from alba2_model import electrical_power_series,minimum_jerk
 from elbow_tension_sensitivity import COMMON_N,tension_state
 from elbow_distal_loads import report as distal_report,manifest as distal_manifest
 from evidence_contract import digest
 
-VERSION='alba-remote-inertia-drag-v2'
+VERSION='alba-remote-inertia-drag-v3'
 FRACTIONS=(0.,.5,1.)
 DRAGS=(0.,.25,1.)
 # Same threshold as existing motor-side motion proxy, applied to relative velocity.
@@ -47,6 +47,14 @@ def work(y,T):
     """Uniform-node trapezoid for a single move; dwells have zero power."""
     return float(np.sum((y[:-1]+y[1:])*.5)*(T/(len(y)-1)))
 
+def inertia_work(J,w,a,wr,ar,T):
+    """Separately integrate signed outward and return work, compare endpoints."""
+    wo=work(J*a*w,T);wb=work(J*ar*wr,T)
+    ko=.5*J*(w[-1]**2-w[0]**2);kb=.5*J*(wr[-1]**2-wr[0]**2)
+    return dict(outbound_sampled_work_J=wo,return_sampled_work_J=wb,
+                outbound_kinetic_energy_change_J=float(ko),return_kinetic_energy_change_J=float(kb),
+                sampled_net_work_J=wo+wb)
+
 def tension_projection(bound,radius,common,proof):
     plus=tension_state(bound,radius,common);minus=tension_state(-bound,radius,common)
     R=plus['conditional_belt_radial_reaction_N']
@@ -63,6 +71,7 @@ def evaluate(m,c,b,name,delta):
     J=m.drive.extra_inertia2
     radius=m.belts.remote_teeth*m.belts.pitch/(2*math.pi)
     speed=w[:,1]-w[:,0]
+    _,wr,ar=minimum_jerk(np.linspace(0.,T,len(q)),T,math.radians(delta[1]),0.)
     # Cycle peak magnitudes need both signed drag directions at each state,
     # since return has reversed velocity and unchanged acceleration.
     base_loads={setting:trace(alt,p,T,setting,(q,w,a,gross,distal),0) for setting in SETTINGS}
@@ -84,7 +93,14 @@ def evaluate(m,c,b,name,delta):
             Wd=work((drag-back_drag)*speed,T)
             ideal_work=2*D*abs(math.radians(delta[1]-delta[0]))
             # The absolute phi2 extra inertia is velocity-even; work cancels.
-            Wdown=work(down*w2-down*w2,T);Wup=work(up*w2-up*w2,T)
+            iwdown=inertia_work(f*J,w2,a[:,1],wr,ar,T)
+            iwup=inertia_work((1-f)*J,w2,a[:,1],wr,ar,T)
+            iwtotal=inertia_work(J,w2,a[:,1],wr,ar,T)
+            for k,value in iwtotal.items():
+                if not math.isclose(iwdown[k]+iwup[k],value,abs_tol=1e-10):raise ValueError('inertia work partition mismatch')
+            for iw in (iwdown,iwup,iwtotal):
+                for phase in ('outbound','return'):
+                    if not math.isclose(iw[phase+'_sampled_work_J'],iw[phase+'_kinetic_energy_change_J'],abs_tol=1e-9):raise ValueError('inertia work endpoint mismatch')
             if not math.isclose(W1+W2,Wd,abs_tol=1e-9) or Wd<0:raise ValueError('drag work closure failure')
             # J2 primary generalized load residual changes by +drag, J1 by
             # -drag: a hypothetical internal joint friction pair. Inertia
@@ -129,7 +145,8 @@ def evaluate(m,c,b,name,delta):
                 sampled_peak_drag_dissipation_W=float(np.max(drag*speed)),
                 sampled_cycle_drag_work_J=Wd,sampled_cycle_drag_generalized_work_J=[W1,W2],
                 deadband_free_exact_drag_work_J=ideal_work,deadband_and_quadrature_difference_J=ideal_work-Wd,
-                sampled_cycle_downstream_inertia_net_work_J=Wdown,sampled_cycle_upstream_inertia_net_work_J=Wup,
+                sampled_cycle_downstream_inertia_net_work_J=iwdown['sampled_net_work_J'],sampled_cycle_upstream_inertia_net_work_J=iwup['sampled_net_work_J'],
+                inertia_work_by_partition=dict(downstream=iwdown,upstream=iwup,total=iwtotal),
                 primary_generalized_load_sensitivities=primary,physical_gates='OPEN'))
     return dict(parent_case_id=c['parent_case_id'],bearing=c['bearing'],payload_kg=p,T_s=T,
                 move=name,sample_count_each_move=len(q),parent_local_pass=c['parent_local_pass'],scenarios=scenarios)

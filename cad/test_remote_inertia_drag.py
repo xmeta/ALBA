@@ -108,6 +108,22 @@ class DragTests(unittest.TestCase):
                 self.assertAlmostEqual(z['deadband_and_quadrature_difference_J'],exact-Wd,places=9)
                 self.assertAlmostEqual(z['sampled_cycle_downstream_inertia_net_work_J'],0.)
                 self.assertAlmostEqual(z['sampled_cycle_upstream_inertia_net_work_J'],0.)
+                for label,J in (('downstream',f*.004),('upstream',(1-f)*.004),('total',.004)):
+                    outward=[J*point[3]*point[8] for point in points]
+                    returning=[]
+                    for k in range(1001):
+                        u=k/1000;angle=-math.radians(delta[1])
+                        wr=angle*30*u**2*(1-u)**2/T;ar=angle*60*u*(1-u)*(1-2*u)/T**2
+                        returning.append(J*ar*wr)
+                    iw=z['inertia_work_by_partition'][label]
+                    self.assertAlmostEqual(iw['outbound_sampled_work_J'],integ(outward),places=10)
+                    self.assertAlmostEqual(iw['return_sampled_work_J'],integ(returning),places=10)
+                    self.assertAlmostEqual(iw['sampled_net_work_J'],integ(outward)+integ(returning),places=10)
+                    self.assertEqual(iw['outbound_kinetic_energy_change_J'],0.)
+                    self.assertEqual(iw['return_kinetic_energy_change_J'],0.)
+                for key in z['inertia_work_by_partition']['total']:
+                    iw=z['inertia_work_by_partition']
+                    self.assertAlmostEqual(iw['downstream'][key]+iw['upstream'][key],iw['total'][key],places=10)
                 self.assertEqual([x['setting_kg'] for x in z['primary_generalized_load_sensitivities']],[0.,3.,5.])
                 for x in z['primary_generalized_load_sensitivities']:
                     for k,value in zip(('j1_generalized_load_cycle_peak_Nm','j2_generalized_load_cycle_peak_Nm'),primary[x['setting_kg']]):

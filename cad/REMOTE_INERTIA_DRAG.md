@@ -55,3 +55,11 @@ Nm is added; the new bound already includes its own assumed inertia and
 drag. Arithmetic comparison to 2 kN is belt-only, not actual combined
 shaft load or proof sufficiency. Manufacturer slack and span limits,
 actual installed tension, physical loss and fault envelope remain OPEN.
+
+## Review follow-up v3
+
+Inertia work uses separate outward and return minimum-jerk acceleration/velocity
+arrays; report each half-cycle signed work, kinetic-energy endpoint change,
+net work and total partition closure. See [REMOTE_COMMON_ENVELOPE.md](REMOTE_COMMON_ENVELOPE.md)
+for common tension across the four moves, conditional support/cut projection,
+and separate hypothetical controlled-stop box.

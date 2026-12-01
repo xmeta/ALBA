@@ -71,3 +71,10 @@ span tension limits, minimum tension for engagement, install tension
 and sonic measurement settings, shaft loads, fatigue and service factor.
 All remain OPEN. No purchase recommendation or nominal model, mass,
 operating limit or proof gate change.
+
+## Preliminary model-port data
+
+See [DRIVE_INTAKE_TRACES.md](DRIVE_INTAKE_TRACES.md) for synchronized
+primary input/load port proxies and ideal remote torque/relative-speed
+traces, including compensation mismatch. Not a complete manufacturer
+selection input or actual transmitted-load envelope.

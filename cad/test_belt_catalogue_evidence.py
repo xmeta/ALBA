@@ -22,6 +22,11 @@ class BeltCatalogueTests(unittest.TestCase):
         self.assertEqual(len(c['drives']),3)
         for row,(drive,length,teeth,old_no,lb,new_no,kg,pulleys,length_key) in zip(c['drives'],expected):
             self.assertEqual((row['drive'],row['length_mm'],row['belt_teeth'],row['pulley_teeth']),(drive,length,teeth,pulleys))
+            nominal=b['belts']
+            configured={'J1 primary':[nominal['primary_small_teeth'],nominal['j1_large_teeth']],
+                        'J2 primary':[nominal['primary_small_teeth'],nominal['j2_large_teeth']],
+                        'J2 remote':[nominal['remote_teeth']]*2}[drive]
+            self.assertEqual(row['pulley_teeth'],configured)
             self.assertAlmostEqual(length,b['belts'][length_key]*1000)
             self.assertEqual(teeth*c['pitch_mm'],length)
             self.assertEqual(row['nominal_part'],f'5MGT-{length}-25')

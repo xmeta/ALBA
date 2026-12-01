@@ -25,3 +25,5 @@ The signed resultant series is cross-checked against the earlier co-rotation mod
 ## Next
 
 Use actual spindle/bridge connections and complete ring or paired-bearing retention geometry; model force transfer through the posts and bonds, shape optimization, full candidate-specific interference, structural stiffness and actual supplier capacity. Compute cost only after drawing/quantity/process definition; retain missing values. Revisit all comparable eligible designs when adding cost objective; no restriction to old front. Reproduce `python cad/test_integrated_elbow.py`, `python cad/integrated_elbow.py`, `python cad/verify_evidence.py`.
+
+The next coaxial station/retention concept study is documented in [ELBOW_RETENTION.md](ELBOW_RETENTION.md). It does not replace this model or imply hardware acceptance.

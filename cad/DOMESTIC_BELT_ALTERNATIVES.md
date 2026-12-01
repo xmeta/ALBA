@@ -416,3 +416,26 @@ actual brake capacity. No terminal voltage-speed, thermal, material,
 adhesive, fatigue, cost or hardware approval. Independent normal-cycle
 arithmetic and summary regression added; independent dynamic stop trace
 oracle and full configuration clearance remain OPEN. Same-run parents.
+
+## Conservative linear stop speed screen (PR #58 follow-up)
+
+For the 16 focus candidates, equal-magnitude signed initial speed at the
+four velocity corners and two poses, compare eight discrete ramp times.
+Use all-angle generalized load triangle bounds (H hypot(a,v²)), separate
+rotor acceleration, worst directional transmission loss, copper and
+inverter loss. Bound source and regeneration separately, with phase and
+minimum-bus current references. Exact monotone relative angle endpoints
+are used for each ramp. Combine the normal remote torque box with a stop
+box including f=1 and drag; illustrative strict 10 N low-span and 50 N
+reaction reference reserve. The sufficient inequalities are monotone in
+v for fixed pose/direction/duration. Bisect within configured speed cap,
+retain passing and failing bracket, no-speed-unproven and cap cases.
+Failure does not prove actual inability to stop. Compare discrete
+speed/duration nondominance only, not optimal continuous braking or
+approved control bounds. Retain normal RMS flags separately, conditional
+full-body stop insert and remote cut demands. Check previous 13,824
+sampled traces against analytic bounds; add independent stop arithmetic
+regression. All physical gates remain OPEN. No arbitrary initial velocity
+vector coverage, full collision geometry, jerk/holding transition, actual
+voltage-speed/brake/thermal, material/adhesive, fatigue, costs or supplier
+approval. Same-run evidence, not an independent trust anchor.

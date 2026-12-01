@@ -1,0 +1,42 @@
+{
+  "schema_version": "alba-focus-procurement-observations-v1",
+  "accessed": "2026-12-02",
+  "scope": "public_listing_observations_not_quotes",
+  "tube": {
+    "sku": "CPFT1816RC",
+    "seller": "RC E-tech",
+    "url": "https://rc-e-tech.co.jp/eccube/html/products/detail.php?product_id=7955",
+    "od_mm": 18,
+    "id_mm": 16,
+    "stock_length_mm": 1000,
+    "approx_mass_g": 81.6,
+    "price_jpy_tax_included": 3366,
+    "shipping": null,
+    "availability": null,
+    "laminate_allowables": null,
+    "bore_tolerance": null,
+    "source_note": "Seller detail page displayed dimensions, approximate mass and price; crawl age uncertain; checkout not verified."
+  },
+  "adhesive": {
+    "sku": "DP420 Off-White 50 mL",
+    "manufacturer": "3M",
+    "url": "https://www.3mcompany.jp/3M/ja_JP/p/c/adhesives/structural/two-part/b/scotch-weld/",
+    "application_url": "https://www.3m.com/3M/en_US/p/d/b40066431/",
+    "price_jpy": null,
+    "actual_bond_allowables": null,
+    "source_note": "Japanese product list and US product page identify candidate; actual CFRP/aluminum tube joint qualification not established."
+  },
+  "bearing_catalog_leads": [
+    {
+      "sku": "61804-2RS1",
+      "url": "https://export.rsdelivers.com/product/skf/61804-2rs1/skf-61804-2rs1-1-row-ball-bearing-20-mm-id-32-mm/2850582",
+      "static_rating_reference_N": 2320
+    },
+    {
+      "sku": "61903-2RS1",
+      "url": "https://www.acorn-ind.co.uk/p/skf/single-row-deep-groove-ball-bearings/61903-2rs1-skf/",
+      "static_rating_reference_N": 2550
+    }
+  ],
+  "actual_qualified_ids": []
+}

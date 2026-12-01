@@ -122,7 +122,11 @@ def report(m,motor,remote,insert,low,region,focus):
                 b['conditional_support_loads']=project(support,b['combined_force_bound_N'],2*P,31.)
                 b['conditional_insert_demand']=demand(b['combined_force_bound_N'],b['combined_remote_bound_Nm'],30.,old['design_key']['bore_radius_mm'])
                 b['conditional_cut_demand_MPa']=1000*b['combined_remote_bound_Nm']/K
-            rows.append(dict(payload_kg=p,setting_kg=setting,initial_pose_deg=list(pose),normalized_velocity_ray=list(ray),duration_s=T,**z))
+            normal=[x for x in c['cycles'] if x['payload_kg']==p and x['setting_kg']==setting]
+            if len(normal)!=12:raise ValueError('normal cycle population mismatch')
+            rows.append(dict(normal_rms_reference_all=all(x['rated_torque_rms_reference_met'] for x in normal),
+                normal_sampled_guard_all=all(x['model_sampled_peak_guard_at_min_bus'] for x in normal),
+                payload_kg=p,setting_kg=setting,initial_pose_deg=list(pose),normalized_velocity_ray=list(ray),duration_s=T,**z))
         out.append(dict(case_id=cid,design_key=c['design_key'],bearing=c['bearing'],rows=rows))
     # Compare common ray speed minima on this finite exploration, not an
     # admissible region for unenumerated poses or estimated model errors.

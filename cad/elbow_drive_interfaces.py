@@ -4,6 +4,8 @@ These are ideal solid hypotheses, not pulley teeth, belt or assembly CAD.
 import argparse
 import json
 import math
+from itertools import combinations
+from elbow_retention import Annulus,interface
 from pathlib import Path
 from envelope import ROOT,load_model,point_seg
 from refine_layout import CANDIDATES,candidate_parts
@@ -11,7 +13,7 @@ from elbow_external import report as external_report,manifest as external_manife
 from elbow_adapter_relief import report as relief_report
 from evidence_contract import digest,_read
 
-VERSION='alba-elbow-drive-interfaces-v1'
+VERSION='alba-elbow-drive-interfaces-v2'
 TARGET=3.
 
 def interval_gap(a,b):
@@ -62,7 +64,7 @@ def classify(a,b,relation):
     elif relation=='possible_structural_join':status='STRUCTURAL_INTERFACE_OPEN'
     elif x['distance_mm']>=TARGET:status='IDEAL_GAP_AT_LEAST_3MM'
     else:status='IDEAL_GAP_BELOW_3MM_OPEN'
-    return dict(target=b['name'],relation=relation,**x,status=status)
+    return dict(target=b['name'],relation=relation,distance_semantics='ideal_nonnegative_distance',**x,status=status)
 
 def evaluate(m,c,old,seed):
     if old['relief_id']!=c['relief_id'] or c['design_key']['parent_concept_id']!=seed['concept_id']:
@@ -104,6 +106,7 @@ def evaluate(m,c,old,seed):
             if p.group in {'primary1','primary2','motor1','motor2'}:
                 d=interval_gap((a['z0'],a['z1']),(p.z-p.half,p.z+p.half))
                 external_new.append(dict(pair=[a['name'],name],method='axial_only',distance_lower_mm=d,
+                                         relation='separation_required',distance_semantics='nonnegative_axial_lower_bound',
                                          status='IDEAL_GAP_AT_LEAST_3MM' if d>=TARGET else 'IDEAL_GAP_BELOW_3MM_OPEN'))
             elif p.group in {'upper','fore','remote_end','remote_span'}:
                 b={'name':name,**span_interval(p,E)}
@@ -113,9 +116,19 @@ def evaluate(m,c,old,seed):
         for name,box in boxes.items():
             b={'name':name,**box_interval(box,E)}
             external_new.append(dict(pair=[a['name'],name],method='rectangular_interval',**classify(a,b,'separation_required')))
+    internal=[]
+    for a,b in combinations(new,2):
+        ann=lambda x:Annulus(x['name'],'fore',x['ri'],x['ro'],x['z0'],x['z1'],None)
+        # Annulus owner is immaterial to the interval intersection.
+        relation='possible_belt_side_guide' if a['name']=='wrap_band' else 'separation_required'
+        x=interface(ann(a),ann(b))
+        x['contact_status']=x.pop('status')
+        internal.append(dict(**x,**distance(a,b),relation=relation,
+            status='BELT_SIDE_GUIDE_OPEN' if relation=='possible_belt_side_guide' else
+                   ('IDEAL_GAP_AT_LEAST_3MM' if distance(a,b)['distance_mm']>=TARGET else 'IDEAL_GAP_BELOW_3MM_OPEN')))
     return dict(relief_id=c['relief_id'],bearing=c['bearing'],mode=c['mode'],
                 original_unresolved_count=old['unresolved_count'],refinements=rows,
-                new_drive_hypotheses=new,new_vs_external=external_new,
+                new_drive_hypotheses=new,new_vs_external=external_new,new_internal_pairs=internal,
                 prior_internal_pulley_stations=['hub','web','rim'],
                 status='DRIVE_INTERFACE_HYPOTHESIS_ONLY_OPEN',physical_gates='OPEN')
 

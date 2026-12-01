@@ -587,3 +587,22 @@ compare common P, not candidate-specific midpoint alone. No actual
 installation tension, fatigue, friction, bearing capacity, combined
 stress, complete geometry, price or release. Validate initial tension
 metadata and the reviewed 452/576 nonempty count. Actual gates OPEN.
+
+## Equal-P architecture and local shaft elasticity (PR #67 follow-up)
+
+At common hypothetical P=400 N, reserve 100 N, Fa=100 N, reference
+ratio >3 compare all 28 designs. Preserve failures. Evaluate local
+constant-section steel shaft root segment (E=200 GPa assumption) to
+near bearing face, clipped at z<=0. Root fixed; integrate linear
+triangle moment M(x)=800|x|+F|31-x| to get segment rotation and end
+deflection demands, not entire joint/TCP stiffness. Axial combined
+stress, bearing, mount, joint, plate and belt compliance remain open.
+Retain conditional cut and insert demands and actual cost null.
+MonotaRO exact RE2008UUC0/RE2508UUC0 listing pages checked 2026-12-02:
+JPY10998 each tax included, 27/16 day displayed dispatch, no private
+home delivery, stock/checkout not verified. Generic ring model does not
+approve suffix. Compare bearing packages and one fore tube blank only;
+full BOM, machining, shipping and actual qualification remain OPEN.
+Recompute common report, verify parent task identities, reviewed counts
+and summary point identities. Lower boundary reference is not a
+componentwise infimum (ratio is supremum). No nominal change.

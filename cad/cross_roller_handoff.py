@@ -166,9 +166,10 @@ def tension_trade(m,conditions,cat,z,root):
     for x in conditions:finite_nonnegative(x['bounds']['combined_remote_bound_Nm'],x['bounds']['combined_force_bound_N'])
     Q=max(x['bounds']['combined_remote_bound_Nm'] for x in conditions)
     F=max(x['bounds']['combined_force_bound_N'] for x in conditions)
-    B=Q/(2*radius);upper=(m.belts.remote_proof_reaction-REACTION_RESERVE)/2
+    upper=(m.belts.remote_proof_reaction-REACTION_RESERVE)/2
+    if not all(math.isfinite(x) and x>0 for x in (radius,upper)):raise ValueError('invalid tension reference')
+    B=Q/(2*radius)
     support_at(0.,F,cat,z,root)
-    if radius<=0 or upper<=0:raise ValueError('invalid tension reference')
     slope=2*(1+2*abs(z)/cat['dp'])
     rows=[]
     for slack,axial,ratio in itertools.product(SPAN_RESERVES,AXIAL_HYPOTHESES,(None,*RATIO_REFERENCES)):
@@ -184,7 +185,7 @@ def tension_trade(m,conditions,cat,z,root):
             ratio_upper_boundary_N=ratio_upper,nonempty=lo<hi,
             width_N=max(0.,hi-lo),illustrative_midpoint_N=P,
             demand_at_excluded_lower_boundary=support_at(lo,F,cat,z,root,axial),
-            feasible_demand_infimum=support_at(lo,F,cat,z,root,axial) if lo<hi else None,
+            feasible_lower_boundary_reference=support_at(lo,F,cat,z,root,axial) if lo<hi else None,
             midpoint_worst_support=support_at(P,F,cat,z,root,axial) if P is not None else None,
             midpoint_worst_low_span_N=P-B if P is not None else None,
             midpoint_worst_high_span_N=P+B if P is not None else None,

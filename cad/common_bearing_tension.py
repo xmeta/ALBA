@@ -10,6 +10,8 @@ from evidence_contract import digest,_compare
 from transmission_evidence_ledger import read_json
 from domestic_axial_trade import project
 from focus_equal_task import price_inputs
+from uncertain_smooth_stop import POSES,DIRECTIONS
+from linear_stop_region import unique
 
 VERSION='alba-common-bearing-tension-v1'
 FIXED_P=(300.,350.,400.,500.,600.)
@@ -32,12 +34,15 @@ def paired_at(P,F,cat,geometry,axial):
 
 def compare_case(m,c,arch,cat,geometry):
     conditions=c['conditions']
-    if len(conditions)!=192:raise ValueError('condition count')
+    keys={(x['payload_kg'],x['setting_kg'],tuple(x['pose']),tuple(x['ray'])) for x in conditions}
+    if len(conditions)!=192 or keys!=set(itertools.product((3.,5.),(0.,3.,5.),POSES,DIRECTIONS)):raise ValueError('condition identity')
     for x in conditions:finite_nonnegative(x['bounds']['combined_remote_bound_Nm'],x['bounds']['combined_force_bound_N'])
     Q=max(x['bounds']['combined_remote_bound_Nm'] for x in conditions)
     F=max(x['bounds']['combined_force_bound_N'] for x in conditions)
-    B=Q/(2*m.belts.remote_teeth*m.belts.pitch/(2*math.pi))
+    radius=m.belts.remote_teeth*m.belts.pitch/(2*math.pi)
     upper=(m.belts.remote_proof_reaction-REACTION_RESERVE)/2
+    if not all(math.isfinite(x) and x>0 for x in (radius,upper)):raise ValueError('invalid tension reference')
+    B=Q/(2*radius)
     if arch=='cross':
         z,root=geometry['ring_z_mm'],geometry['root_z_mm']
         evaluate=lambda P,axial:support_at(P,F,cat,z,root,axial)
@@ -64,7 +69,7 @@ def compare_case(m,c,arch,cat,geometry):
                 reaction_reference_margin_N=m.belts.remote_proof_reaction-2*P,conditional_demand=demand))
         rows.append(dict(span_reserve_N=slack,assumed_axial_N=axial,strict_ratio_reference=k,
             open_lower_N=lo,open_upper_N=hi,nonempty=lo<hi,midpoint_N=mid,
-            feasible_demand_infimum=evaluate(lo,axial) if mid is not None else None,
+            feasible_lower_boundary_reference=evaluate(lo,axial) if mid is not None else None,
             midpoint_demand=evaluate(mid,axial) if mid is not None else None,fixed_points=fixed))
     return dict(architecture=arch,case_id=c.get('case_id',c.get('parent_case_id')),variant=c.get('variant','cross'),
         bearing=c['bearing'] if arch=='paired' else c['design_key']['bearing'],
@@ -73,6 +78,8 @@ def compare_case(m,c,arch,cat,geometry):
 
 def report(m,cross,light,prices,proc):
     if cross['lightweight_parent_sha256']!=digest(light):raise ValueError('lightweight parent mismatch')
+    unique(cross['cases'],'case_id')
+    if len({(x['parent_case_id'],x['variant']) for x in light['cases']})!=len(light['cases']):raise ValueError('duplicate lightweight identity')
     _,cat,_=price_inputs(prices,proc)
     rows=[]
     for c in cross['cases']:
@@ -80,7 +87,7 @@ def report(m,cross,light,prices,proc):
         x=compare_case(m,c,'cross',c['catalogue'],g)
         # Compare every continuous interval with the preceding report.
         by={(a['strict_span_reserve_N'],a['assumed_axial_N'],a['strict_ratio_reference']):a for a in c['tension_trade']['rows']}
-        if len(by)!=48:raise ValueError('cross interval identity')
+        if len(by)!=48 or len(c['tension_trade']['rows'])!=48:raise ValueError('cross interval identity')
         for a in x['rows']:
             b=by[a['span_reserve_N'],a['assumed_axial_N'],a['strict_ratio_reference']]
             _compare([a['open_lower_N'],a['open_upper_N'],a['nonempty'],a['midpoint_N']],[b['open_lower_N'],b['open_upper_N'],b['nonempty'],b['illustrative_midpoint_N']],'cross interval')
@@ -106,6 +113,7 @@ def report(m,cross,light,prices,proc):
         limitations=['Same running mean P and reference reserves across architectures, not installed tension. No static-to-running relation.',
             'Paired single-row SKF static-equivalent screen max(Fr,0.6Fr+0.5Fa) uses individual C0; each bearing independently assigned full assumed Fa. No actual axial path or load share. Cross roller uses THK formula with tilting moment.',
             'Reference ratios are not validated static safety factors. Root bending omits axial normal and combined stress. No friction/life, belt rating, fit/fasteners, full clearance, cost or hardware qualification.',
+            'Lower boundary reference is evaluated at excluded P; load demands have infimum and C0 ratio has supremum, not a componentwise infimum.',
             'Same-run reports, not independent trust anchors. No change to dynamics or nominal model.'])
 
 if __name__=='__main__':

@@ -39,7 +39,7 @@ class CrossRollerTests(unittest.TestCase):
         # Q=F=0, slack=10, k=2 -> upper=10, exact empty interval.
         rows=tension_trade(m,[dict(bounds=dict(combined_remote_bound_Nm=0.,combined_force_bound_N=0.))],cat,0.,-19.5)['rows']
         x=next(x for x in rows if x['strict_span_reserve_N']==10 and x['assumed_axial_N']==0 and x['strict_ratio_reference']==2)
-        self.assertEqual(x['open_lower_N'],x['open_upper_N']);self.assertFalse(x['nonempty']);self.assertIsNone(x['feasible_demand_infimum'])
+        self.assertEqual(x['open_lower_N'],x['open_upper_N']);self.assertFalse(x['nonempty']);self.assertIsNone(x['feasible_lower_boundary_reference'])
         for value in (-1.,float('nan'),float('inf'),True):
             with self.assertRaises(ValueError):tension_trade(m,[dict(bounds=dict(combined_remote_bound_Nm=value,combined_force_bound_N=0.))],cat,0.,-19.5)
 
@@ -95,7 +95,7 @@ class CrossRollerTests(unittest.TestCase):
                 self.assertEqual(x['nonempty'],lo<hi)
                 totals[ratio]+=x['nonempty']
                 self.assertAlmostEqual(x['demand_at_excluded_lower_boundary']['equivalent_radial_screen_N'],2*lo+F+2*(2*lo*abs(z)+F*abs(31-z))/cat['dp']+.44*axial)
-                self.assertEqual(x['feasible_demand_infimum'],x['demand_at_excluded_lower_boundary'] if lo<hi else None)
+                self.assertEqual(x['feasible_lower_boundary_reference'],x['demand_at_excluded_lower_boundary'] if lo<hi else None)
                 if lo<hi:
                     P=x['illustrative_midpoint_N'];self.assertAlmostEqual(P,(lo+hi)/2)
                     self.assertAlmostEqual(x['midpoint_worst_support']['equivalent_radial_screen_N'],2*P+F+2*(2*P*abs(z)+F*abs(31-z))/cat['dp']+.44*axial)

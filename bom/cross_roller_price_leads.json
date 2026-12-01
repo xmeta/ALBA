@@ -1,0 +1,42 @@
+{
+  "schema_version": "alba-cross-roller-price-leads-v1",
+  "observed_date": "2026-12-02",
+  "currency": "JPY",
+  "tax": "included",
+  "shipping": "excluded_unknown",
+  "lot_robots": 1,
+  "observations": [
+    {
+      "sku": "RE2008UUC0",
+      "bearing": "RE 2008",
+      "seller": "MonotaRO",
+      "seller_item": "75110926",
+      "url": "https://www.monotaro.com/p/7511/0926/",
+      "package_qty": 1,
+      "package_price_JPY": 10998,
+      "displayed_dispatch": "27日以内出荷",
+      "d_mm": 20,
+      "D_mm": 36,
+      "B_mm": 8,
+      "C0_N": 3100,
+      "mass_kg": 0.04
+    },
+    {
+      "sku": "RE2508UUC0",
+      "bearing": "RE 2508",
+      "seller": "MonotaRO",
+      "seller_item": "75110953",
+      "url": "https://www.monotaro.com/p/7511/0953/",
+      "package_qty": 1,
+      "package_price_JPY": 10998,
+      "displayed_dispatch": "16日以内出荷",
+      "d_mm": 25,
+      "D_mm": 41,
+      "B_mm": 8,
+      "C0_N": 3830,
+      "mass_kg": 0.05
+    }
+  ],
+  "source_note": "Exact product pages crawled today, displayed tax-included prices. No checkout, stock or supplier confirmation. Both pages exclude delivery to private homes; actual purchase channel unresolved. Exact suffix not approved. Raw bytes/hash not acquired.",
+  "actual_quote": null
+}

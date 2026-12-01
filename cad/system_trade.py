@@ -88,7 +88,20 @@ def sample(m,payload,setting,T,delta):
     return dict(motor_peak_Nm=np.max(np.abs(mt),axis=0).tolist(),bus_peak_W=float(np.max(bus)),
                 regen_peak_W=float(max(0.,-np.min(bus))),sampled_remote_peak_Nm=float(np.max(np.abs(remote))),
                 sampled_effective_tension_N=float(np.max(np.abs(remote))/radius),
-                passes_existing_peak_model_at_40V=power_and_speed_limit(m,mt,vel,bus,m.limits.minimum_bus_voltage))
+                passes_existing_peak_model=power_and_speed_limit(m,mt,vel,bus,m.limits.minimum_bus_voltage))
+
+
+def guard_configuration(m):
+    """Inputs and actual thresholds used by power_and_speed_limit, not ratings."""
+    return dict(bus_voltage_V=m.limits.minimum_bus_voltage,
+                allowed_bus_voltage_V=[m.limits.minimum_bus_voltage,m.power.bus_max_voltage],
+                peak_motor_torque_Nm=m.motor.peak_torque,
+                link_absolute_speed_rad_s=m.limits.link_absolute_speed_rad_s,
+                motor_speed_rad_s=[m.drive.N1*m.limits.link_absolute_speed_rad_s,m.drive.N2*m.limits.link_absolute_speed_rad_s],
+                positive_power_ceiling_W=m.limits.peak_total_bus_power_W,
+                pulse_current_A=m.power.pulse_current,
+                regen_sink_power_W=m.power.regen_sink_power,
+                comparison_slack=1e-8)
 
 
 def report(m):
@@ -112,6 +125,10 @@ def report(m):
     for p,s in itertools.product((0.,3.,5.),(0.,3.,5.)):
         mismatch.append(dict(payload_kg=p,setting_kg=s,**sample(m,p,s,.65,(60,-60))))
     return dict(status='SYSTEM_SENSITIVITY_ONLY_OPEN',case_count=len(cases),cases=cases,nominal_balance_mismatch=mismatch,
+                guard_configuration=guard_configuration(m),
+                guard_summary={'matched_passes':sum(x['passes_existing_peak_model'] for c in cases for b in c['benchmarks'] for x in b['moves'].values()),
+                               'matched_count':sum(len(b['moves']) for c in cases for b in c['benchmarks']),
+                               'mismatch_passes':sum(x['passes_existing_peak_model'] for x in mismatch),'mismatch_count':len(mismatch)},
                 scope='Hypothetical elbow-local allocations with 35 mm gyration radius; base extras unchanged. Sampled planar minimum-jerk movements, not an operating rating. Analytic distal torque bound applies only to ideal rigid-body terms in the stated speed/acceleration box; excludes transmission inertia/friction, external disturbances and faults. No capacity/guard threshold, geometry or hardware acceptance. Axial loads, actual mass distribution, cost, thermal and voltage map remain OPEN.')
 
 if __name__=='__main__':

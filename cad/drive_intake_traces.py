@@ -18,7 +18,7 @@ from alba2_model import inverse_dynamics,balancer_support_torque,electrical_powe
 from elbow_distal_loads import report as distal_report,manifest as distal_manifest
 from evidence_contract import digest,_read
 
-VERSION='alba-drive-intake-traces-v1'
+VERSION='alba-drive-intake-traces-v2'
 SETTINGS=(0.,3.,5.)
 N=1001
 COLUMNS=('trace_index','sample_index','time_s','q1_rad','q2_rad','w1_rad_s','w2_rad_s',
@@ -78,6 +78,73 @@ def port_summary(arr,tau_index,speed_index):
                 min_signed_power=point(np.argmin(power)),
                 has_negative_power=bool(np.any(power<0)),has_positive_power=bool(np.any(power>0)))
 
+def verify_gzip(path,r,mf):
+    """Check the actual emitted stream against the report and manifest."""
+    if mf!=manifest(r):raise ValueError('trace manifest mismatch')
+    h=hashlib.sha256();total=0
+    with gzip.open(path,'rb') as f:
+        header=f.readline()
+        if header!=HEADER:raise ValueError('trace header mismatch')
+        h.update(header)
+        if len(r['traces'])!=r['trace_count']:raise ValueError('trace count mismatch')
+        for i,record in enumerate(r['traces']):
+            if record['trace_index']!=i or record['sample_count']!=N:
+                raise ValueError('trace metadata mismatch')
+            block=hashlib.sha256()
+            for j in range(N):
+                line=f.readline()
+                if not line or not line.endswith(b'\n'):
+                    raise ValueError('missing or incomplete trace row')
+                if not line.startswith(f'{i},{j},'.encode('ascii')):
+                    raise ValueError('trace row ordering mismatch')
+                h.update(line);block.update(line);total+=1
+            if block.hexdigest()!=record['trace_csv_rows_sha256']:
+                raise ValueError('trace block digest mismatch')
+        if f.read(1):raise ValueError('extra trace data')
+    if total!=r['sample_row_count'] or h.hexdigest()!=r['uncompressed_csv_sha256']:
+        raise ValueError('trace stream digest mismatch')
+    return dict(trace_count=len(r['traces']),sample_row_count=total,uncompressed_csv_sha256=h.hexdigest())
+
+def cycle_array(m,p,T,dwell,setting,prepared,index,outbound):
+    """Exact time-reversal of prescribed path under the current model.
+
+    Gross rigid-body dynamics and ideal distal torque are even in velocity;
+    motor-port loss is not, so rerun trace with the reversed velocities.
+    Dwell is static at each endpoint, represented by its two boundaries.
+    """
+    if not math.isfinite(dwell) or dwell<=0:raise ValueError('invalid dwell')
+    q,w,a,gross,distal=prepared
+    rev=(q[::-1],-w[::-1],a[::-1],gross[::-1],distal[::-1])
+    returning=trace(m,p,T,setting,rev,index)
+    returning[:,2]+=T+dwell
+    far=outbound[-1:].copy();far[:,2]=T+dwell
+    home=outbound[:1].copy();home[:,2]=2*(T+dwell)
+    cycle=np.concatenate((outbound,far,returning[1:],home),axis=0)
+    cycle[:,1]=np.arange(len(cycle))
+    if not np.all(np.diff(cycle[:,2])>0):raise ValueError('cycle time not increasing')
+    return cycle
+
+def cycle_summary(arr,T,dwell):
+    duration=2*(T+dwell)
+    dt=np.diff(arr[:,2])
+    def integrate(y):
+        return float(np.sum(dt*(y[:-1]+y[1:])/2))
+    ports={}
+    for name,(i,j) in PORTS.items():
+        torque=arr[:,i];speed=arr[:,j];power=torque*speed
+        positive=integrate(np.maximum(power,0.))
+        negative=integrate(np.maximum(-power,0.))
+        ports[name]=dict(extrema=port_summary(arr,i,j),
+            time_weighted_rms_torque_Nm=math.sqrt(integrate(torque**2)/duration),
+            positive_mechanical_energy_J=positive,negative_mechanical_energy_magnitude_J=negative,
+            net_mechanical_energy_J=positive-negative,
+            mean_absolute_mechanical_power_W=(positive+negative)/duration)
+    return dict(move_time_s=T,dwell_each_s=dwell,cycle_time_s=duration,
+        cycles_per_min=60/duration,moving_time_fraction=2*T/duration,
+        sampled_node_count=len(arr),ports=ports,
+        integration_method='piecewise_trapezoid_on_nonuniform_nodes',
+        actual_duty_cycle=None,actual_thermal_qualification=None)
+
 def report(evidence_dir,output=None):
     parent=distal_report(evidence_dir);m=load_model(ROOT/'config/nominal.toml')
     catalogue=_read(ROOT/'config/belt_catalogue_evidence.json')
@@ -97,10 +164,13 @@ def report(evidence_dir,output=None):
                     peak=summaries['j2_remote_ideal']['max_abs_torque']['torque_Nm']
                     if not math.isclose(abs(peak),b['moves'][name]['sampled_abs_peak_Nm'],rel_tol=1e-10,abs_tol=1e-9):
                         raise ValueError('distal parent peak mismatch')
+                    dwell=m.duty.hd_dwell_time if p==m.duty.hd_payload else m.duty.medium_dwell_time
+                    cyc=cycle_array(alt,p,T,dwell,setting,prepared,index,arr)
                     rows.append(dict(trace_index=index,parent_case_id=c['parent_case_id'],bearing=c['bearing'],
                        parent_local_pass=c['parent_local_pass'],payload_kg=p,T_s=T,setting_kg=setting,
                        matched_setting=setting==p,move=name,sample_count=N,
-                       trace_csv_rows_sha256=hashlib.sha256(raw).hexdigest(),ports=summaries))
+                       trace_csv_rows_sha256=hashlib.sha256(raw).hexdigest(),ports=summaries,
+                       hypothetical_cycle=cycle_summary(cyc,T,dwell)))
     return dict(study_version=VERSION,status='MODEL_PORT_TRACES_ONLY_OPEN',parent_manifest=distal_manifest(parent),
                 catalogue_sha256=digest(catalogue),columns=list(COLUMNS),trace_count=len(rows),
                 sample_row_count=len(rows)*N,uncompressed_csv_sha256=h.hexdigest(),traces=rows,
@@ -109,7 +179,8 @@ def report(evidence_dir,output=None):
                 limitations=['Primary load-port is generalized inverse dynamics less reflected motor inertia; includes lumped extra inertia and upstream compensation. Motor-port removes motor acceleration from simplified electrical model torque. Neither is a verified individual belt-stage load.',
                     'Remote torque is ideal rigid-body distal torque, independent of balance setting on a prescribed trajectory. Remote speed is relative to the moving upper carrier, w2-w1; co-rotation has zero relative belt speed even with holding torque.',
                     'Power values use simultaneous model torque and corresponding port angular speed. Remote relative-frame power is not total absolute mechanical power.',
-                    'Only prescribed outbound moves, not complete out/return/dwell cycles or actual duty/thermal history. Settings 0/3/5 kg are mismatches/sensitivities, not verified feasible commands.',
+                    'CSV contains outbound moves only. Cycle summaries include time-reversed return and two static dwells using nominal benchmark timings, not actual duty/thermal history. Settings 0/3/5 kg are mismatches/sensitivities, not verified feasible commands.',
+                    'Cycle integrals are sampled trapezoidal model estimates, not rigorous bounds or actual thermal losses. Negative energy is mechanical magnitude, not recovered electrical energy.',
                     'Unresolved transmission inertia allocation, losses, belt dynamics, disturbances, faults, actual sprockets, measured tensions and manufacturer approval. No hardware release.'])
 
 def manifest(r):
@@ -129,5 +200,9 @@ if __name__=='__main__':
             with gzip.GzipFile(filename='',mode='wb',fileobj=f,mtime=0,compresslevel=3) as out:
                 r=report(a.evidence_dir,out)
     else:r=report(a.evidence_dir)
+    mf=manifest(r)
+    if a.trace_gzip:
+        verified=verify_gzip(a.trace_gzip,r,mf)
+        print(f"PASS published gzip: {verified['sample_row_count']} rows, {verified['uncompressed_csv_sha256']}")
     a.report.write_text(json.dumps(r,indent=2,allow_nan=False)+'\n')
-    a.manifest.write_text(json.dumps(manifest(r),indent=2,allow_nan=False)+'\n')
+    a.manifest.write_text(json.dumps(mf,indent=2,allow_nan=False)+'\n')

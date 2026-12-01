@@ -1,4 +1,5 @@
 {
-  "schema_version": "alba-domestic-quote-responses-v1",
-  "responses": []
+  "schema_version": "alba-domestic-quote-responses-v2",
+  "responses": [],
+  "withdrawals": []
 }

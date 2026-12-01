@@ -645,3 +645,20 @@ lower bounds, unresolved lower bounds not collisions; tube joins open.
 No fabrication or motion. Stock regression checks parent dimensions,
 340 stations, totals and explicit direct-match residual classifications;
 aggregate partition is still unresolved, no CAD union mass claim.
+
+## Shoulder root subset geometry and load sensitivity (PR #70 follow-up)
+
+Reconcile preform stock against parent stations and check lot arithmetic.
+Refine box/capsule bounds using common-rotation planar AABBs and finite
+nominal relative joint range; label only matching post/tube joins and
+report both nominal 3mm and 1mm-debited separation. Eight focus parents
+(paired pocket/shaft r5.5 and RE2008/2508 z0, two J1 alternatives),
+W52 z25 bore6 root: control, top trim plate/posts 2mm, side-through
+slot x45..49/z10..23 in each post, combined. Preserve outer contact
+faces where material remains; exact local mass moments, partial tube
+face intersection and post section properties. Recompute 72 cycles
+and 192 stop conditions per variant plus conditional gross shoulder
+moving-link inertia/gravity force/torque and plug demand. Actual belt,
+balancer, brake/support forces, coaxial coupling, bearing/fit, complete
+clearance, strength/fatigue, tool radius, costs and actual material OPEN.
+No nominal change or hardware operation.

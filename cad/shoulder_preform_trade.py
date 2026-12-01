@@ -29,7 +29,10 @@ def preform(b,lot):
     One batch per identical station, explicit kerf between pieces only.
     """
     if type(lot) is not int or lot not in LOTS:raise ValueError('unsupported lot')
-    D=b['solid_blank_OD_mm'];L=b['solid_blank_length_mm'];di=max(0.,b['finished_envelope_ID_mm']-2.)
+    D=b['solid_blank_OD_mm'];L=b['solid_blank_length_mm'];ID=b['finished_envelope_ID_mm'];OD=b['finished_envelope_OD_mm'];H=b['finished_envelope_length_mm'];rho=b['density_hypothesis_kg_m3']
+    if not all(type(x) in (int,float) and math.isfinite(x) for x in (D,L,ID,OD,H,rho)) or not (0<=ID<OD and H>0 and rho>0 and D==OD+2 and L==H+2):raise ValueError('invalid preform geometry')
+    _compare(b['nominal_annular_volume_mm3'],math.pi*(OD**2-ID**2)*H/4,'preform net')
+    di=max(0.,ID-2.)
     length=lot*L+(lot-1)*KERF_MM
     area=math.pi*(D**2-di**2)/4
     solid=math.pi*D**2/4*length;gross=area*length
@@ -42,6 +45,7 @@ def preform(b,lot):
         actual_stock_sku=None,actual_availability=None,actual_price_JPY=None)
 
 def root_attachment(z,width,bore):
+    if any(type(v) not in (int,float) for v in (z,width,bore)) or z not in BRIDGE_LANES or width not in BRIDGE_WIDTHS or bore not in BORES:raise ValueError('unsupported root geometry')
     # Full flat bridge, shoulder-axis center pad represented as stock (no
     # bore or fasteners booked). J1 terminal coupling is not specified.
     # Tubes start x51, y +/-17, z0, OD20/ID18. Posts end at x51 and
@@ -80,13 +84,25 @@ def attachment_checks(m,rows,j1):
                 E=m.arm.L1*1000
                 far=max(math.hypot(p.a[0]-E,p.a[1]),math.hypot(p.b[0]-E,p.b[1]))+p.r
                 low=max(0.,E-far);high=E+far
+                # Nominal finite relative range, x in [48,188], y=+/-15.
+                # For |q2|<=150 deg the minimum x cos(q2)-y sin(q2)
+                # is at an endpoint (opposite vector angle is outside).
+                if (m.joint.q2_min_deg,m.joint.q2_max_deg)==(-150.,150.) and E==240. and {p.a[0]-E,p.b[0]-E}=={48.,188.} and abs(p.a[1])==15. and p.a[1]==p.b[1] and p.r==9.:
+                    low=max(low,math.sqrt(E**2+188**2+15**2+2*E*(-math.sqrt(3)/2*188-7.5))-9.)
             else:
                 low=max(0.,point_seg((0.,0.),p.a,p.b)-p.r);high=max(math.hypot(*p.a),math.hypot(*p.b))+p.r
             radial=max(0.,low-r1,r0-high);axial=max(0.,p.z-p.half-z1,z0-p.z-p.half)
             # Common-rotation remote span and root post may have
             # tighter lateral separation; retain conservative interval.
-            relation='TUBE_JOIN_OPEN' if p.group=='upper' else 'SEPARATION_REQUIRED'
-            out.append(dict(pair=[row['name'],p.name],lower_mm=math.hypot(radial,axial),relation=relation,
+            lower=math.hypot(radial,axial)
+            if p.group in ('upper','remote_span'):
+                # Co-rotation about O: distance between planar enclosing AABBs
+                # of the rectangle and capsule is a lower bound.
+                x0,x1,y0,y1=box[:4];px0=min(p.a[0],p.b[0])-p.r;px1=max(p.a[0],p.b[0])+p.r;py0=min(p.a[1],p.b[1])-p.r;py1=max(p.a[1],p.b[1])+p.r
+                dx=max(0.,x0-px1,px0-x1);dy=max(0.,y0-py1,py0-y1)
+                lower=max(lower,math.sqrt(dx*dx+dy*dy+axial*axial))
+            relation='TUBE_JOIN_OPEN' if row['name'] in ('shoulder_post_-1','shoulder_post_1') and p.name=='upper'+row['name'].split('_')[-1] else 'SEPARATION_REQUIRED'
+            out.append(dict(pair=[row['name'],p.name],lower_mm=lower,relation=relation,
                 actual_clearance=None))
     return out
 
@@ -97,6 +113,13 @@ def report(m,stock,light,cross,axial):
     if len(by)!=28 or len(stock['cases'])!=28 or set(by)!=set(src):raise ValueError('population mismatch')
     preforms=[]
     for key,c in sorted(by.items()):
+        p=src[key];stations=p['annular_stations'] if key[0]=='cross' else p['geometry']['active_annular_stations']
+        expected={(a['owner'],a['name']):a for a in stations if a['density'] is not None}
+        if len(expected)!=len(c['annular_stock']) or len({(b['owner'],b['name']) for b in c['annular_stock']})!=len(expected):raise ValueError('stock identity')
+        for b in c['annular_stock']:
+            a=expected[b['owner'],b['name']];q=blank(a)
+            _compare(q,{k:b[k] for k in q},'stock geometry')
+        _compare(c['total_allocated_mass_kg'],p['total_allocated_mass_kg'],'stock mass')
         for lot in LOTS:
             pieces=[preform(b,lot) for b in c['annular_stock']]
             preforms.append(dict(architecture=key[0],case_id=key[1],variant=key[2],lot=lot,parts=pieces,
@@ -121,6 +144,7 @@ def report(m,stock,light,cross,axial):
             sep=[x for x in a['checks'] if x['relation']=='SEPARATION_REQUIRED']
             a['unresolved_separation_pairs']=[x['pair'] for x in sep if x['lower_mm']<3.]
             a['minimum_separation_lower_mm']=min(x['lower_mm'] for x in sep)
+            a['unresolved_after_1mm_debit']=[x['pair'] for x in sep if x['lower_mm']<4.]
         cases=[]
         for key,p in sorted(src.items()):
             ledger=p['mass_ledger'] if key[0]=='cross' else p['geometry']['revised_mass_ledger']

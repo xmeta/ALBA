@@ -97,3 +97,7 @@ C-(R+r)\ge 5\;mm
 * J2 remote 44T:44T / 5MGT-700-25: stem:[C=240] mm
 
 なお、Gatesの正式容量選定は未完了であり、歯数12枚程度の噛み合いだけをもって許容最大トルクを主張しない。
+
+=== Manufacturer evidence intake
+
+link:../cad/BELT_VENDOR_EVIDENCE.md[Catalogue identity and sizing request] records the three nominal series 9270 products, without approval or installation-tension recommendations. The earlier ideal loads remain insufficient for release.

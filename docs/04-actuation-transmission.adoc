@@ -91,3 +91,7 @@ raw motorは単なる板への取り付けではなくcartridge化する。
 J1 90Tプーリーのpitch diameterは約143.24 mm、J2 75Tプーリーは約119.37 mmである。平面スクリーニングでは両プーリーのpitch-circle clearanceを最低5 mm確保する。正確な歯先・flange・ベルト幅方向の干渉判定は3D CADを正本とする。
 
 設計ソルバはプーリー間干渉が存在する組合せを無条件に棄却する。製造用CADでは軸受housingとモータcartridgeも含むclearance sweepを必須とする。
+
+=== Catalogue identity (not selection)
+
+The three nominal pitch-first part designations match Gates Poly Chain GT Carbon 5M (series 9270). See link:../cad/BELT_VENDOR_EVIDENCE.md[manufacturer catalogue identity and sizing request]. Actual selected parts and capacity remain OPEN.

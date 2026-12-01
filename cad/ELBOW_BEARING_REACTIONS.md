@@ -28,3 +28,10 @@ faults, structural support and command guard remain OPEN. No changes
 to existing ratings or mass. CI regenerates reports and manifests
 from both validated input paths. Tests check force/moment equilibrium,
 independent analytic bounds, endpoint lower bounds and all scenarios.
+
+## Review follow-up v2
+
+Derive support spacing, shaft root and radii from the validated web/relief
+stations and concept key. Reject wrong parent IDs, changed support stations,
+unsupported symmetric geometry and mismatched fore lane. Independent scalar
+minimum-jerk force and moment oracles cover every taut scenario and move.

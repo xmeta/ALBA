@@ -1,10 +1,12 @@
 import math
 import unittest
 import numpy as np
-from elbow_bearing_reactions import ROOT,report,manifest,support_loads
+from elbow_bearing_reactions import ROOT,report,manifest,support_loads,geometry
+from elbow_web_relocation import report as web_report
+from elbow_adapter_relief import report as relief_report
 from elbow_distal_loads import report as distal_report
 from envelope import load_model
-from evidence_contract import digest
+from evidence_contract import digest,_read
 
 class ReactionTests(unittest.TestCase):
     @classmethod
@@ -37,6 +39,7 @@ class ReactionTests(unittest.TestCase):
             F=(mass+mt)*9.81+((mass+mt)*m.arm.L1+mass*x+mt*m.arm.L2)*math.sqrt(a*a+v**4)
             self.assertEqual(len(c['scenarios']),18)
             self.assertEqual({(z['assumed_common_mode_N'],z['hypothetical_additive_abs_Nm']) for z in c['scenarios']},{(P,E) for P in (150.,250.,400.,600.,1000.,1100.) for E in (0.,10.,20.)})
+            oracle={}
             for z in c['scenarios']:
                 P,E=z['assumed_common_mode_N'],z['hypothetical_additive_abs_Nm']
                 taut=P>(b['ideal_distal_box_bound_Nm']+E)*math.pi/.220
@@ -51,7 +54,30 @@ class ReactionTests(unittest.TestCase):
                 self.assertAlmostEqual(l['root_bending_triangle_bound_Nm'],M)
                 self.assertAlmostEqual(l['unnotched_root_bending_triangle_bound_MPa'],M*1000/(math.pi*(ro**4-6**4)/(4*ro)))
                 self.assertEqual(set(l['moves']),{'corotation','counterrotation','shoulder_only','forearm_only'})
-                for move in l['moves'].values():
+                if P not in oracle:
+                    oracle[P]={}
+                    T=c['T_s']
+                    for name,deltas in (('corotation',(60,60)),('counterrotation',(60,-60)),('shoulder_only',(60,0)),('forearm_only',(0,60))):
+                        maxima=[0.,0.,0.]
+                        for k in range(1001):
+                            u=k/1000
+                            tracks=[(math.radians(d)*(10*u**3-15*u**4+6*u**5),math.radians(d)*30*u**2*(1-u)**2/T,math.radians(d)*60*u*(1-u)*(1-2*u)/T**2) for d in deltas]
+                            fx=fy=0.
+                            for kg,L in ((mass,x),(mt,m.arm.L2)):
+                                ax=ay=0.
+                                for length,(q,vel,acc) in zip((m.arm.L1,L),tracks):
+                                    ax-=length*(math.cos(q)*vel**2+math.sin(q)*acc)
+                                    ay+=length*(-math.sin(q)*vel**2+math.cos(q)*acc)
+                                fx-=kg*ax;fy-=kg*(9.81+ay)
+                            q1=tracks[0][0];bx=-P*math.cos(q1);by=-P*math.sin(q1)
+                            A=math.hypot(bx+(s-30)/(2*s)*fx,by+(s-30)/(2*s)*fy)
+                            B=math.hypot(bx+(s+30)/(2*s)*fx,by+(s+30)/(2*s)*fy)
+                            M=math.hypot(-root*2*bx+(30-root)*fx,-root*2*by+(30-root)*fy)/1000
+                            maxima=[max(a,b) for a,b in zip(maxima,(A,B,M))]
+                        oracle[P][name]=maxima
+                for name,move in l['moves'].items():
+                    for key,value in zip(('sampled_left_radial_N','sampled_right_radial_N','sampled_root_bending_Nm'),oracle[P][name]):self.assertAlmostEqual(move[key],value,places=8)
+                    self.assertAlmostEqual(move['sampled_unnotched_bending_MPa'],move['sampled_root_bending_Nm']*1000/(math.pi*(ro**4-6**4)/(4*ro)))
                     self.assertEqual(move['sample_count'],1001)
                     for k,j in (('sampled_left_radial_N','left_radial_triangle_bound_N'),('sampled_right_radial_N','right_radial_triangle_bound_N'),('sampled_root_bending_Nm','root_bending_triangle_bound_Nm')):
                         self.assertLessEqual(move[k],l[j]+1e-8)
@@ -64,5 +90,17 @@ class ReactionTests(unittest.TestCase):
         self.assertIsNone(self.r['actual_bearing_equivalent_load_N'])
         self.assertIsNone(self.r['actual_proof_sufficient'])
         self.assertEqual(manifest(self.r)['canonical_report_sha256'],digest(self.r))
+
+    def test_geometry_identity(self):
+        p=distal_report(ROOT/'results');ws={x['case_id']:x for x in web_report(ROOT/'results')['cases']}
+        rs={x['relief_id']:x for x in relief_report(ROOT/'results')['cases']}
+        seeds={x['concept_id']:x for x in _read(ROOT/'results/cad_integrated_elbow.json')['candidates']}
+        for c in p['cases']:
+            w=ws[c['parent_case_id']];r=rs[c['parent_relief_id']];s=seeds[c['parent_concept_id']]
+            self.assertEqual(geometry(c,w,r,s),(10.,-22.,8.5,6.) if c['bearing']=='61903-2RS1' else (12.,-24.,10.,6.))
+            with self.assertRaises(ValueError):geometry(c,w,r,{**s,'concept_id':'other-same-bearing'})
+            with self.assertRaises(ValueError):geometry(c,w,r,{**s,'design_key':{**s['design_key'],'spacing_mm':40}})
+            stations=[{**a,'z0':a['z0']-1} if a['name']=='shaft' else a for a in w['stations']]
+            with self.assertRaises(ValueError):geometry(c,{**w,'stations':stations},r,s)
 
 if __name__=='__main__':unittest.main()

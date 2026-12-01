@@ -105,3 +105,27 @@ Report includes scope, canonical ledger hash, record hashes/revisions,
 prerequisite references and verified artifact metadata. See
 [GATES_PRELIMINARY_INQUIRY_JA.md](GATES_PRELIMINARY_INQUIRY_JA.md) for
 an unsent inquiry draft and response capture template.
+
+## Ledger v3: scope manifests and rejected runs
+
+The OPEN baseline has null configuration/fixture manifests and an empty
+incidents array. A non-null configuration manifest requires id, revision,
+BOM, assembly drawing and software/configuration artifacts; a fixture
+manifest requires id, revision, drawing, instrument inventory and
+calibration certificates. Each artifact is hash checked. Non-OPEN gate
+records bind both canonical manifest digests and the hash-checked scope
+preapproval original. A label alone is insufficient. Changing a manifest
+invalidates records referring to the former digest. The content of those
+files still requires qualified review; this is not hardware identity or
+signature authentication.
+
+Locators are structured kind/value pairs (whole, section, page,
+measurement_id, row_range). NFKC, whitespace collapse and casefold are
+used for duplicate detection, not for proving semantic equivalence.
+Incidents/rejected runs have separate ID, gate, reported scope (may be
+unknown), discovery timestamp, deviation, response and retained original
+artifacts. They need not satisfy successful-test chronology/calibration.
+The report marks them ineligible for PASS and rejects their exact artifact
+digests in PASS evidence, scope manifests or preapproval. This is exact
+byte quarantine, not detection of altered/derived copies. Archive storage
+and actual engineering approval remain external. All physical gates OPEN.

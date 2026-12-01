@@ -30,3 +30,22 @@ actual emergency-stop, fault or safety claim. These are sizing
 sensitivities; actual manufacturer working tension limits, inertia,
 losses, measured tension, guard and proof criteria remain missing.
 All physical gates OPEN.
+
+## Review follow-up v2
+
+For each stop duration retain the independent normal and stop results,
+and compute AND on the same P, max of the two torque boxes, limiting
+conditions, strict mean lower boundary, and extreme spans. Count both,
+normal-only, stop-only, and neither across all 2592 groups per duration.
+Stop support bounds use the separate stop-specific ideal distal force
+box with the same validated shaft/support geometry. Return no stop
+support load for nonpositive stop tension. Where both are positive,
+report componentwise maxima of normal and stop support bounds (not
+simultaneously realized peaks). Cut traction lower bounds remain
+conditional on the full stated torque crossing a connected cut;
+positive tension does not resolve disconnected geometry.
+
+The static release-readiness record explicitly blocks hardware motion
+authorization while physical evidence is missing. It is not a safety
+controller or runtime command guard. No fault/jerk/external load,
+manufacturer capacity or actual brake/stop capability is established.

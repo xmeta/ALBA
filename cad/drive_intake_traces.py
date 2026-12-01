@@ -18,7 +18,7 @@ from alba2_model import inverse_dynamics,balancer_support_torque,electrical_powe
 from elbow_distal_loads import report as distal_report,manifest as distal_manifest
 from evidence_contract import digest,_read
 
-VERSION='alba-drive-intake-traces-v2'
+VERSION='alba-drive-intake-traces-v3'
 SETTINGS=(0.,3.,5.)
 N=1001
 COLUMNS=('trace_index','sample_index','time_s','q1_rad','q2_rad','w1_rad_s','w2_rad_s',
@@ -124,6 +124,19 @@ def cycle_array(m,p,T,dwell,setting,prepared,index,outbound):
     if not np.all(np.diff(cycle[:,2])>0):raise ValueError('cycle time not increasing')
     return cycle
 
+def split_linear_work(power,dt):
+    """Exact signed areas of the piecewise-linear interpolant, not real work."""
+    a=power[:-1];b=power[1:]
+    pos=dt*(np.maximum(a,0.)+np.maximum(b,0.))/2
+    neg=dt*(np.maximum(-a,0.)+np.maximum(-b,0.))/2
+    cross=((a>0)&(b<0))|((a<0)&(b>0))
+    # On a crossing interval, each sign occupies a triangular subinterval.
+    if np.any(cross):
+        x=np.maximum(a[cross],b[cross]);y=-np.minimum(a[cross],b[cross])
+        pos[cross]=dt[cross]*x*(x/(x+y))/2
+        neg[cross]=dt[cross]*y*(y/(x+y))/2
+    return float(np.sum(pos)),float(np.sum(neg))
+
 def cycle_summary(arr,T,dwell):
     duration=2*(T+dwell)
     dt=np.diff(arr[:,2])
@@ -132,17 +145,22 @@ def cycle_summary(arr,T,dwell):
     ports={}
     for name,(i,j) in PORTS.items():
         torque=arr[:,i];speed=arr[:,j];power=torque*speed
-        positive=integrate(np.maximum(power,0.))
-        negative=integrate(np.maximum(-power,0.))
+        clipped_pos=integrate(np.maximum(power,0.))
+        clipped_neg=integrate(np.maximum(-power,0.))
+        positive,negative=split_linear_work(power,dt)
         ports[name]=dict(extrema=port_summary(arr,i,j),
             time_weighted_rms_torque_Nm=math.sqrt(integrate(torque**2)/duration),
             positive_mechanical_energy_J=positive,negative_mechanical_energy_magnitude_J=negative,
             net_mechanical_energy_J=positive-negative,
+            clipped_sample_trapezoid_positive_J=clipped_pos,
+            clipped_sample_trapezoid_negative_J=clipped_neg,
+            clipped_minus_split_positive_J=clipped_pos-positive,
+            clipped_minus_split_negative_J=clipped_neg-negative,
             mean_absolute_mechanical_power_W=(positive+negative)/duration)
     return dict(move_time_s=T,dwell_each_s=dwell,cycle_time_s=duration,
         cycles_per_min=60/duration,moving_time_fraction=2*T/duration,
         sampled_node_count=len(arr),ports=ports,
-        integration_method='piecewise_trapezoid_on_nonuniform_nodes',
+        integration_method='torque_squared_trapezoid_and_linear_power_zero_crossing_split',
         actual_duty_cycle=None,actual_thermal_qualification=None)
 
 def report(evidence_dir,output=None):
@@ -180,7 +198,7 @@ def report(evidence_dir,output=None):
                     'Remote torque is ideal rigid-body distal torque, independent of balance setting on a prescribed trajectory. Remote speed is relative to the moving upper carrier, w2-w1; co-rotation has zero relative belt speed even with holding torque.',
                     'Power values use simultaneous model torque and corresponding port angular speed. Remote relative-frame power is not total absolute mechanical power.',
                     'CSV contains outbound moves only. Cycle summaries include time-reversed return and two static dwells using nominal benchmark timings, not actual duty/thermal history. Settings 0/3/5 kg are mismatches/sensitivities, not verified feasible commands.',
-                    'Cycle integrals are sampled trapezoidal model estimates, not rigorous bounds or actual thermal losses. Negative energy is mechanical magnitude, not recovered electrical energy.',
+                    'Torque squared uses sample trapezoids; work integrates the piecewise-linear signed power interpolant with zero crossings split. Clipped-sample trapezoids retained for comparison. Neither is a rigorous actual work or thermal bound. Negative energy is mechanical magnitude, not recovered electrical energy.',
                     'Unresolved transmission inertia allocation, losses, belt dynamics, disturbances, faults, actual sprockets, measured tensions and manufacturer approval. No hardware release.'])
 
 def manifest(r):

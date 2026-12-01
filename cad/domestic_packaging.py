@@ -5,7 +5,7 @@ import hashlib
 import json
 import math
 from pathlib import Path
-from envelope import ROOT,load_model,unit,mul,add,normal,scad
+from envelope import ROOT,load_model,unit,mul,add,normal,scad,length
 from refine_layout import CANDIDATES,candidate_parts,represented_pair_lower_bounds
 from domestic_belt_screen import report as catalogue_report,digest
 from scope import validate_scope
@@ -60,6 +60,8 @@ def report():
     layout=CANDIDATES[LAYOUT];nom=parent['nominal_geometry']['j1'];rows=[]
     if not math.isclose(HALF_WIDTH_HYPOTHESES[0],m.belts.remote_width*500+4,abs_tol=1e-9,rel_tol=0):
         raise ValueError('nominal proxy half width changed')
+    legacy_center=length(next(p for p in candidate_parts(m,0.,0.,layout) if p.name=='motor1').a)
+    legacy=summarize(m,layout,dict(center_mm=legacy_center),HALF_WIDTH_HYPOTHESES[0])
     base=[summarize(m,layout,nom,h) for h in HALF_WIDTH_HYPOTHESES]
     for c in parent['candidates']:
         g=c['stages']['j1'];rows.append(dict(candidate_id=c['candidate_id'],request_id=c['quote_request']['request_id'],
@@ -74,12 +76,15 @@ def report():
                 layout=LAYOUT,forearm_axial_offset_mm=layout.forearm_z_mm,
                 threshold_mm=m.geometry.link_belt_separation_min*1000,hypothetical_debit_mm=DEBIT_MM,
                 remote_end_half_width_hypotheses_mm=list(HALF_WIDTH_HYPOTHESES),
+                legacy_approximate_center_mm=legacy_center,legacy_approximate_center_baseline=legacy,
+                exact_nominal_center_mm=nom['center_mm'],exact_minus_legacy_center_mm=nom['center_mm']-legacy_center,
                 nominal_baseline=base,candidates=rows,
                 ideal_common_radial_mount_center_interval_mm=[min(centers),max(centers)],
                 ideal_common_radial_mount_center_span_mm=max(centers)-min(centers),
                 actual_installation_tensioning_travel_mm=None,actual_clearance_verified=False,
                 hardware_motion_authorized=False,physical_gates='OPEN',
-                limitations=['The J1 motor azimuth and axial lanes remain the existing hypotheses. J1 input disk, motor and span endpoints move; all other proxies are retained.',
+                limitations=['The legacy CAD uses an approximate belt length formula; this separate screen uses exact pitch-circle centers and reports both nominal baselines. No legacy geometry is replaced.',
+                    'The J1 motor azimuth and axial lanes remain the existing hypotheses. J1 input disk, motor and span endpoints move; all other proxies are retained.',
                     'Remote end full widths 33/44/50 mm are centered envelope hypotheses, not a supplier drawing or a real axial stack. 44 mm is motivated by G reference LB, not assumed to be a centered dimension.',
                     'The 1 mm debit is a sensitivity, not tolerance proof. The mount interval spans ideal centers only, not tensioning or assembly travel.',
                     '85 enumerated proxy pairs only; no actual teeth, hubs, bearing stack, brakes, balancer, guards, cable routing, external geometry, vibration or material change. No manufacturing, stiffness, mass or capacity approval.'])

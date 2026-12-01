@@ -192,3 +192,9 @@ export four illustrative OpenSCAD proxy poses for G 530/545 mm at 33/44
 mm widths. All omitted parts, actual teeth/flanges, tolerances, dynamic
 belt motion, mass, cost and capacity remain OPEN. No scope lock bypass,
 nominal replacement or motion authorization.
+
+The older envelope uses an approximate open-belt length equation for
+primary centers. Preserve that legacy nominal reference separately;
+this study uses exact pitch-circle J1 centers, including an exact
+535 mm comparison, and exposes the difference rather than silently
+changing the established CAD or claiming exact equality.

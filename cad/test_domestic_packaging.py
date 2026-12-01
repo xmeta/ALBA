@@ -15,7 +15,12 @@ class DomesticPackagingTests(unittest.TestCase):
         cls.r=report()
 
     def test_nominal_unchanged(self):
-        c=self.parent['nominal_geometry']['j1']['center_mm']
+        c=self.r['legacy_approximate_center_mm']
+        d=60*5/(2*math.pi)
+        self.assertAlmostEqual(c,(235+math.sqrt(235**2-8*d*d))/4)
+        self.assertAlmostEqual(self.r['exact_nominal_center_mm'],self.parent['nominal_geometry']['j1']['center_mm'])
+        self.assertAlmostEqual(self.r['exact_minus_legacy_center_mm'],self.r['exact_nominal_center_mm']-c)
+        self.assertNotAlmostEqual(c,self.r['exact_nominal_center_mm'],places=3)
         original=candidate_parts(self.m,31.,-87.,self.layout)
         revised=parts_for(self.m,31.,-87.,self.layout,c,16.5)
         self.assertEqual([p.name for p in original],[p.name for p in revised])
@@ -24,7 +29,7 @@ class DomesticPackagingTests(unittest.TestCase):
                 for x,y in zip(xy,uv):self.assertAlmostEqual(x,y,places=7)
             self.assertEqual((a.group,a.r,a.z,a.half),(b.group,b.r,b.z,b.half))
         old={x['pair']:x['lower_bound_mm'] for x in pair_lower_bounds(self.m,self.layout)}
-        new={x['pair']:x['lower_bound_mm'] for x in self.r['nominal_baseline'][0]['pair_bounds']}
+        new={x['pair']:x['lower_bound_mm'] for x in self.r['legacy_approximate_center_baseline']['pair_bounds']}
         self.assertEqual(set(old),set(new))
         for k,v in old.items():self.assertAlmostEqual(new[k],v,places=7)
 

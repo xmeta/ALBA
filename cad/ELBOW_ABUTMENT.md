@@ -16,10 +16,9 @@ Exact non-stainless model designations, not W-series substitutes:
 
 61903: [IKH](https://www.ikh.fi/en/deep-groove-ball-bearing-17x30x7-skf-skf61903-2rs1)
 and [Simply Bearings](https://www.simplybearings.co.uk/products/61903-2rs1-skf)
-agree on the exact SKU abutment dimensions; primary SKF confirmation pending.
+agree with the [SKF-generated sheet 2023-09-17, pp2-3](https://media.monotaro.id/mid02/docs/62a4acd788a6e8356f093f9332af204e.pdf#page=2), mirrored by MonotaRO. Both bearing sheets list Normal dimensional tolerances and radial run-out; these are historical catalogue properties, not a selected fit or current supplier confirmation.
 61804: [SKF-generated product sheet 2022-04-26, p1](https://www.tme.eu/Document/f5760a97fb26067772ef3487085b4fb6/61804-2RS1.pdf#page=1),
-mirrored by TME. The sheet's C/C0 values agree with the parent. No
-tolerance class, actual supplier availability, fit or seal geometry inferred.
+mirrored by TME. The sheet's C/C0 values agree with the parent. No actual supplier availability, selected fit or seal geometry inferred.
 
 ## Hypothetical stock
 
@@ -28,7 +27,7 @@ Da=27.9/29.9 mm. Add full inward inner/outer ring spacers spanning the
 13/17 mm separation between the bearings. Retain the 1.5 mm outward
 axial thickness and density assumptions. The nominal fillet is 0.2 mm;
 fillets are not modelled in solids. Test a 0.05 mm hypothetical
-diameter/fillet debit, not a validated machining tolerance. Original
+diameter/fillet debit, not a validated machining tolerance. A diameter debit of 0.05 mm corresponds to 0.025 mm radially; this is separate from an assembly gap budget. Original
 outward rings had zero nominal shaft-min/housing-max margin. Housing
 minimum diameter and actual seal clearance remain unknown. Eight
 envelope face contacts do not establish axial capture, clamping or fits.

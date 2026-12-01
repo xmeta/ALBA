@@ -10,16 +10,18 @@ from pathlib import Path
 from elbow_retention import ROOT,Annulus,interface,report as retention_report,manifest
 from evidence_contract import digest
 
-VERSION='alba-skf-abutment-spacer-v1'
-# Exact non-W designations only. 61903: matching independent reseller tables,
-# 61804: SKF-generated 2022-04-26 PDF page 1, mirrored by TME.
+VERSION='alba-skf-abutment-spacer-v2'
+# Exact non-W designations. Both dated SKF-generated sheets are reseller mirrors.
 CATALOGUE={
     '61903-2RS1':dict(d=17.,D=30.,B=7.,da_min=19.,da_max=19.3,Da_max=28.,ra_max=.3,
-        evidence_kind='matching reseller tables; manufacturer confirmation pending',
-        sources=['https://www.ikh.fi/en/deep-groove-ball-bearing-17x30x7-skf-skf61903-2rs1',
+        evidence_kind='SKF-generated PDF 2023-09-17 pp2-3; MonotaRO mirror and reseller tables',
+        catalogue_tolerance_class='Normal',C_N=4620,C0_N=2550,catalog_mass_kg=.017,
+        sources=['https://media.monotaro.id/mid02/docs/62a4acd788a6e8356f093f9332af204e.pdf#page=2',
+                 'https://www.ikh.fi/en/deep-groove-ball-bearing-17x30x7-skf-skf61903-2rs1',
                  'https://www.simplybearings.co.uk/products/61903-2rs1-skf']),
     '61804-2RS1':dict(d=20.,D=32.,B=7.,da_min=22.,da_max=23.6,Da_max=30.,ra_max=.3,
-        evidence_kind='SKF-generated PDF dated 2022-04-26 p1; reseller mirror',
+        evidence_kind='SKF-generated PDF dated 2022-04-26 pp1-2; TME mirror',
+        catalogue_tolerance_class='Normal',C_N=4030,C0_N=2320,catalog_mass_kg=.018,
         sources=['https://www.tme.eu/Document/f5760a97fb26067772ef3487085b4fb6/61804-2RS1.pdf#page=1'])}
 # Sensitivity, NOT a manufacturing tolerance allocation. Housing lower
 # diameter limit and seal envelope are not given in these sources.

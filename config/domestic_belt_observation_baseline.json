@@ -1,0 +1,103 @@
+{
+  "schema_version": "alba-domestic-observation-baseline-v1",
+  "reviewed_pr": 46,
+  "reviewed_head": "93161401fa6daa6ed4bff83e11e5eafd1b1b36d7",
+  "scope": "REVIEWED_RECORDED_OBSERVATIONS_NOT_AUTHENTICATED_SOURCE",
+  "observations": [
+    {
+      "family_key": "S5M",
+      "evidence_role": "belt_size_table",
+      "url": "https://product.mitsuboshi.com/industry/timing-belt/in_ti_08/size_s5m/",
+      "locator": "size table; 25 mm width and observed length subset",
+      "extracted_observation": {
+        "family": "Super Torque G S5M",
+        "width_mm": 25,
+        "lengths_mm": [
+          500,
+          525,
+          530,
+          545,
+          550,
+          700
+        ]
+      },
+      "observation_date": "2026-12-02",
+      "source_revision": null,
+      "original_bytes_sha256": null,
+      "retrieved_at": null
+    },
+    {
+      "family_key": "G",
+      "evidence_role": "belt_size_table",
+      "url": "https://product.mitsuboshi.com/industry/timing-belt/in_ti_06/size_mts5m/",
+      "locator": "size table; 25 mm width and observed length subset",
+      "extracted_observation": {
+        "family": "Mega Torque G MTS5M",
+        "width_mm": 25,
+        "lengths_mm": [
+          500,
+          525,
+          530,
+          545,
+          550,
+          700
+        ]
+      },
+      "observation_date": "2026-12-02",
+      "source_revision": null,
+      "original_bytes_sha256": null,
+      "retrieved_at": null
+    },
+    {
+      "family_key": "G",
+      "evidence_role": "pulley_reference",
+      "url": "https://product.mitsuboshi.com/industry/timing-belt/in_ti_06/p_size_mts5m/",
+      "locator": "orderability notice; dimension table 1 row 0250; dimension table 2 required tooth observations and 44T row",
+      "extracted_observation": {
+        "listed_required_teeth": [
+          30,
+          44
+        ],
+        "not_listed_required_teeth": [
+          75,
+          90
+        ],
+        "made_to_order": true,
+        "reference_25mm": {
+          "LA_mm": 32,
+          "LB_mm": 44,
+          "tooth_face_mm": 27
+        },
+        "reference_44T": {
+          "pitch_diameter_mm": 70.03,
+          "outer_diameter_mm": 69.07,
+          "flange_outer_diameter_mm": 74
+        }
+      },
+      "observation_date": "2026-12-02",
+      "source_revision": null,
+      "original_bytes_sha256": null,
+      "retrieved_at": null
+    },
+    {
+      "family_key": "EX",
+      "evidence_role": "belt_size_table",
+      "url": "https://product.mitsuboshi.com/industry/timing-belt/in_ti_07/size_mts5m/",
+      "locator": "size table; 25 mm width and observed length subset",
+      "extracted_observation": {
+        "family": "Mega Torque EX MTS5M",
+        "width_mm": 25,
+        "lengths_mm": [
+          500,
+          525,
+          550,
+          700
+        ]
+      },
+      "observation_date": "2026-12-02",
+      "source_revision": null,
+      "original_bytes_sha256": null,
+      "retrieved_at": null
+    }
+  ]
+}

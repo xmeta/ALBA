@@ -18,6 +18,10 @@ class DomesticTests(unittest.TestCase):
             self.assertIsNone(obs['original_bytes_sha256'])
             self.assertEqual(obs['normalized_observation_sha256'],digest(obs['extracted_observation']))
             self.assertTrue(obs['locator'])
+            self.assertIsNone(obs['retrieved_at'])
+            self.assertEqual(obs['evidence_record_sha256'],digest({k:v for k,v in obs.items() if k not in ('evidence_record_sha256','normalized_observation_sha256')}))
+        self.assertEqual(len({c['quote_request']['request_id'] for c in r['candidates']}),10)
+        self.assertEqual(len({v for c in r['candidates'] for line in c['quote_request']['lines'] for v in line['lot_line_ids'].values()}),180)
         nc=r['nominal_consistency']
         for k in ('remote_length_derived_center_mm','configured_remote_center_mm','arm_L1_mm'):self.assertAlmostEqual(nc[k],240.)
         self.assertEqual(nc['primary_ratios'],{'j1':{'teeth_ratio':3.,'configured_ratio':3.},'j2_primary':{'teeth_ratio':2.5,'configured_ratio':2.5}})
@@ -100,10 +104,12 @@ class DomesticTests(unittest.TestCase):
             self.assertEqual(listing_status(ref,90),'NOT_LISTED_CONFIRM_CUSTOM')
             ref['not_listed_required_teeth'].remove(90)
             path.write_text(json.dumps(cfg))
-            out=report(path)
-            for c in out['candidates']:
-                if c['candidate_id'].startswith('G-'):
-                    self.assertEqual(c['stages']['j1']['pulley_tooth_listing'][1]['status'],'NOT_CHECKED')
+            with self.assertRaisesRegex(ValueError,'reviewed baseline'):report(path)
+            self.assertEqual(listing_status(ref,90),'NOT_CHECKED')
+            bad=json.loads((ROOT/'config/domestic_belt_candidates.json').read_text())
+            bad['families']['G']['observed_lengths_mm'].append(535);bad['families']['G']['j1_lengths_mm'].append(535)
+            path.write_text(json.dumps(bad))
+            with self.assertRaisesRegex(ValueError,'reviewed baseline'):report(path)
 
     def test_nominal_consistency_rejects_drift(self):
         nominal=(ROOT/'config/nominal.toml').read_text()

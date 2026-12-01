@@ -97,3 +97,31 @@ drawings, SKU, unit prices, initial tooling and engineering, tax,
 shipping, minimum order, lead time and total remain unknown. Do not
 sum alternative candidates or assume equal-tooth pulleys share a SKU.
 See the updated Japanese inquiry. All physical gates OPEN.
+
+## Screen v4 and quote intake
+
+The separate baseline preserves the recorded observations reviewed in PR
+#46, including family, role, URL, date, page locator and extracted values.
+The full evidence-record hash binds those fields. Exact retrieval time
+and original HTML bytes are unavailable and null; this is a recorded
+observation comparison, not source authenticity. Changing observations
+requires a separate reviewed baseline update. New candidate lengths
+cannot be made 'observed' merely by editing both length lists.
+
+Each quote request binds candidate/family/config/nominal digests and the
+nine mechanical line definitions. The 1- and 10-arm lots have unique
+lot and lot-line identifiers. Use config/domestic_belt_quote_responses.json
+for declared supplier replies, and run cad/domestic_belt_quote_intake.py
+with --as-of YYYY-MM-DD --report PATH. The baseline is empty. For each
+response retain original file with SHA-256, supplier, quote number, dates,
+exact request/lot identity, separate lot lines with piece quantity, MOQ,
+SKU, pulley drawing revision, price and source locator; enter one-time
+costs, tax and shipping separately in JPY exclusive of tax at line level.
+A documented zero is allowed; unknown is null. A complete response must
+reconcile the supplier total with all line extensions and lot costs.
+Expired or partial responses have no current complete quote total.
+Per-arm cost divides the whole lot including one-time costs by arm count.
+Only transmission procurement is covered, not all machining, assembly,
+robot BOM or Pareto cost. Hash and arithmetic checks do not authenticate
+supplier or review original contents. No quote, contact, procurement,
+engineering approval or physical release is performed by the tool.

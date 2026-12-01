@@ -28,7 +28,7 @@ jobs:
       - run: python cad/test_integrated_elbow.py
       - run: python cad/verify_evidence.py
       - run: python cad/test_elbow_retention.py
-      - run: python cad/elbow_retention.py --report results/cad_elbow_retention.json
+      - run: python cad/elbow_retention.py --report results/cad_elbow_retention.json --manifest results/cad_elbow_retention_manifest.json
       - uses: actions/upload-artifact@v4
         with:
           name: packaging-screen

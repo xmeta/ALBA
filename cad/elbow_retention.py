@@ -8,8 +8,13 @@ from itertools import combinations
 import json
 import math
 from pathlib import Path
+import sys
+from envelope import ROOT,load_model
+from integrated_elbow import report as integrated_report
+sys.path.insert(0,str(ROOT/'optimization'))
+from evidence_contract import VERSION,load_evidence,case_key,digest,_read,_compare
 
-ROOT=Path(__file__).resolve().parents[1]
+STUDY_VERSION='alba-elbow-retention-v1'
 
 @dataclass(frozen=True)
 class Annulus:
@@ -122,28 +127,54 @@ def evaluate(seed,case,cat,width):
                 physical_gates='OPEN')
 
 def report(evidence_dir):
-    read=lambda name:json.loads((evidence_dir/name).read_text())
-    integrated=read('cad_integrated_elbow.json')
-    if integrated['status']!='ATTACHMENT_CONCEPT_ONLY_OPEN':raise ValueError('wrong parent scope')
-    sources={'cantilever':read('cad_lightweight_elbow.json'),'moment':read('cad_moment_elbow.json')}
+    """Validate the incoming inputs, then compute only from reviewed snapshots.
+
+    Use the locked nominal configuration and all four source contracts.
+    Reconstruct the integrated parent independently of the incoming JSON.
+    Both the tracked parent and incoming parent must match; tolerate only
+    the existing numeric regeneration tolerance, never ID/key/schema drift.
+    """
+    evidence_dir=Path(evidence_dir)
+    sources,provenance=load_evidence(evidence_dir)
+    integrated=_read(ROOT/'results/cad_integrated_elbow.json')
+    incoming=_read(evidence_dir/'cad_integrated_elbow.json')
+    _compare(integrated,incoming,'incoming integrated parent')
+    rebuilt=integrated_report(load_model(ROOT/'config/nominal.toml'),evidence_dir)
+    # Python tuples in generated reports become JSON arrays.
+    rebuilt=json.loads(json.dumps(rebuilt,allow_nan=False))
+    _compare(integrated,rebuilt,'reconstructed integrated parent')
     out=[]
     for seed in integrated['candidates']:
         key=seed['design_key'];kind='moment' if 'ring_z_mm' in key else 'cantilever'
         source=sources[kind]
-        case,= [v for v in source['cases'] if all(v.get(k)==val for k,val in key.items())]
+        case,= [v for v in source['cases'] if case_key(kind,v)==key]
         cat,= [v for v in source['catalogue'] if v['name']==key['bearing']]
-        out.append(evaluate(seed,case,cat,25.))
+        row=evaluate(seed,case,cat,25.)
+        row.update(parent_design_key=key,parent_id=seed['parent_id'],
+                   parent_source_sha256=provenance[kind]['canonical_snapshot_sha256'])
+        out.append(row)
     if [x['bearing'] for x in out]!=['61903-2RS1','61804-2RS1','RE 3010']:
         raise ValueError('unexpected seed population')
-    return dict(status='AXIAL_STACK_CONCEPT_ONLY_OPEN',belt_rim_width_mm=25.,candidates=out,
+    return dict(status='AXIAL_STACK_CONCEPT_ONLY_OPEN',study_version=STUDY_VERSION,
+                comparison_contract=VERSION,integrated_parent_sha256=digest(integrated),
+                source_provenance=provenance,belt_rim_width_mm=25.,candidates=out,
                 limitations=['Coaxial pairs only; bearing envelopes do not resolve inner/outer ring geometry.',
                              'Face contact is not a structural connection. Missing inward stops are explicit.',
                              'Added masses are separate stock sensitivities, not integrated moving mass or a mass lower bound.',
                              'No release, cost, manufacturing or procurement authority.'])
 
+def manifest(result):
+    return dict(study_version=STUDY_VERSION,comparison_contract=VERSION,
+                integrated_parent_sha256=result['integrated_parent_sha256'],
+                source_provenance=result['source_provenance'],
+                canonical_report_sha256=digest(result))
+
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--evidence-dir',type=Path,default=ROOT/'results')
     p.add_argument('--report',type=Path,required=True)
+    p.add_argument('--manifest',type=Path,required=True)
     a=p.parse_args()
-    a.report.write_text(json.dumps(report(a.evidence_dir),indent=2)+'\n')
+    result=report(a.evidence_dir)
+    a.report.write_text(json.dumps(result,indent=2,allow_nan=False)+'\n')
+    a.manifest.write_text(json.dumps(manifest(result),indent=2,allow_nan=False)+'\n')

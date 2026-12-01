@@ -59,5 +59,15 @@ def main():
             except AssertionError as exc:
                 raise AssertionError(f'{p}: {exc}') from exc
             print(f'PASS evidence: {p}')
+        # Derived retention proof is not a tracked numerical snapshot. Generate
+        # it from both tracked and freshly regenerated parent evidence, then
+        # compare the entire result and canonical provenance manifest exactly.
+        for source,label in ((ROOT/'results','tracked'),(t/'results','regenerated')):
+            run('cad/elbow_retention.py','--evidence-dir',source,
+                '--report',t/f'retention-{label}.json','--manifest',t/f'retention-{label}-manifest.json')
+        for suffix in ('.json','-manifest.json'):
+            a,b=(json.loads((t/f'retention-{label}{suffix}').read_text()) for label in ('tracked','regenerated'))
+            if a!=b:raise AssertionError('retention evidence mismatch '+suffix)
+            print('PASS derived retention evidence: '+suffix)
 
 if __name__=='__main__': main()

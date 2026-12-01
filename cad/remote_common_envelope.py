@@ -16,7 +16,7 @@ from drive_intake_traces import model_for
 from integrated_elbow import MOVES
 from evidence_contract import digest
 
-VERSION='alba-remote-common-envelope-v3'
+VERSION='alba-remote-common-envelope-v4'
 STOP_TIMES=(.1,.2,.5)
 
 def common_group(m,moves,f,D,P,base,c):
@@ -167,6 +167,33 @@ def screening_summary(cases):
             hardware_qualified_parent_ids=[]))
     return out
 
+def configured_speed_summary(cases,proof):
+    rows=[]
+    for p in sorted({c['payload_kg'] for c in cases}):
+        for S in STOP_TIMES:
+            for P in COMMON_N:
+                records=[(c,z,stop,stop['configured_speed_stop_sensitivity'])
+                         for c in cases if c['payload_kg']==p
+                         for z in c['scenarios'] if z['common_mode_N']==P
+                         for stop in z['hypothetical_controlled_stops'] if stop['stop_time_s']==S]
+                worst=max(x[3]['strict_mean_lower_boundary_N'] for x in records)
+                good=[x for x in records if x[3]['conditional_positive_tension']]
+                bins=[dict(cut_connected=k,parent_local_pass=l,
+                           scenario_count=sum(x[2]['cut_connected']==k and x[0]['parent_local_pass']==l for x in good))
+                      for k in (False,True) for l in (False,True)]
+                rows.append(dict(payload_kg=p,stop_time_s=S,common_mode_N=P,scenario_count=len(records),
+                    positive_tension_count=len(good),not_positive_tension_count=len(records)-len(good),
+                    worst_strict_mean_lower_boundary_N=worst,
+                    limiting_scenarios=[dict(parent_case_id=c['parent_case_id'],downstream_fraction=z['downstream_fraction'],
+                         relative_drag_Nm=z['relative_drag_Nm']) for c,z,_,q in records if q['strict_mean_lower_boundary_N']==worst],
+                    min_hypothetical_span_N=min(x[3]['min_hypothetical_span_N'] for x in records),
+                    max_hypothetical_span_N=max(x[3]['max_hypothetical_span_N'] for x in records),
+                    belt_only_reference_margin_N=proof-2*P if good else None,
+                    positive_tension_cut_local_cross_tab=bins,
+                    benchmark_three_predicates_and_configured_stop_positive_count=sum(x[2]['conditional_screen_all_three_predicates'] for x in good),
+                    actual_stop_feasible=None,physical_gates='OPEN'))
+    return rows
+
 def report(evidence_dir):
     d=distal_report(evidence_dir);dr=drag_report(evidence_dir);br=bearing_report(evidence_dir)
     dm=distal_manifest(d)
@@ -211,7 +238,8 @@ def report(evidence_dir):
                 drag_manifest=drag_manifest(dr),bearing_manifest=bearing_manifest(br),distal_manifest=dm,
                 common_mode_hypotheses_N=list(COMMON_N),stop_time_hypotheses_s=list(STOP_TIMES),
                 classification_counts=counts,combined_stop_classification_counts=stop_counts,
-                conditional_screen_summary=screening_summary(cases),cases=cases,
+                conditional_screen_summary=screening_summary(cases),
+                configured_speed_summary=configured_speed_summary(cases,m.belts.remote_proof_reaction),cases=cases,
                 release_readiness=dict(status='BLOCKED_MISSING_PHYSICAL_EVIDENCE',hardware_motion_authorized=False,
                     missing=['manufacturer-approved belt/sprocket selection and working span limits','identified actual stage inertia and losses','measured installed and loaded tensions','actual external disturbance and stop/fault envelope','validated braking, structural proof and fatigue','validated transmitted torque command guard']),
                 actual_installed_tension_N=None,manufacturer_working_span_limits_N=None,

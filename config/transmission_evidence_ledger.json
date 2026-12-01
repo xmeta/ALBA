@@ -1,0 +1,99 @@
+{
+  "schema_version": "alba-transmission-evidence-ledger-v1",
+  "configuration": null,
+  "fixture": null,
+  "gates": [
+    {
+      "id": "H0",
+      "requires": [],
+      "required_artifact_roles": [
+        "vendor_identity_reply",
+        "part_drawing_inspection",
+        "mass_inertia_ownership"
+      ],
+      "status": "OPEN",
+      "record": null
+    },
+    {
+      "id": "H1",
+      "requires": [
+        "H0"
+      ],
+      "required_artifact_roles": [
+        "fixture_risk_strength_isolation",
+        "calibration_certificates",
+        "install_tension_record",
+        "preliminary_vendor_fixture_limits",
+        "independent_fixture_authorization"
+      ],
+      "status": "OPEN",
+      "record": null
+    },
+    {
+      "id": "H2",
+      "requires": [
+        "H1"
+      ],
+      "required_artifact_roles": [
+        "synchronized_load_measurements",
+        "identified_inertia_loss_uncertainty",
+        "validity_range_residuals"
+      ],
+      "status": "OPEN",
+      "record": null
+    },
+    {
+      "id": "H3",
+      "requires": [
+        "H2"
+      ],
+      "required_artifact_roles": [
+        "manufacturer_final_selection",
+        "working_span_limits",
+        "approved_duty_test_scope"
+      ],
+      "status": "OPEN",
+      "record": null
+    },
+    {
+      "id": "H4",
+      "requires": [
+        "H3"
+      ],
+      "required_artifact_roles": [
+        "approved_stop_fault_test_scope",
+        "stop_brake_disturbance_results",
+        "safe_state_evidence"
+      ],
+      "status": "OPEN",
+      "record": null
+    },
+    {
+      "id": "H5",
+      "requires": [
+        "H4"
+      ],
+      "required_artifact_roles": [
+        "structural_allowables_fatigue_life",
+        "approved_proof_criteria",
+        "proof_thermal_results"
+      ],
+      "status": "OPEN",
+      "record": null
+    },
+    {
+      "id": "H6",
+      "requires": [
+        "H5"
+      ],
+      "required_artifact_roles": [
+        "command_envelope_uncertainty",
+        "guard_fault_tests",
+        "independent_protection_validation",
+        "release_disposition"
+      ],
+      "status": "OPEN",
+      "record": null
+    }
+  ]
+}

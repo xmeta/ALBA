@@ -16,6 +16,7 @@ class CommonTests(unittest.TestCase):
         combined_counts={S:dict(both=0,normal_only=0,stop_only=0,neither=0) for S in (.1,.2,.5)}
         cross={S:{(k,l):[] for k in (False,True) for l in (False,True)} for S in (.1,.2,.5)}
         included={S:set() for S in cross};excluded={S:{} for S in cross};reason_counts={S:{} for S in cross}
+        conf_rows={}
         for c in r['cases']:
             parent=by[c['parent_case_id']];p=c['payload_kg'];T=c['T_s']
             mass,x,I=parent['fore_mass_com_I'];mt=p+m.arm.tool_mass
@@ -132,6 +133,7 @@ class CommonTests(unittest.TestCase):
                     self.assertAlmostEqual(conf['max_hypothetical_span_N'],P+lh)
                     self.assertEqual(conf['conditional_positive_tension'],P>lh)
                     self.assertGreaterEqual(lt,Q)
+                    conf_rows.setdefault((p,duration,P),[]).append((cid,f,D,lh,P>lh,K>0,local,not reasons))
                     self.assertIsNone(conf['actual_stop_feasible']);self.assertIsNone(conf['actual_fault_envelope'])
                     if K:
                         self.assertAlmostEqual(stop['conditional_if_full_stop_bound_torque_crosses_cut_MPa'],1000*Q/K)
@@ -156,6 +158,30 @@ class CommonTests(unittest.TestCase):
             self.assertEqual(row['excluded_in_at_least_one_scenario'],{k:sorted(v) for k,v in excluded[S].items()})
             self.assertEqual(row['exclusion_reason_scenario_counts'],reason_counts[S])
             self.assertEqual(row['hardware_qualified_parent_ids'],[])
+        self.assertEqual(len(r['configured_speed_summary']),36)
+        self.assertEqual({(row['payload_kg'],row['stop_time_s'],row['common_mode_N']) for row in r['configured_speed_summary']},set(conf_rows))
+        totals={}
+        for row in r['configured_speed_summary']:
+            p,S,P=row['payload_kg'],row['stop_time_s'],row['common_mode_N']
+            rec=conf_rows[p,S,P];good=[x for x in rec if x[4]]
+            self.assertEqual(row['scenario_count'],216)
+            self.assertEqual(row['positive_tension_count'],len(good))
+            self.assertEqual(row['not_positive_tension_count'],216-len(good))
+            worst=max(x[3] for x in rec)
+            self.assertAlmostEqual(row['worst_strict_mean_lower_boundary_N'],worst)
+            # Compare all limiting identities with a tolerance for independent formula rounding.
+            actual={(x['parent_case_id'],x['downstream_fraction'],x['relative_drag_Nm']) for x in row['limiting_scenarios']}
+            self.assertTrue(actual)
+            self.assertTrue(actual<={x[:3] for x in rec if math.isclose(x[3],worst,rel_tol=1e-13,abs_tol=1e-10)})
+            reported=[(c['parent_case_id'],z['downstream_fraction'],z['relative_drag_Nm'],s['configured_speed_stop_sensitivity']['strict_mean_lower_boundary_N']) for c in r['cases'] if c['payload_kg']==p for z in c['scenarios'] if z['common_mode_N']==P for s in z['hypothetical_controlled_stops'] if s['stop_time_s']==S]
+            self.assertEqual(actual,{x[:3] for x in reported if x[3]==max(y[3] for y in reported)})
+            self.assertAlmostEqual(row['min_hypothetical_span_N'],P-worst)
+            self.assertAlmostEqual(row['max_hypothetical_span_N'],P+worst)
+            self.assertEqual(row['belt_only_reference_margin_N'],2000-2*P if good else None)
+            self.assertEqual(row['positive_tension_cut_local_cross_tab'],[dict(cut_connected=k,parent_local_pass=l,scenario_count=sum(x[5]==k and x[6]==l for x in good)) for k in (False,True) for l in (False,True)])
+            self.assertEqual(row['benchmark_three_predicates_and_configured_stop_positive_count'],sum(x[7] for x in good))
+            totals[p,S]=totals.get((p,S),0)+len(good)
+        self.assertEqual(totals,{(3.,.1):432,(3.,.2):648,(3.,.5):648,(5.,.1):0,(5.,.2):432,(5.,.5):432})
         self.assertEqual(r['release_readiness']['status'],'BLOCKED_MISSING_PHYSICAL_EVIDENCE')
         self.assertFalse(r['release_readiness']['hardware_motion_authorized'])
         self.assertIsNone(r['actual_transmitted_envelope'])

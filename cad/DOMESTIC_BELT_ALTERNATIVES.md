@@ -944,3 +944,19 @@ unknown contacts are not requalified. Recompute 60 conditional models,
 inertia at 50% bearing split. Rank largest remaining mass allocations
 and quantify gap to 550 g. No actual fatigue, stiffness, fasteners,
 manufacturing access, complete BOM or cost. Physical gates OPEN.
+
+## Independent pocket width and section retention trade (PR #85 follow-up)
+
+For each of twelve revised cross-roller parents, vary root bridge paired
+pocket widths 0/4/8/12/16 mm, upper distal paired widths 0/4/8/12 mm,
+and fore central width 0/4/8/12/16/20 mm independently. The 120 geometry
+options per parent preserve nominal mating zones and use 2 mm corner
+radii; no added distal post slots. Retain all 1440 options. For each
+parent select maximum removed mass under minimum local A/Iy/Iz ratios
+0.6/0.7/0.8/0.9, with explicit control. These geometric floors are not
+physical acceptance criteria. Recompute 60 task cases, 4320 normal
+cycles, 11520 stops and 300 shoulder references under the existing
+additive-retained, 50% bearing-share hypothesis. Exact #85 bridge
+controls and fixed regression arithmetic. All actual strength, stress
+concentrations, fatigue, load-path, manufacturing cost, full revised
+interference and BOM remain OPEN. No physical release.

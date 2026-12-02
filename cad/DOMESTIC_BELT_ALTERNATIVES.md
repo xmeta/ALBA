@@ -873,3 +873,19 @@ proxy feasibility for debits 0/.5/1 mm and both C0 reference ratios
 >2, and conditional fronts. All failures retained. Not collision or
 actual strength certification. Distal stock, shear webs, actual fits,
 changed loads, full dynamics and manufacturing costs remain OPEN.
+
+## Root post inner edge and bridge abutment (PR #81 follow-up)
+
+Focus on 16 compact shoulder stocks, chord offsets 16/16.5 mm,
+trim 52/53 mm, fore z32.5/33 mm and root post starts 43/43.5/44 mm.
+Extend the bridge to the post start; shorten each post and translate
+its slot to retain the 2 mm inner and at least 2 mm outer nominal
+ligament, 18 mm width, 4 mm slot and 40 mm plug insertion.
+Recompute mass/COM/inertia and local section moments, and compare
+15-objective fronts including slotted area and two section moments.
+384 layouts, 768 screens, 12 root geometries. Recompute all 85/162/27/54
+represented proxy pairs, retain failed designs, unchanged 43 mm
+controls, debits 0/.5/1/1.25 mm and both frozen reference ratios >2.
+No actual joint strength, fit, fatigue, complete mass/dynamics or
+manufacturing qualification. Distal interface, fore adapter and full
+BOM remain OPEN; no physical release.

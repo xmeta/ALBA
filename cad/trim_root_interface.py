@@ -33,6 +33,7 @@ METRICS=('shoulder_and_root_stock_mass_kg','negative_J1_reference_ratio','negati
          'trim_mm','fore_z_mm')
 
 def shift_trim(m,parts,chord,trim):
+    if type(chord) not in (int,float) or chord not in CHORDS:raise ValueError('unsupported root chord')
     if type(trim) not in (int,float) or trim not in TRIMS:raise ValueError('unsupported trim')
     L=1000*m.arm.L1
     out=[]

@@ -24,9 +24,9 @@ Z=25.
 W=52.
 BORE=6.
 
-def geometry(variant,chord=17.,trim=51.):
+def geometry(variant,chord=17.,trim=51.,post_start=43.):
     if variant not in VARIANTS:raise ValueError('variant')
-    rows=root_attachment(Z,W,BORE,chord,trim);removed=[]
+    rows=root_attachment(Z,W,BORE,chord,trim,post_start);removed=[]
     thin=variant in ('thin_bridge','combined');slot=variant in ('slot_posts','combined')
     # Keep contact elevation and post envelope width. Lower plate thickness
     # from 6 to 4 by removing top 2 mm from plate AND both posts.
@@ -39,7 +39,7 @@ def geometry(variant,chord=17.,trim=51.):
             rm.append(rectangle('top_trim','upper',x0,x1,y0,y1,z1-2,z1))
             a=dict(a,box_mm=[x0,x1,y0,y1,z0,z1-2])
         if slot and a['name'].startswith('shoulder_post_'):
-            rm.append(rectangle('through_y_slot','upper',45.,49.,y0,y1,10.,23.))
+            rm.append(rectangle('through_y_slot','upper',post_start+2.,post_start+6.,y0,y1,10.,23.))
         rows[i]=subtract(a,rm) if rm else a
         removed.extend(dict(b,parent=a['name']) for b in rm)
     # Post face at x51 only covers the annular tube face clipped by three
@@ -48,7 +48,7 @@ def geometry(variant,chord=17.,trim=51.):
     tube=math.pi*(100-81)
     t=4. if thin else 6.
     # Section in the slotted height range: two disjoint x strips.
-    spans=((43.,45.),(49.,trim)) if slot else ((43.,trim),)
+    spans=((post_start,post_start+2.),(post_start+6.,trim)) if slot else ((post_start,trim),)
     width=sum(b-a for a,b in spans)
     centroid=sum((b*b-a*a)/2 for a,b in spans)/width
     I_y=18*sum((b-a)**3/12+(b-a)*((a+b)/2-centroid)**2 for a,b in spans)
@@ -56,9 +56,9 @@ def geometry(variant,chord=17.,trim=51.):
         bridge_thickness_mm=t,post_slot=slot,
         tube_face_intersection_mm2=tube-3*cap,tube_full_face_mm2=tube,
         plug_face_area_mm2=math.pi*8.8**2,bridge_post_face_mm2=18*t,
-        post_slot_section_area_mm2=18*(trim-43.-(4 if slot else 0.)),
+        post_slot_section_area_mm2=18*(trim-post_start-(4 if slot else 0.)),
         post_slot_section_I_y_mm4=I_y,
-        post_slot_section_I_x_mm4=(trim-43.-(4 if slot else 0.))*18**3/12,
+        post_slot_section_I_x_mm4=(trim-post_start-(4 if slot else 0.))*18**3/12,
         actual_post_torsional_stiffness=None,actual_slot_stress_concentration=None,
         bridge_plate_thickness_cubed_ratio=(t/6)**3,
         actual_join_capacity=None,actual_structural_capacity=None)

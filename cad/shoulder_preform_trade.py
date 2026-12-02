@@ -44,17 +44,18 @@ def preform(b,lot):
         preform_gross_mass_kg=gross*rho*1e-9,ideal_material_saving_kg=(solid-gross)*rho*1e-9,
         actual_stock_sku=None,actual_availability=None,actual_price_JPY=None)
 
-def root_attachment(z,width,bore,chord=17.,trim=51.):
+def root_attachment(z,width,bore,chord=17.,trim=51.,post_start=43.):
     if any(type(v) not in (int,float) for v in (z,width,bore)) or z not in BRIDGE_LANES or width not in BRIDGE_WIDTHS or bore not in BORES:raise ValueError('unsupported root geometry')
     if type(chord) not in (int,float) or type(trim) not in (int,float) or chord not in (16.,16.5,17.) or trim not in (51.,52.,53.):raise ValueError('unsupported root chord/trim')
+    if type(post_start) not in (int,float) or post_start not in (43.,43.5,44.) or trim-post_start<8.:raise ValueError('unsupported post start/ligament')
     # Full flat bridge, shoulder-axis center pad represented as stock (no
     # bore or fasteners booked). J1 terminal coupling is not specified.
     # Tubes start x51, y +/-17, z0, OD20/ID18. Posts end at x51 and
     # cover the tube face; plugs enter existing tube bores.
-    rows=[rectangle('shoulder_bridge','upper',-15.,43.,-width/2,width/2,z,z+6.)]
+    rows=[rectangle('shoulder_bridge','upper',-15.,post_start,-width/2,width/2,z,z+6.)]
     for sign in (-1,1):
         y=sign*chord
-        rows.append(rectangle('shoulder_post_'+str(sign),'upper',43.,trim,y-9.,y+9.,-9.,z+6.))
+        rows.append(rectangle('shoulder_post_'+str(sign),'upper',post_start,trim,y-9.,y+9.,-9.,z+6.))
         def add(name,ri,ro,x0,x1,rho):
             L=x1-x0;mass=math.pi*(ro**2-ri**2)*L*rho*1e-9
             rows.append(dict(name=name+str(sign),owner='upper',x_interval_mm=[x0,x1],axis_yz_mm=[y,0.],ri_mm=ri,ro_mm=ro,density_kg_m3=rho,

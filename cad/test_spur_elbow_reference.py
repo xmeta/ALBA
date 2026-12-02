@@ -108,6 +108,21 @@ class SpurElbowReferenceTests(unittest.TestCase):
             self.assertEqual(z['matched_positive_mechanical_input_work_J'],max(a['positive_total_mechanical_input_work_J'] for a in matched))
             self.assertEqual(z['wheel_blank_face_width_mm'],width)
             self.assertFalse(x['actual_qualified']);self.assertIsNone(x['actual_complete_BOM']);self.assertIsNone(g['actual_fit'])
+        cases=r['cases']
+        fields=('scalar_peak_reference_met','scalar_matched_rms_reference_met','scalar_stop_triangle_reference_met','rated_speed_scalar_reference_met')
+        self.assertEqual([sum(x[k] for x in cases) for k in fields],[96,120,72,144])
+        self.assertEqual(sum(all(x[k] for k in fields) for x in cases),72)
+        fixed=(
+            ([x['metrics']['moving_allocation_kg'] for x in cases],.986367120419,2.535921696394),
+            ([q['motor_peak_shaft_Nm'] for x in cases for q in [max(x['cycles'],key=lambda y:y['motor_peak_shaft_Nm'])]],3.354160759,8.384714564),
+            ([max(q['motor_rms_shaft_Nm'] for q in x['cycles'] if q['payload_kg']==q['setting_kg']) for x in cases],.591008012,1.477017628),
+            ([max(q['motor_shaft_triangle_Nm'] for q in x['stops']) for x in cases],4.011158196,9.980052595),
+            ([x['metrics']['shoulder_stop_triangle_Nm'] for x in cases],41.392069947,45.921142928),
+            ([x['metrics']['matched_positive_mechanical_input_work_J'] for x in cases],10.744867770,12.843249523),
+        )
+        for vals,lo,hi in fixed:
+            self.assertAlmostEqual(min(vals),lo,places=7)
+            self.assertAlmostEqual(max(vals),hi,places=7)
         pr=r['profiles'][0];rr=pr['ranking'];obj=pr['profile']['objectives'];cases=r['cases']
         self.assertEqual(rr['eligible_count'],144);self.assertFalse(rr['release_authority'])
         def dom(a,b):

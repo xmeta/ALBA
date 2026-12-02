@@ -24,9 +24,9 @@ Z=25.
 W=52.
 BORE=6.
 
-def geometry(variant):
+def geometry(variant,chord=17.,trim=51.):
     if variant not in VARIANTS:raise ValueError('variant')
-    rows=root_attachment(Z,W,BORE);removed=[]
+    rows=root_attachment(Z,W,BORE,chord,trim);removed=[]
     thin=variant in ('thin_bridge','combined');slot=variant in ('slot_posts','combined')
     # Keep contact elevation and post envelope width. Lower plate thickness
     # from 6 to 4 by removing top 2 mm from plate AND both posts.
@@ -51,9 +51,9 @@ def geometry(variant):
         bridge_thickness_mm=t,post_slot=slot,
         tube_face_intersection_mm2=tube-3*cap,tube_full_face_mm2=tube,
         plug_face_area_mm2=math.pi*8.8**2,bridge_post_face_mm2=18*t,
-        post_slot_section_area_mm2=18*(4 if slot else 8),
-        post_slot_section_I_y_mm4=18*(8**3-(4**3 if slot else 0))/12,
-        post_slot_section_I_x_mm4=(4 if slot else 8)*18**3/12,
+        post_slot_section_area_mm2=18*(trim-43.-(4 if slot else 0.)),
+        post_slot_section_I_y_mm4=18*((trim-43.)**3-(4**3 if slot else 0))/12 if trim==51. or not slot else None,
+        post_slot_section_I_x_mm4=(trim-43.-(4 if slot else 0.))*18**3/12,
         actual_post_torsional_stiffness=None,actual_slot_stress_concentration=None,
         bridge_plate_thickness_cubed_ratio=(t/6)**3,
         actual_join_capacity=None,actual_structural_capacity=None)

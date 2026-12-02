@@ -49,7 +49,7 @@ class DirectDriveReferenceTests(unittest.TestCase):
             g=x['package'];relative=x['kind']=='relative'
             if relative:
                 mass=g['active_package_mass_kg'];f=g['rotor_mass_fraction'];R=g['outer_radius_mm'];h=g['hub_radius_mm'];rad=(h+R)/2
-                self.assertIn(h,(20.5,23.5))
+                self.assertIn(h,(20.5,23.))
                 self.assertEqual(g['airgap_center_radius_mm'],rad)
                 self.assertEqual(g['rotor_annulus_mm'],[h,rad-.25]);self.assertEqual(g['stator_annulus_mm'],[rad+.25,R])
                 self.assertEqual(set(map(tuple,x['removed_row_ids'])),removed)

@@ -978,3 +978,20 @@ references, additive-retained inertia and 50% bearing share. The actual
 tip attachment, fasteners, bond and strength, interference, actual belt
 SKU and measured mass, complete installed BOM/cost and all physical
 gates remain OPEN. No fabrication, purchase or motion approval.
+
+## Fore tip cut-local planar load diagnostics (PR #87 follow-up)
+
+For the 24 dimensioned compact/long tip cases, reuse the reviewed normal
+motion bounds and 192 stop boxes per case. Calculate mass, first moment
+and origin inertia of plate/pads plus point tool/payload at x200, and
+separately the entire tip stock including upstream plug/adhesive.
+At x188 the symmetric planar body has force triangle M(g+L1*h1)+S*h2
+and moment triangle |S-xM|(g+L1*h1)+|J-xS|*alpha2, where
+hi=hypot(alphai,Vi^2). Centrifugal moment about this on-axis cut cancels
+for zero lateral first moment. The second scope is bookkeeping only,
+not a physical cut nor necessarily a conservative replacement. Conditional
+equal direct-force sharing plus 30 mm axial couple produces illustrative
+plug axial, transverse, mean bond shear and point-force bending stresses.
+48 normal and 4608 stop boxes, 9312 scope evaluations. No actual load
+split, stress concentration, tool mounting, combined allowable, external
+wrench, out-of-plane load, fatigue, fit or physical release. All gates OPEN.

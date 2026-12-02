@@ -24,6 +24,8 @@ jobs:
           python cad/root_post_clearance.py --help
           python cad/integrated_link_allocations.py --help
           python cad/shoulder_ownership.py --help
+      - name: Verify shoulder carrier schema before report generation
+        run: python cad/test_shoulder_ownership.py ShoulderOwnershipTests.test_legacy_carrier_schema
       - run: python cad/test_envelope.py
       - run: python cad/test_refine_layout.py
       - run: python cad/test_elbow_stack.py

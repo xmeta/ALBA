@@ -889,3 +889,20 @@ controls, debits 0/.5/1/1.25 mm and both frozen reference ratios >2.
 No actual joint strength, fit, fatigue, complete mass/dynamics or
 manufacturing qualification. Distal interface, fore adapter and full
 BOM remain OPEN; no physical release.
+
+## Selected integrated link allocation update (PR #82 follow-up)
+
+Compare the unchanged combined-root parent to balanced (c16/t52/start43.5),
+light (c16/t52/start44), and section (c16/t53/start43.5), all new
+fore z33. Eight parent elbow/J1 identities, 32 model cases; selected
+shoulder stock -125/26/61908 -94/shaft ID14/sleeve ID34 for new cases.
+Rebuild tube and web allocation moments, shift distal inserts and posts,
+add a full-width bridge strip to meet the revised end without changing
+old pockets, shift fore bridge/pad/plug axes and extend terminal annulus.
+Recalculate mass/COM/planar inertia and the existing equal-task motor,
+controlled-stop and root load models; recompute 120 shoulder reference
+force cases using updated moving loads. Controls reconcile prior loads
+and tasks. Local annular and box checks, intended join remains OPEN.
+No full updated interference proof, physical stiffness, actual joint
+strength, true rotor ownership, duty/thermal/stop validation, actual
+BOM or price; all physical gates OPEN.

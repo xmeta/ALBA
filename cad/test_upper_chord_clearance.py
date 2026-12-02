@@ -17,6 +17,10 @@ class ChordTests(unittest.TestCase):
         keys={(k,c,f) for k,c,f in product(stocks,(17.,16.5,16.,15.5),(31.5,32.,32.5))}
         self.assertEqual(len(r['layouts']),384)
         self.assertEqual({(tuple(x['stock_key']),x['spar_offset_mm'],x['fore_z_mm']) for x in r['layouts']},keys)
+        self.assertEqual(r['debit_pass_counts'],[384,384,192,0])
+        self.assertEqual(r['joint_reference_and_debit_counts'],[288,288,144,0])
+        self.assertEqual(r['front_counts'],[84,84,36,0])
+        model=load_model(ROOT/'config/nominal.toml')
         A=math.pi*(10**2-9**2);I=math.pi/4*(10**4-9**4)
         for x in r['layouts']:
             c=stocks[tuple(x['stock_key'])];s=c['summary'];offset=x['spar_offset_mm'];f=x['fore_z_mm']
@@ -35,6 +39,10 @@ class ChordTests(unittest.TestCase):
                     self.assertAlmostEqual(db[name],110/math.pi-offset-10-3.6)
                 gap=min([a['lower_bound_mm'] for a in v['drive']]+[a['lower_mm'] for a in v['shaft']+c['attachment_boxes'] if a['relation']=='SEPARATION_REQUIRED'])
                 self.assertAlmostEqual(v['minimum_external_gap_mm'],gap)
+                disk=math.hypot(51.,offset)-10.-110/math.pi-3.6
+                elbow=math.hypot(math.hypot(48.,15.)-9.-110/math.pi-3.6,f-28.)
+                self.assertAlmostEqual(gap,min(110/math.pi-offset-13.6,disk,elbow,-81.5-x['stock_key'][3]-6.),places=8)
+                self.assertEqual(v['represented_screen_met'],gap>=4. and not any(a['positive_volume_overlap'] for a in c['internal_pairs']) and v['geometry']['small_teeth_in_mesh']>=model.belts.minimum_teeth_in_mesh and v['geometry']['pitch_circle_gap_mm']>=1000*model.geometry.primary_pitch_circle_clearance_min)
                 self.assertAlmostEqual(v['J2_local_gap_mm'],-81.5-x['stock_key'][3]-6.)
             gap=min(v['minimum_external_gap_mm'] for v in x['screens'])
             j2=min(v['J2_local_gap_mm'] for v in x['screens'])
@@ -47,6 +55,10 @@ class ChordTests(unittest.TestCase):
             self.assertEqual(x['metrics'],[s['represented_mass_kg'],-s['min_J1_ratio'],-s['min_J2_ratio'],
                 s['max_primary_deflection_mm'],s['max_terminal_deflection_mm'],s['max_J1_twist_rad'],s['max_J2_twist_rad'],
                 -gap,-j2,-x['ideal_spar_EI_Nm2'],f])
+            z=x['stock_key'][3]
+            front_pairs={(17.,31.5),(17.,32.),(16.5,32.)} | ({(16.5,32.5)} if z==-94. else set())
+            robust_pairs={(16.5,32.)} | ({(16.5,32.5)} if z==-94. else set())
+            self.assertEqual(x['conditional_front'],[ratio and (offset,f) in front_pairs,ratio and (offset,f) in front_pairs,ratio and (offset,f) in robust_pairs,False])
             if offset==17.:
                 self.assertFalse(x['debit_pass'][2])
         for i in range(4):

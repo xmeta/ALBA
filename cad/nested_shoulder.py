@@ -22,11 +22,15 @@ def nested_catalogue(e):
     expected={'61808-2RS1':(40,52,7,3650,3750,.03),'61908-2RS1':(40,62,12,10000,None,.11)}
     if len(e['bearings'])!=2 or set(by)!=set(expected):raise ValueError('source population')
     for k,a in by.items():
+        if any(type(a[v]) not in (int,float) or not math.isfinite(a[v]) or a[v]<=0 for v in ('d','D','B','C0_N','mass_kg')):raise ValueError('source numeric type')
+        listing='https://www.acorn-ind.co.uk/p/skf/single-row-deep-groove-ball-bearings/'+k.lower()+'-skf/'
+        rating='https://www.skf.com/dk/products/rolling-bearings/ball-bearings/deep-groove-ball-bearings/productid-61808-2RS1?failover=true' if k=='61808-2RS1' else listing
+        if a['listing_url']!=listing or a['rating_url']!=rating or a['alternate_manufacturer_mass_kg']!=(.031 if k=='61808-2RS1' else None):raise ValueError('source provenance')
         if tuple(a[x] for x in ('d','D','B','C0_N','alternate_C0_N','mass_kg'))!=expected[k]:raise ValueError('source dimensions')
     return by
 
-def stock(inner,outer,z,ri):
-    rows=[ann('J1_shaft','J1',ri,8.5,-167.5,25.,7850.),
+def stock(inner,outer,z,ri,lower=LOWER):
+    rows=[ann('J1_shaft','J1',ri,8.5,lower-3.5,25.,7850.),
           ann('J2_sleeve','J2',15.,20.,-96.5,19.,2810.)]
     fits=set()
     def bearing(name,cat,c,shaft,seat=None):
@@ -37,7 +41,7 @@ def stock(inner,outer,z,ri):
         if seat:
             rows.append(ann(seat,'base',cat['D']/2,cat['D']/2+3,lo,hi,2810.))
             fits.add(frozenset((name,seat)))
-    bearing('J1_lower_bearing',inner,LOWER,'J1_shaft','J1_lower_seat')
+    bearing('J1_lower_bearing',inner,lower,'J1_shaft','J1_lower_seat')
     bearing('J1_nested_bearing',inner,z,'J1_shaft')
     fits.add(frozenset(('J1_nested_bearing','J2_sleeve')))
     for tag,c in zip(('lower','upper'),J2_CENTRES):
@@ -60,13 +64,15 @@ def stock(inner,outer,z,ri):
 
 def response(a,supports,x,at,E):
     """Signed deflection per unit signed transverse force; ideal pin supports."""
-    lo,hi=supports;I=math.pi*(a['ro']**4-a['ri']**4)/4
-    if not (a['z0']<=lo<hi<=a['z1'] and a['z0']<=x<=a['z1'] and a['z0']<=at<=a['z1'] and E>0):raise ValueError('invalid response geometry')
+    lo,hi=supports
+    if not all(type(v) in (int,float) and math.isfinite(v) for v in (lo,hi,x,at,E,a['z0'],a['z1'],a['ro'],a['ri'])) or not (a['z0']<=lo<hi<=a['z1'] and a['z0']<=x<=a['z1'] and a['z0']<=at<=a['z1'] and E>0 and 0<=a['ri']<a['ro']):raise ValueError('invalid response geometry')
+    I=math.pi*(a['ro']**4-a['ri']**4)/4
     r1=(hi-x)/(hi-lo);r2=(x-lo)/(hi-lo)
     raw=lambda q:(r1*max(0.,q-lo)**3+r2*max(0.,q-hi)**3-max(0.,q-x)**3)/6
     return (raw(at)-raw(lo)-(raw(hi)-raw(lo))*(at-lo)/(hi-lo))/(E*I)
 
 def coupled(a,b,z,primary,F,remote,inner,outer,Q1,Q2):
+    if not all(type(v) in (int,float) and math.isfinite(v) and v>=0 for v in (primary,F,remote,Q1,Q2)):raise ValueError('invalid coupled force/torque')
     supports=(LOWER,z)
     # Independent scalar force magnitudes in any transverse directions.
     # Signed transfer coefficient at J1 upper bearing acts on J2 sleeve.

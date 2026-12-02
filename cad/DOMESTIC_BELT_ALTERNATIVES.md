@@ -738,3 +738,23 @@ clearance. 8 layouts x 8 parents x 5 primary reaction references =320.
 Separate shaft/sleeve/seat/bearing mass; no shortened shaft claim,
 no revised dynamics or physical qualification. Whole housing, bearing
 compliance, retention, actual 3D loading, fatigue, costs remain OPEN.
+
+## Compact nested shoulder and stepped sleeve (PR #74 follow-up)
+
+Shift J1 primary stage and motor proxy together from z-140 to -125/-115
+while retaining J2 and remote lanes, pulley pitch and center distance.
+Lower J1 support remains 24mm below its primary lane; upper nested
+support z12. ID12/14 shafts, 61808/61908 outer supports, aluminium
+OD40 sleeve with ID30 throughout or ID34 on z-96.5..4 and ID30 on
+z4..19 (nested bearing retained). 24 geometry combinations and 960
+load sensitivities. Recompute drive pair and shaft proxy bounds; no
+actual packaging or assembly approval. Model conservative ID30 outer
+geometry envelope, exact two-section stock mass, virtual-work piecewise
+EI and full-torque GJ. Use cubic Bernstein control hull per load and
+interval to bound ideal centerline displacement in exact arithmetic;
+floating calculation not interval certified; bearing envelope excluded,
+no actual running fit. Compare all unchanged nested controls. Verify
+prior 320 signed virtual-work response cases and ratio counts; preserve
+SKF indexed .031kg vs Acorn .030kg rounded reference discrepancy.
+No actual material, strength, ring tilt, fit, machining, dynamics or
+full BOM/cost approval. All gates OPEN.

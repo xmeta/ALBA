@@ -1041,3 +1041,31 @@ pretension adjustment, cable fatigue, groove or contact analysis, base
 inertia, interference, load path qualification, complete cost or physical
 release. The transmission-only scope cannot meet the 550 g allocation
 target even with a massless replacement under the frozen allocations.
+
+## Current design decision policy: Pareto, not a 550 g requirement
+
+The 550 g moving-link mass reference is historical comparison information,
+not a required final mass, rejection threshold, or release criterion. Earlier
+mass-budget impossibility statements mean only failure to attain that
+particular illustrative target with frozen allocations. They must not
+exclude otherwise useful heavier mechanisms. Similarly, stiffness and
+stress comparison references are not verified material allowables.
+
+Use unweighted finite-set Pareto dominance (optimization/pareto.py) with
+explicit objective directions and evidence-compatible comparison profiles.
+Retain all 72 belt-model mass/tip candidates and 96 tendon concepts.
+Compare their common planar mass/torque/force references, belt-only
+sampled motor/energy/stop references, and tendon-only elastic, stress and
+drum-section references. The latter also has a separately labeled assumed
+stress screen. No fixed mass filter or forced number of representative
+options. Preserve dominance witnesses, exclusions, ties and axis extremes.
+Common-profile dominance is not global system dominance: unmeasured cost,
+actual drive dynamics, assembled stiffness and durability may change it.
+The full system evidence profile requires complete installed mass, cost,
+assembled stiffness/TCP, actual energy/thermal margins and verified
+physical qualification; it remains empty until evidence exists. Unknowns
+are null, never zero or favourable substitutes. All physical gates OPEN;
+safety requirements and release gates are not tradeable objectives.
+Future design work should expand competing architectures and obtain
+comparable complete BOM/cost and performance evidence, rather than
+repeatedly optimizing toward a particular mass threshold.

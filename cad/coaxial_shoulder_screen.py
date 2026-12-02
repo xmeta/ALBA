@@ -19,25 +19,29 @@ J2_CENTRES=(-90.,-36.75)
 MATERIALS={'steel':(7850.,200000.,77000.),'aluminium':(2810.,70000.,26000.)}
 
 def ann(name,owner,ri,ro,z0,z1,rho):
-    if not 0<=ri<ro or not z0<z1:raise ValueError('annulus geometry')
+    if not all(type(v) in (int,float) and math.isfinite(v) for v in (ri,ro,z0,z1)) or not 0<=ri<ro or not z0<z1 or (rho is not None and (type(rho) not in (int,float) or not math.isfinite(rho) or rho<=0)):raise ValueError('annulus geometry')
     kg=None if rho is None else math.pi*(ro**2-ri**2)*(z1-z0)*rho*1e-9
     return dict(name=name,owner=owner,ri=ri,ro=ro,z0=z0,z1=z1,density=rho,mass_kg=kg,
         polar_mass_inertia_kgm2=None if kg is None else kg*(ri**2+ro**2)/2e6)
 
 def catalogue(e):
-    if e['schema']!='alba-shoulder-bearing-leads-v1':raise ValueError('schema')
+    if e['schema']!='alba-shoulder-bearing-leads-v1' or e['observed_date']!='2026-12-02':raise ValueError('schema/date')
     by={x['sku']:x for x in e['bearings']}
     expected={'61903-2RS1':(17,30,7,2550,.017),'61905-2RS1':(25,42,9,4300,.043),'61906-2RS1':(30,47,9,4550,.047)}
     if len(e['bearings'])!=3 or set(by)!=set(expected):raise ValueError('bearing population')
     for sku,x in by.items():
+        item={'61903-2RS1':'1440865','61905-2RS1':'1440868','61906-2RS1':'1440869'}[sku]
+        rating='https://jp.rs-online.com/web/p/ball-bearings/'+item
+        mass=rating if sku=='61903-2RS1' else 'https://www.emarketplace.in.skf.com/deep-groove-ball-bearing/'+sku.lower()
+        if x['rating_url']!=rating or x['mass_url']!=mass:raise ValueError('bearing source')
         if tuple(x[k] for k in ('d','D','B','C0_N','mass_kg'))!=expected[sku] or any(type(x[k]) not in (float,int) for k in ('d','D','B','C0_N','mass_kg')):raise ValueError('catalogue reference')
     return by
 
-def stock(inner,outer,centres,material):
+def stock(inner,outer,centres,material,shaft_bore_radius=6.,shaft_lower=-156.5):
     rho,E,G=MATERIALS[material]
     # J1 solid or hollow shaft? Here one ID12 steel shaft, terminal
     # face at z25. Independent sleeve ends at z19, bore ID20.
-    rows=[ann('J1_shaft','J1',6.,8.5,-156.5,25.,7850.),
+    rows=[ann('J1_shaft','J1',shaft_bore_radius,8.5,shaft_lower,25.,7850.),
           ann('J2_sleeve','J2',10.,outer['d']/2,-96.5,19.,rho)]
     for rotor,cat,zs in (('J1',inner,centres),('J2',outer,J2_CENTRES)):
         for side,z in zip(('lower','upper'),zs):
@@ -78,6 +82,8 @@ def shaft_demand(a,supports,forces,Q,cat,E,G):
     Reaction and bending triangle sums; no bearing stiffness or actual load path.
     """
     z1,z2=supports;span=z2-z1;ro,ri=a['ro'],a['ri']
+    if not all(type(v) in (int,float) and math.isfinite(v) for v in (z1,z2,ro,ri,a['z0'],a['z1'],Q,E,G,cat['C0_N'])) or not (a['z0']<=z1<z2<=a['z1'] and 0<=ri<ro and Q>=0 and min(E,G,cat['C0_N'])>0):raise ValueError('invalid shaft support or material')
+    if not forces or any(not all(type(v) in (int,float) and math.isfinite(v) for v in (z,F)) or not (a['z0']<=z<=a['z1'] and F>=0) for z,F in forces):raise ValueError('invalid point loads')
     I=math.pi*(ro**4-ri**4)/4;J=2*I
     R1=sum(abs((z2-z)/span)*F for z,F in forces)
     R2=sum(abs((z-z1)/span)*F for z,F in forces)
@@ -88,7 +94,7 @@ def shaft_demand(a,supports,forces,Q,cat,E,G):
     cuts=sorted({a['z0'],a['z1'],z1,z2,*(x for x,_ in forces)})
     M=max(moment(z) for z in cuts)
     return dict(support_z_mm=list(supports),point_force_hypotheses=[list(x) for x in forces],
-        radial_reaction_triangle_N=[R1,R2],minimum_C0_radial_reference_ratio=cat['C0_N']/max(R1,R2),
+        radial_reaction_triangle_N=[R1,R2],minimum_C0_radial_reference_ratio=cat['C0_N']/max(R1,R2) if max(R1,R2)>0 else None,
         section_I_mm4=I,section_J_mm4=J,max_bending_moment_triangle_Nmm=M,
         unnotched_bending_MPa=M*ro/I,full_torque_torsion_MPa=1000*Q*ro/J,
         full_length_pure_torsion_rotation_rad=1000*Q*(a['z1']-a['z0'])/(G*J),
@@ -96,6 +102,7 @@ def shaft_demand(a,supports,forces,Q,cat,E,G):
 
 def report(m,root,axial,e):
     cat=catalogue(e)
+    if root['study_version']!='alba-shoulder-root-lightweight-v2' or len(root['cases'])!=32 or len({(x['architecture'],x['case_id'],x['variant']) for x in root['cases']})!=32:raise ValueError('root report identity')
     selected=[x for x in root['cases'] if x['variant']=='combined']
     if len(selected)!=8 or len({(x['architecture'],x['case_id']) for x in selected})!=8:raise ValueError('root population')
     gs=[g for g in axial['cases'] if g['candidate_id'] in ('G-J1-530','G-J1-545') and g['remote_end_full_width_mm']==44 and g['shoulder_proxy_center_z_mm']==g['elbow_proxy_center_z_mm']==-3 and g['adjusted']['fore_z_mm']==31]
@@ -138,6 +145,7 @@ def report(m,root,axial,e):
             J1_shaft_inertia_kgm2=a['polar_mass_inertia_kgm2'],J2_sleeve_inertia_kgm2=b['polar_mass_inertia_kgm2'],
             demands=demands,actual_qualified=False))
     return dict(study_version=VERSION,root_parent_sha256=digest(root),bearing_leads_sha256=digest(e),
+        J1_reference_below_one_count=sum(d['J1']['minimum_C0_radial_reference_ratio']<1 for c in out for d in c['demands']),
         case_count=len(out),demand_count=sum(len(x['demands']) for x in out),cases=out,
         actual_qualified_ids=[],hardware_motion_authorized=False,physical_gates='OPEN',
         limitations=['Independent fixed-base supports: local seats only, no connecting base housing, axial retention, shoulder abutments, fit, fasteners or assembly sequence. Actual pulley bores unknown. Internal running gap is nominal only.',

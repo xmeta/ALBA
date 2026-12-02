@@ -7,7 +7,7 @@ import itertools
 import json
 import math
 from pathlib import Path
-from envelope import ROOT,load_model
+from envelope import ROOT,load_model,PAIRS
 from evidence_contract import digest,_compare
 from transmission_evidence_ledger import read_json
 from nested_shoulder import stock,nested_catalogue
@@ -44,6 +44,7 @@ def clearance_groups(drive,shaft,box,rows,parts):
     d=unique_map(drive,lambda x:x['pair'],85)
     s=unique_map(shaft,lambda x:tuple(x['pair']),162)
     b=unique_map(box,lambda x:tuple(x['pair']),27)
+    if set(d)!={' / '.join(sorted((a.name,b.name))) for a,b in itertools.combinations(parts,2) if frozenset((a.group,b.group)) in PAIRS}:raise ValueError('drive coverage')
     if set(s)!=set(itertools.product(names,pn)):raise ValueError('shaft coverage')
     if {k[0] for k in b}!=names or len({k[1] for k in b})!=3:raise ValueError('box coverage')
     if set(b)!=set(itertools.product(names,{k[1] for k in b})):raise ValueError('box coverage')

@@ -793,3 +793,33 @@ XY bounding area; partial nondominance only among represented passes.
 No actual safety, selection, complete housing, retention, fit, fatigue,
 full cost or new dynamics. Prior 112 passes, selection and stop inertia
 deltas regression. All physical gates OPEN.
+
+
+## Separate shoulder margin audit (PR #77 follow-up)
+
+Preserve the original seven-objective partial front and its exact
+96/128 geometry-pass and eight-front layout regression. Also compute a
+nine-objective partial front with separate J1/J2 catalogue C0 reference
+ratios and minimum represented external proxy lower bound. Keep the
+same eligible population, all ties and all failed layouts. The external
+bound covers represented drive, required shaft-proxy and attachment-box
+separations only; intended fits and internal running clearance remain
+separate OPEN questions. Subtract hypothetical uniform 0, 0.02, 0.1
+and 0.5 mm debits before applying the 4 mm screen, without treating
+them as measured tolerances or a certified tolerance stack.
+
+For the 15 mm compact lane, evaluate lower J1 bearing offsets from
+the primary force plane of 24/26/28/30/32 mm (lower z -149/-151/
+-153/-155/-157 mm). Retain all 200 combinations of offset, eight
+parent load cases and five primary force references. Compute both J1
+reaction triangles and the nested reaction passed toward J2; compare
+24 mm with the unchanged report. This is a reaction-only investigation,
+not a geometry or elastic qualification. Increasing offset can reduce
+the lower reaction while increasing nested transfer. Recompute stock
+length, geometry, coupled EI/GJ, J2 reactions, inertia and retention
+before any adoption. Compare the wider legacy -140 mm lane in a
+subsequent common-task study.
+
+Actual belt loads, tolerances, housing, fits, fatigue, bearing
+retention, full BOM, supplier quotes and manufacturing costs remain
+OPEN; no nominal change, purchase, fabrication or motion.

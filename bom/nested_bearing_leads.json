@@ -11,7 +11,8 @@
       "alternate_C0_N": 3750,
       "mass_kg": 0.03,
       "rating_url": "https://www.skf.com/dk/products/rolling-bearings/ball-bearings/deep-groove-ball-bearings/productid-61808-2RS1?failover=true",
-      "listing_url": "https://www.acorn-ind.co.uk/p/skf/single-row-deep-groove-ball-bearings/61808-2rs1-skf/"
+      "listing_url": "https://www.acorn-ind.co.uk/p/skf/single-row-deep-groove-ball-bearings/61808-2rs1-skf/",
+      "alternate_manufacturer_mass_kg": 0.031
     },
     {
       "sku": "61908-2RS1",
@@ -22,8 +23,9 @@
       "alternate_C0_N": null,
       "mass_kg": 0.11,
       "rating_url": "https://www.acorn-ind.co.uk/p/skf/single-row-deep-groove-ball-bearings/61908-2rs1-skf/",
-      "listing_url": "https://www.acorn-ind.co.uk/p/skf/single-row-deep-groove-ball-bearings/61908-2rs1-skf/"
+      "listing_url": "https://www.acorn-ind.co.uk/p/skf/single-row-deep-groove-ball-bearings/61908-2rs1-skf/",
+      "alternate_manufacturer_mass_kg": null
     }
   ],
-  "note": "SKF indexed current 61808 C0=3650 N, Acorn 3750 N; use smaller reference and retain discrepancy. Acorn rounded listing masses, 61908 source older indexed page; actual manufacturer drawing, mass, suffix, capacity, Japan stock and price, raw bytes/hash unknown."
+  "note": "SKF indexed current 61808 C0=3650 N, Acorn 3750 N; use smaller reference and retain discrepancy. Acorn rounded listing masses, 61908 source older indexed page; actual manufacturer drawing, mass, suffix, capacity, Japan stock and price, raw bytes/hash unknown. SKF indexed net mass 0.031 kg differs from rounded Acorn 0.03 kg; retain both, use listing reference for unchanged comparison."
 }

@@ -59,10 +59,10 @@ def stock(inner,outer,centres,material,shaft_bore_radius=6.,shaft_lower=-156.5):
         pairs.append(dict(pair=sorted(names),relation=rel,gap_mm=gap,positive_volume_overlap=dr>0 and dz>0,actual_fit=None))
     return rows,pairs
 
-def proxy_checks(m,rows,centre):
+def proxy_checks(m,rows,centre,parts=None):
     # Primary pulley and remote pulley are coarse filled proxy disks.
     # Shaft/sleeve penetrations are explicitly unresolved bore hypotheses.
-    parts=stack_parts(m,0.,0.,centre,22.,-3.,-3.,31.)
+    if parts is None:parts=stack_parts(m,0.,0.,centre,22.,-3.,-3.,31.)
     out=[]
     for a,p in itertools.product(rows,parts):
         zlo,zhi=p.z-p.half,p.z+p.half

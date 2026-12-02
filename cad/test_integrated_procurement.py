@@ -10,6 +10,8 @@ class IntegratedProcurementTests(unittest.TestCase):
         self.assertEqual({k:v['price_JPY'] for k,v in obs.items()},
             {'RE2008UUC0':10998,'RE2508UUC0':10998,'61903-2RS1':1318,'61908-2RS1':6182,'CPFT2018RC':3883,'CPFT1816RC':3366})
         self.assertEqual(obs['CPFT2018RC']['status'],'OUT_OF_STOCK_LISTED')
+        self.assertEqual(obs['61903-2RS1']['status'],'OUT_OF_STOCK_LISTED')
+        self.assertEqual(p['observation_history'][0]['status'],'UNKNOWN')
         self.assertEqual(obs['RE2008UUC0']['status'],'DELIVERY_RESTRICTED')
         self.assertEqual(obs['RE2508UUC0']['status'],'DELIVERY_RESTRICTED')
         self.assertEqual(line({'x':dict(obs['CPFT2018RC'],package_qty=3)},'x',4,'test',[])['purchase_reference_JPY'],7766)

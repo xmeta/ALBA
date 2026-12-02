@@ -926,3 +926,21 @@ installed mass. Recompute 72 cases, 5184 cycles, 13824 stop conditions,
 360 shoulder reference demands. No claim of actual bearing split,
 carrier substitution, measured inertia, fit, strength or qualification.
 Full revised geometry, ownership evidence and BOM/cost remain OPEN.
+
+## Cross-roller dimensioned stock lightening (PR #84 follow-up)
+
+Retain the 50 g carrier and all unresolved allocation rows. For twelve
+revised cross-roller elbow/J1 cases, compare five variants: unchanged,
+root bridge pockets, distal bridge pockets, distal post slots, and
+combined. Remove only explicitly dimensioned disjoint stock volumes.
+Root and upper distal bridge pockets are paired and symmetric, fore
+bridge pocket central; 2 mm corner radii. Keep nominal post/stub/terminal
+and pad zones, and 2 mm nominal perimeter/slot end ligaments. Report
+material mass/COM/inertia and straight-section geometry, not strength.
+The slot is below the nominal upper tube radius and 3 mm above the
+bridge face. Parent outer envelopes unchanged; existing gaps and
+unknown contacts are not requalified. Recompute 60 conditional models,
+4320 cycles, 11520 stops, 300 shoulder demands under additive retained
+inertia at 50% bearing split. Rank largest remaining mass allocations
+and quantify gap to 550 g. No actual fatigue, stiffness, fasteners,
+manufacturing access, complete BOM or cost. Physical gates OPEN.

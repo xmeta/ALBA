@@ -43,14 +43,13 @@ def unique_map(rows,key,count):
 
 def clearance_groups(drive,shaft,box,rows,parts):
     names={x['name'] for x in rows};pn={x.name for x in parts}
-    if len(names)!=9 or len(pn)!=18:raise ValueError('proxy population')
+    if len(rows)!=9 or len(parts)!=18 or len(names)!=9 or len(pn)!=18:raise ValueError('proxy population')
     d=unique_map(drive,lambda x:x['pair'],85)
     s=unique_map(shaft,lambda x:tuple(x['pair']),162)
     b=unique_map(box,lambda x:tuple(x['pair']),27)
     if set(d)!={' / '.join(sorted((a.name,b.name))) for a,b in itertools.combinations(parts,2) if frozenset((a.group,b.group)) in PAIRS}:raise ValueError('drive coverage')
     if set(s)!=set(itertools.product(names,pn)):raise ValueError('shaft coverage')
-    if {k[0] for k in b}!=names or len({k[1] for k in b})!=3:raise ValueError('box coverage')
-    if set(b)!=set(itertools.product(names,{k[1] for k in b})):raise ValueError('box coverage')
+    if set(b)!=set(itertools.product(names,('shoulder_bridge','shoulder_post_-1','shoulder_post_1'))):raise ValueError('box coverage')
     for k,x in s.items():
         a,p=k
         expected='SEPARATION_REQUIRED'

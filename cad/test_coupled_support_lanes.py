@@ -47,6 +47,9 @@ class CoupledSupportTests(unittest.TestCase):
                 Jend=math.pi*(20**4-15**4)/2
                 self.assertAlmostEqual(d['J1']['full_length_pure_torsion_rotation_rad'],1000*Q1*(28.5-lo)/(77000*J1))
                 self.assertAlmostEqual(d['J2_full_torque_twist_rad'],1000*Q2*((4-start)/Jlong+15/Jend)/26000)
+        self.assertEqual([sum(min(d['J1']['minimum_C0_radial_reference_ratio'],d['J2_reference_ratio'])>t for c in r['stocks'] for d in c['demands']) for t in (1,2,3)],[2880,1920,1152])
+        self.assertEqual(r['debit_pass_counts'],[216,96,96,0])
+        self.assertEqual(r['front_counts'],[168,96,96,0])
         self.assertEqual(len(r['layouts']),216)
         self.assertEqual({(tuple(x['stock_key']),x['fore_z_mm']) for x in r['layouts']},{(k,f) for k in keys for f in (31.,31.5,32.)})
         model=load_model(ROOT/'config/nominal.toml')
@@ -70,6 +73,16 @@ class CoupledSupportTests(unittest.TestCase):
                 self.assertEqual(s['represented_screen_met'],gap>=4. and not any(v['positive_volume_overlap'] for v in c['internal_pairs']) and s['geometry']['small_teeth_in_mesh']>=model.belts.minimum_teeth_in_mesh and s['geometry']['pitch_circle_gap_mm']>=1000*model.geometry.primary_pitch_circle_clearance_min)
             gap=min(s['minimum_external_gap_mm'] for s in x['screens'])
             self.assertEqual(x['represented_screen_met'],all(s['represented_screen_met'] for s in x['screens']))
+            expected_gap=4. if o==24. else {31.:4.019456871920112,31.5:4.405227978802666,32.:4.414087480216972}[x['fore_z_mm']]
+            self.assertAlmostEqual(gap,expected_gap,places=8)
+            self.assertEqual(x['debit_pass'],[True,o>24. and x['fore_z_mm']>31.,o>24. and x['fore_z_mm']>31.,False])
+            high=[d for d in c['demands'] if d['primary_reaction_reference_N']==1500.]
+            mass=c['summary']['rotating_stock_kg']+c['summary']['bearing_kg']+c['summary']['local_seats_kg']
+            expected_metrics=[mass,-min(d['J1']['minimum_C0_radial_reference_ratio'] for d in high),-min(d['J2_reference_ratio'] for d in high),
+                max(d['J1_primary_deflection_mm'] for d in high),max(d['J1_terminal_deflection_mm'] for d in high),
+                max(d['J1']['full_length_pure_torsion_rotation_rad'] for d in high),max(d['J2_full_torque_twist_rad'] for d in high),
+                max(s['footprint']['xy_bounding_area_mm2'] for s in x['screens']),-gap,-min(s['J1_local_gap_mm'] for s in x['screens']),-min(s['J2_local_gap_mm'] for s in x['screens']),x['fore_z_mm']]
+            self.assertEqual(x['metrics'],expected_metrics)
             self.assertEqual(x['debit_pass'],[x['represented_screen_met'] and gap-d>=4 for d in (0,.02,.1,.5)])
             self.assertFalse(x['actual_qualified'])
         for i in range(4):

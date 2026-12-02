@@ -779,3 +779,17 @@ capacity, price, housing, retention, fit, material and fatigue remain
 OPEN. Restore 27 attachment box checks and reviewed 960 ratio counts
 and four geometry passes, input validations. Full independent variable
 EI/hull and geometry oracle remains OPEN. No nominal change or motion.
+
+## Lower J2 support relocation (PR #76 follow-up)
+
+Retain 15mm compact lane, 545/550mm leads and four motor azimuths.
+Compare 61808 control and 61908 lower support -90/-92/-94mm,
+upper -36.75 unchanged. Shifted sleeve lower ends -99/-101mm,
+1mm beyond bearing face, ID30 nested seat and ID30/34 long bore.
+16 stock geometries, 640 demands, 128 layouts and 256 screens.
+Compare represented stock+bearing+seat mass, weakest reference ratio,
+primary/terminal point deflection, full-torque twists and fixed-proxy
+XY bounding area; partial nondominance only among represented passes.
+No actual safety, selection, complete housing, retention, fit, fatigue,
+full cost or new dynamics. Prior 112 passes, selection and stop inertia
+deltas regression. All physical gates OPEN.

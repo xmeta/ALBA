@@ -758,3 +758,24 @@ prior 320 signed virtual-work response cases and ratio counts; preserve
 SKF indexed .031kg vs Acorn .030kg rounded reference discrepancy.
 No actual material, strength, ring tilt, fit, machining, dynamics or
 full BOM/cost approval. All gates OPEN.
+
+## J2 radial relocation and rotor inertia (PR #75 follow-up)
+
+Use observed G 500/525/530/545/550 mm belt lengths with unchanged
+30/75 teeth, 5mm pitch, motor azimuth -90/-30/30/90. Preserve legacy
+500mm approximate center; exact tangent centers for longer leads.
+Screen 24 compact stock designs x 20 belt/azimuth pairs x two J1
+centers. Recompute all drive and shaft proxy checks and restore
+attachment box screens; distinguish fixed negative proxy overlap from
+inconclusive lower bounds. Select a comparison min rotating stock
+among both-center represented pass cases, if any. No real fit/assembly.
+Compare no-addition control and baseline/selected additive polar inertia
+sensitivity across eight combined-root parents with existing 72 normal
+and 192 stop conditions each. Retain unknown extra inertias and moving
+mass; additive assumption may double count, not actual ledger. J2
+lumped extra enters existing conservative remote bound, not actual
+local transmission load. Longer belt and pulley mass, manufacturer
+capacity, price, housing, retention, fit, material and fatigue remain
+OPEN. Restore 27 attachment box checks and reviewed 960 ratio counts
+and four geometry passes, input validations. Full independent variable
+EI/hull and geometry oracle remains OPEN. No nominal change or motion.

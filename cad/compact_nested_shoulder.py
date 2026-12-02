@@ -12,6 +12,7 @@ from envelope import ROOT,load_model
 from evidence_contract import digest,_compare
 from transmission_evidence_ledger import read_json
 from domestic_axial_trade import stack_parts,bounds
+from shoulder_root_lightweight import geometry
 
 VERSION='alba-compact-nested-shoulder-v1'
 LANES=(-140.,-125.,-115.)
@@ -29,6 +30,7 @@ def unit_moment(q,x,lo,hi):
 def compliance(sections,supports,x,at,E):
     """Signed virtual work with exact per-section quadratic Simpson integral."""
     lo,hi=supports
+    if not sections or any(not all(type(a[k]) in (int,float) and math.isfinite(a[k]) for k in ('ri','ro','z0','z1')) or not (0<=a['ri']<a['ro'] and a['z0']<a['z1']) for a in sections):raise ValueError('invalid section')
     if not all(type(v) in (float,int) and math.isfinite(v) for v in (lo,hi,x,at,E)) or not (lo<hi and E>0 and sections[0]['z0']<=min(lo,x,at) and max(hi,x,at)<=sections[-1]['z1']):raise ValueError('beam domain')
     if any(a['z1']!=b['z0'] for a,b in zip(sections,sections[1:])):raise ValueError('noncontiguous section')
     value=0.
@@ -41,10 +43,13 @@ def compliance(sections,supports,x,at,E):
 
 def bernstein_abs_upper(f,u,v):
     """Cubic Bernstein control hull bound in exact arithmetic."""
+    if not all(type(x) in (int,float) and math.isfinite(x) for x in (u,v)) or not u<v:raise ValueError('invalid cubic interval')
     a,b,c,d=[f(u+(v-u)*j/3) for j in range(4)]
+    if not all(math.isfinite(x) for x in (a,b,c,d)):raise ValueError('nonfinite cubic sample')
     return max(abs(a),abs(3*b-1.5*c-5*a/6+d/3),abs(3*c-1.5*b-5*d/6+a/3),abs(d))
 
 def evaluate(a,b,sections,lane,lower,inner,outer,P,F,Q1,Q2):
+    if not all(type(x) in (int,float) and math.isfinite(x) and x>=0 for x in (P,F,Q1,Q2)):raise ValueError('invalid demand')
     support=(lower,Z)
     load=[(lane,P,True),(25.,F,True),(-65.,P,False),(0.,800.,False)]
     coeff=lambda x:(x-lower)/(Z-lower)
@@ -114,7 +119,16 @@ def report(m,parent,bracket,coax,root,axial,e,leads):
                 drive_below_4mm=[x['pair'] for x in drive if x['lower_bound_mm']<4.],
                 shaft_below_4mm=[x['pair'] for x in checks if x['relation']=='SEPARATION_REQUIRED' and x['lower_mm']<4.]))
         old=next(x for x in parent['cases'] if x['outer_bearing']==sku and x['nested_support_z_mm']==Z and x['shaft_bore_radius_mm']==ri)
+        boxes=[]
+        rr,_=geometry('combined')
+        for x,y in itertools.product(rows,[b for b in rr if 'box_mm' in b]):
+            x0,x1,y0,y1,z0,z1=y['box_mm'];near=lambda l,h:0. if l<=0<=h else min(abs(l),abs(h))
+            lo=math.hypot(near(x0,x1),near(y0,y1));hi=max(math.hypot(i,j) for i,j in itertools.product((x0,x1),(y0,y1)))
+            gap=math.hypot(max(0.,lo-x['ro'],x['ri']-hi),max(0.,z0-x['z1'],x['z0']-z1))
+            boxes.append(dict(pair=[x['name'],y['name']],lower_mm=gap,relation='TERMINAL_JOIN_OPEN' if (x['name'],y['name'])==('J1_shaft','shoulder_bridge') else 'SEPARATION_REQUIRED'))
+        if lane==-140.:_compare(boxes,old['attachment_box_screens'],'unchanged attachment boxes')
         oldd={(x['architecture'],x['case_id'],x['primary_reaction_reference_N']):x for x in old['demands']}
+        if len(oldd)!=40 or len(old['demands'])!=40:raise ValueError('nested demand identities')
         demands=[]
         for c in focus:
             loads=c['normal_root_loads']+[x['root_load'] for x in c['stops']]
@@ -132,7 +146,7 @@ def report(m,parent,bracket,coax,root,axial,e,leads):
                 demands.append(dict(architecture=c['architecture'],case_id=c['case_id'],primary_reaction_reference_N=P,**v))
         mass=sum(x['mass_kg'] for x in sections)
         cases.append(dict(outer_bearing=sku,J1_primary_z_mm=lane,J1_support_z_mm=[lower,Z],shaft_bore_radius_mm=ri,sleeve_long_bore_radius_mm=bore,
-            conservative_annular_envelopes=rows,internal_pairs=pairs,sleeve_material_sections=sections,proxy_screens=screens,
+            conservative_annular_envelopes=rows,internal_pairs=pairs,sleeve_material_sections=sections,proxy_screens=screens,attachment_box_screens=boxes,
             J1_shaft_mass_kg=a['mass_kg'],J2_sleeve_mass_kg=mass,J1_inertia_kgm2=a['polar_mass_inertia_kgm2'],
             J2_inertia_kgm2=sum(x['polar_mass_inertia_kgm2'] for x in sections),rotating_stock_mass_kg=a['mass_kg']+mass,
             bearing_catalogue_mass_kg=old['bearing_catalogue_mass_kg'],fixed_local_seat_mass_kg=old['fixed_local_seat_mass_kg'],

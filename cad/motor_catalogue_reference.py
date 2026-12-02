@@ -129,7 +129,7 @@ def report(m,parent,direct,src):
     profiles=[profile_result('RO_scalar_burden_reference',{'moving_allocation_kg':'min','peak_torque_utilization':'min','matched_rms_utilization':'min','stop_triangle_utilization':'min'},(),
         'Recomputed RO link-only allocation sensitivities; no capacity or fit conclusion.',rank_rows)]
     return dict(study_version='alba-motor-catalogue-reference-v1',parent_sha256=digest(parent),direct_sha256=digest(direct),observation_sha256=digest(src),
-        observations=src['observations'],observation_date=src['observed_date'],proxy_comparison_count=len(comparisons),proxy_comparisons=comparisons,
+        observations=src['observations'],observation_history=src.get('observation_history',[]),observation_date=src['observed_date'],proxy_comparison_count=len(comparisons),proxy_comparisons=comparisons,
         recomputed_case_count=len(cases),cycle_count=sum(len(x['cycles']) for x in cases),stop_count=sum(len(x['stops']) for x in cases),cases=cases,profiles=profiles,
         complete_system_front_ids=[],hardware_verified_front_ids=[],actual_qualified_ids=[],hardware_motion_authorized=False,physical_gates='OPEN',mass_reference_is_exclusion=False,
         limitations=['Proxy comparisons hold old output demand fixed; catalogue mass or dimensional mismatch is not an exclusion rule, and does not substitute a motor into the design. RO cases separately recompute known split mass and catalogue rotor inertia; residual mass ownership, disk stator/attachment inertia, 20g interfaces remain hypothetical.',

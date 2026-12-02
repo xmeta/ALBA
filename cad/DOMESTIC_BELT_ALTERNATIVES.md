@@ -1211,3 +1211,41 @@ stop evidence. Retain all original 312 candidates and previous fronts. No
 
 #95 independent TCP extrema added as numerical regression; procurement
 observation history now appears in generated report as well as source.
+
+## External spur gear elbow reference (PR #96 follow-up)
+
+Explore a fourth architecture: upper-mounted RO80 Lite/RO100 Lite motors
+with offset motor axes and a single external spur mesh at the elbow. Pinion
+20 teeth, driven gear 40/60/100 teeth, module 1.5 mm, face width 6/10 mm;
+centre distances 45/60/90 mm, steel full tip-circle annular stock at
+7850 kg/m³, 6 mm pinion bore radius and parent hub radius on the output.
+This is stock allocation, not actual manufactured involute gear mass or
+strength. The motor centre is shifted toward the shoulder, and old belt,
+rim, web and both flange allocations are replaced; all other rows retained.
+Two undimensioned 10 g mount allowances. Axial plane, fit, gear tooth
+geometry, interference, shaft support, brakes and lubrication OPEN.
+
+For signed external mesh ratio -N, absolute rotor/pinion angular velocity
+is w1-N(w2-w1); motor velocity relative to stator is -N(w2-w1). Starting
+with upper ledger mass/COM/I containing the rotor and pinion as rigid
+upper allocations, add the kinetic energy correction
+J/2 * [(w1-N(w2-w1))^2-w1^2]. In relative joint coordinates the additional
+shoulder torque is -N J (a2-a1), and shaft spin torque is
+J[a1-N(a2-a1)]. Apply illustrative directional efficiency .95 to the
+transmitted load alone (motoring 1/eta, regeneration eta, stationary ideal).
+Check signed virtual work and nonnegative gear-loss reference; mechanical
+input work is not electrical energy. Full-gravity stop triangles reuse
+canonical motion boxes with no balancer credit; not stopping certificates.
+
+12 parents x 2 motors x 3 ratios x 2 widths = 144 concepts, 10,368 cycles,
+27,648 stop conditions. Conditional Pareto axes include mass, peak/RMS/stop
+scalar torque utilization, shoulder stop demand, mechanical input work and
+face-width reference (not gear strength). All candidates remain, including
+scalar-rating misses; previous architecture fronts unchanged. No actual
+motor torque-speed or gear feasibility, thermal, cost, accuracy, fatigue,
+installed mass or release. No fixed mass cutoff. All physical gates OPEN.
+
+The #96 independent review identified TQ ILM85x26 and ILM-E85x23 theoretical
+no-load speeds (1560/1606 rpm) and rotor inertia (1.06/1.08 kg cm²), with
+datasheet p1 source links. These replace null references with previous
+observations preserved; rated loaded speed remains unknown.

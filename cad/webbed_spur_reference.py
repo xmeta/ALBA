@@ -53,7 +53,8 @@ def wheel_stock(wheel,web):
     M=sum(x['mass_kg'] for x in parts);J=sum(x['polar_inertia_kgm2'] for x in parts)
     C=sum(x['axisymmetric_torsional_compliance_rad_Nm'] for x in parts)
     return dict(web_thickness_mm=web,hub_radial_width_mm=HUB_RADIAL,rim_below_root_mm=RIM_RADIAL,
-        annuli=parts,mass_kg=M,polar_inertia_kgm2=J,removed_stock_mass_kg=wheel['blank_mass_kg']-M,
+        radial_web_span_mm=r-h,web_span_to_thickness=(r-h)/web,
+        actual_fillet_and_tool_access=None,annuli=parts,mass_kg=M,polar_inertia_kgm2=J,removed_stock_mass_kg=wheel['blank_mass_kg']-M,
         ideal_axisymmetric_wheel_stiffness_Nm_rad=1/C,actual_wheel_stiffness=None,actual_manufactured_mass=None)
 
 def mesh_reference(g,T):
@@ -138,7 +139,7 @@ def report(m,parent,integrated,src,spur):
             out.append(dict(id=q['id'],source_identity=q['source_identity'],parent_case_id=c['id'],geometry=g,wheel_stock=stock,
                 mass_ledger=rows,upper_mass_com_I=list(u),fore_mass_com_I=list(f),metrics=metrics,mesh_reference=mesh,axial_reference=axial_reference(g),
                 normal_peak_witness=peak,matched_rms_witness=rms,stop_motor_witness=braking,stop_mesh_witness=trans,
-                cycle_count=len(cy),stop_count=len(st),reused_control=web==b,actual_complete_BOM=None,actual_complete_cost_JPY=None,actual_qualified=False))
+                cycle_count=len(cy),stop_count=len(st),cycle_results_sha256=digest(cy),stop_results_sha256=digest(st),reused_control=web==b,actual_complete_BOM=None,actual_complete_cost_JPY=None,actual_qualified=False))
     objectives={k:'min' for k in ('moving_allocation_kg','motor_peak_utilization','matched_motor_rms_utilization','motor_stop_triangle_utilization',
         'shoulder_stop_triangle_Nm','matched_positive_mechanical_input_work_J','pinion_lewis_nominal_bending_MPa','pitch_point_hertz_pressure_MPa')}
     objectives['ideal_axisymmetric_wheel_stiffness_Nm_rad']='max'

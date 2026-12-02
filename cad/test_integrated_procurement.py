@@ -28,7 +28,7 @@ class IntegratedProcurementTests(unittest.TestCase):
         self.assertEqual((r['candidate_count'],r['purchase_line_count']),(312,1560))
         self.assertEqual(r['physical_gates'],'OPEN');self.assertFalse(r['hardware_motion_authorized'])
         self.assertEqual(r['actual_qualified_ids'],[]);self.assertEqual(r['full_cost_front_ids'],[])
-        self.assertEqual(r['observations'],p['observations']);self.assertEqual(r['alternative_observations'],p['alternatives'])
+        self.assertEqual(r['observations'],p['observations']);self.assertEqual(r['alternative_observations'],p['alternatives']);self.assertEqual(r['observation_history'],p['observation_history'])
         bp={(x['case_id'],x['design_id'],x['scenario']):x for x in b['cases']}
         cp={(x['case_id'],x['design_id'],x['diameter_mm'],x['shell_wall_mm']):x for x in c['cases']}
         dp={(x['case_id'],x['design_id'],x['package']['active_package_mass_kg'],x['package']['rotor_mass_fraction'],x['package']['outer_radius_mm']):x for x in d['cases'] if x['kind']=='relative'}

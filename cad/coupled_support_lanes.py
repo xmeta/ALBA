@@ -7,7 +7,10 @@ import itertools
 import json
 import math
 from pathlib import Path
+import sys
 from envelope import ROOT,load_model,PAIRS
+# Match the standalone CAD entrypoint convention; do not rely on transitive imports.
+sys.path.insert(0,str(ROOT/'optimization'))
 from evidence_contract import digest,_compare
 from transmission_evidence_ledger import read_json
 from nested_shoulder import stock,nested_catalogue

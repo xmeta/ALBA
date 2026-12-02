@@ -24,9 +24,9 @@ Z=25.
 W=52.
 BORE=6.
 
-def geometry(variant):
+def geometry(variant,chord=17.,trim=51.):
     if variant not in VARIANTS:raise ValueError('variant')
-    rows=root_attachment(Z,W,BORE);removed=[]
+    rows=root_attachment(Z,W,BORE,chord,trim);removed=[]
     thin=variant in ('thin_bridge','combined');slot=variant in ('slot_posts','combined')
     # Keep contact elevation and post envelope width. Lower plate thickness
     # from 6 to 4 by removing top 2 mm from plate AND both posts.
@@ -47,13 +47,18 @@ def geometry(variant):
     cap=100*math.acos(.9)-9*math.sqrt(19)
     tube=math.pi*(100-81)
     t=4. if thin else 6.
+    # Section in the slotted height range: two disjoint x strips.
+    spans=((43.,45.),(49.,trim)) if slot else ((43.,trim),)
+    width=sum(b-a for a,b in spans)
+    centroid=sum((b*b-a*a)/2 for a,b in spans)/width
+    I_y=18*sum((b-a)**3/12+(b-a)*((a+b)/2-centroid)**2 for a,b in spans)
     return rows,dict(removed=removed,removed_mass_kg=sum(b['mass_kg'] for b in removed),
         bridge_thickness_mm=t,post_slot=slot,
         tube_face_intersection_mm2=tube-3*cap,tube_full_face_mm2=tube,
         plug_face_area_mm2=math.pi*8.8**2,bridge_post_face_mm2=18*t,
-        post_slot_section_area_mm2=18*(4 if slot else 8),
-        post_slot_section_I_y_mm4=18*(8**3-(4**3 if slot else 0))/12,
-        post_slot_section_I_x_mm4=(4 if slot else 8)*18**3/12,
+        post_slot_section_area_mm2=18*(trim-43.-(4 if slot else 0.)),
+        post_slot_section_I_y_mm4=I_y,
+        post_slot_section_I_x_mm4=(trim-43.-(4 if slot else 0.))*18**3/12,
         actual_post_torsional_stiffness=None,actual_slot_stress_concentration=None,
         bridge_plate_thickness_cubed_ratio=(t/6)**3,
         actual_join_capacity=None,actual_structural_capacity=None)

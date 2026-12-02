@@ -44,25 +44,26 @@ def preform(b,lot):
         preform_gross_mass_kg=gross*rho*1e-9,ideal_material_saving_kg=(solid-gross)*rho*1e-9,
         actual_stock_sku=None,actual_availability=None,actual_price_JPY=None)
 
-def root_attachment(z,width,bore):
+def root_attachment(z,width,bore,chord=17.,trim=51.):
     if any(type(v) not in (int,float) for v in (z,width,bore)) or z not in BRIDGE_LANES or width not in BRIDGE_WIDTHS or bore not in BORES:raise ValueError('unsupported root geometry')
+    if type(chord) not in (int,float) or type(trim) not in (int,float) or chord not in (16.,16.5,17.) or trim not in (51.,52.,53.):raise ValueError('unsupported root chord/trim')
     # Full flat bridge, shoulder-axis center pad represented as stock (no
     # bore or fasteners booked). J1 terminal coupling is not specified.
     # Tubes start x51, y +/-17, z0, OD20/ID18. Posts end at x51 and
     # cover the tube face; plugs enter existing tube bores.
     rows=[rectangle('shoulder_bridge','upper',-15.,43.,-width/2,width/2,z,z+6.)]
     for sign in (-1,1):
-        y=sign*17.
-        rows.append(rectangle('shoulder_post_'+str(sign),'upper',43.,51.,y-9.,y+9.,-9.,z+6.))
+        y=sign*chord
+        rows.append(rectangle('shoulder_post_'+str(sign),'upper',43.,trim,y-9.,y+9.,-9.,z+6.))
         def add(name,ri,ro,x0,x1,rho):
             L=x1-x0;mass=math.pi*(ro**2-ri**2)*L*rho*1e-9
             rows.append(dict(name=name+str(sign),owner='upper',x_interval_mm=[x0,x1],axis_yz_mm=[y,0.],ri_mm=ri,ro_mm=ro,density_kg_m3=rho,
                 mass_kg=mass,x_m=(x0+x1)/2000,y_m=y/1000,I_com_kgm2=mass*(L**2/12+(ro**2+ri**2)/4)/1e6))
         if bore:
-            add('shoulder_plug_root',0.,8.8,51.,56.,RHO)
-            add('shoulder_plug_hollow',bore,8.8,56.,91.,RHO)
-        else:add('shoulder_plug_solid',0.,8.8,51.,91.,RHO)
-        add('shoulder_adhesive',8.8,9.,51.,91.,ADHESIVE)
+            add('shoulder_plug_root',0.,8.8,trim,trim+5.,RHO)
+            add('shoulder_plug_hollow',bore,8.8,trim+5.,trim+40.,RHO)
+        else:add('shoulder_plug_solid',0.,8.8,trim,trim+40.,RHO)
+        add('shoulder_adhesive',8.8,9.,trim,trim+40.,ADHESIVE)
     return rows
 
 def radial_interval(box):
@@ -70,8 +71,8 @@ def radial_interval(box):
     nearest=lambda a,b:0. if a<=0<=b else min(abs(a),abs(b))
     return math.hypot(nearest(x0,x1),nearest(y0,y1)),max(math.hypot(x,y) for x,y in itertools.product((x0,x1),(y0,y1)))
 
-def attachment_checks(m,rows,j1):
-    parts=stack_parts(m,0.,0.,j1,22.,-3.,-3.,31.)
+def attachment_checks(m,rows,j1,parts=None):
+    if parts is None:parts=stack_parts(m,0.,0.,j1,22.,-3.,-3.,31.)
     out=[]
     for row in rows:
         if 'box_mm' not in row:continue

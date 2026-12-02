@@ -23,8 +23,9 @@ AZIMUTHS=(-90.,-30.,30.,90.)
 BORES=(6.,7.)
 SLEEVE_BORES=(15.,17.)
 
-def boxes(rows):
-    rr,_=geometry('combined');out=[]
+def boxes(rows,attachment_rows=None):
+    rr=geometry('combined')[0] if attachment_rows is None else attachment_rows
+    out=[]
     for x,y in itertools.product(rows,[b for b in rr if 'box_mm' in b]):
         x0,x1,y0,y1,z0,z1=y['box_mm'];near=lambda l,h:0. if l<=0<=h else min(abs(l),abs(h))
         lo=math.hypot(near(x0,x1),near(y0,y1));hi=max(math.hypot(i,j) for i,j in itertools.product((x0,x1),(y0,y1)))

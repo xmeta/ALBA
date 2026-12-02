@@ -855,3 +855,21 @@ parallel-axis terms; it is not the assembled stiffness. Parent
 stock, moving load and root/distal interfaces are frozen; a changed
 chord needs actual interface redesign, geometry/load recalculation,
 materials, fatigue, retention, full BOM and cost. No physical release.
+
+## Symmetric trim and matching root interface (PR #80 follow-up)
+
+Retain compact -125 mm lane, 26/32 mm J1 offsets, 61908 -92/-94,
+four bore combinations (16 shoulder stocks). Explore upper tube
+centre offsets 17/16.5/16 mm and end trims 51/52/53 mm, fore proxy
+z32/32.5/33 mm: nine root geometries, 432 layouts, 864 screens.
+Recenter root posts/plugs and extend the posts to the new tube start;
+40 mm insertion unchanged, bridge remains fixed. Compute root stock
+mass/COM/planar inertia, exact slotted section moment, root-only
+replacement of each of eight upper mass allocations, and frozen-load
+plug couple at revised trim and spacing. Separately evaluate 85 drive,
+162 shaft, 27 annulus/root box and 54 root box/proxy pairs; record
+intended tube joins separately. Distinguish external and combined
+proxy feasibility for debits 0/.5/1 mm and both C0 reference ratios
+>2, and conditional fronts. All failures retained. Not collision or
+actual strength certification. Distal stock, shear webs, actual fits,
+changed loads, full dynamics and manufacturing costs remain OPEN.

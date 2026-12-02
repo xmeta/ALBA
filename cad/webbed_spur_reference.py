@@ -107,6 +107,7 @@ def report(m,parent,integrated,src,spur):
     old=unique_map(spur['cases'],lambda x:tuple(x['source_identity']),144)
     if set(gs)!=set(focus) or set(old)!={(*k,mid,N,w) for k in focus for mid,N,w in itertools.product(MOTORS,RATIOS,WIDTHS)}:raise ValueError('population')
     out=[];rank_rows=[]
+    source_digest=digest(spur)
     motions={k:[b for b in canonical_boxes(p) if b['kind']=='stop'] for k,p in focus.items()}
     for k,c in sorted(old.items()):
         mid,N,b=k[2:];g=c['geometry'];o=obs[mid];hub=next(x['ri'] for x in gs[k[:2]]['geometry']['revised_elbow_annular_stations'] if x['name']=='web')
@@ -134,7 +135,7 @@ def report(m,parent,integrated,src,spur):
                 shoulder_stop_triangle_Nm=max(x['shoulder_output_triangle_Nm'] for x in st),matched_positive_mechanical_input_work_J=max(x['positive_total_mechanical_input_work_J'] for x in matched),
                 pinion_lewis_nominal_bending_MPa=mesh['pinion_lewis_nominal_bending_MPa'],pitch_point_hertz_pressure_MPa=mesh['pitch_point_hertz_pressure_MPa'],
                 ideal_axisymmetric_wheel_stiffness_Nm_rad=stock['ideal_axisymmetric_wheel_stiffness_Nm_rad'])
-            q=candidate('webbed-spur',(*k,web),metrics,dict(actual_qualified=None),digest(spur))
+            q=candidate('webbed-spur',(*k,web),metrics,dict(actual_qualified=None),source_digest)
             rank_rows.append(q)
             out.append(dict(id=q['id'],source_identity=q['source_identity'],parent_case_id=c['id'],geometry=g,wheel_stock=stock,
                 mass_ledger=rows,upper_mass_com_I=list(u),fore_mass_com_I=list(f),metrics=metrics,mesh_reference=mesh,axial_reference=axial_reference(g),
@@ -145,7 +146,7 @@ def report(m,parent,integrated,src,spur):
     objectives['ideal_axisymmetric_wheel_stiffness_Nm_rad']='max'
     profile=profile_result('webbed_spur_nominal_reference',objectives,(),
         'Nominal geometry, demand and wheel-only compliance; no capacity, fatigue or fit conclusion.',rank_rows)
-    return dict(study_version='alba-webbed-spur-reference-v1',spur_sha256=digest(spur),parent_sha256=digest(parent),integrated_sha256=digest(integrated),
+    return dict(study_version='alba-webbed-spur-reference-v1',spur_sha256=source_digest,parent_sha256=digest(parent),integrated_sha256=digest(integrated),
         observation_sha256=digest(src),formula_reference_urls=SOURCES,candidate_count=len(out),new_case_count=sum(not x['reused_control'] for x in out),
         new_cycle_count=sum(x['cycle_count'] for x in out if not x['reused_control']),new_stop_count=sum(x['stop_count'] for x in out if not x['reused_control']),
         cases=out,profiles=[profile],complete_system_front_ids=[],hardware_verified_front_ids=[],actual_qualified_ids=[],

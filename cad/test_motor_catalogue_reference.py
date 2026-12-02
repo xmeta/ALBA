@@ -20,8 +20,10 @@ class MotorCatalogueReferenceTests(unittest.TestCase):
         self.assertAlmostEqual(obs['ilm115x50']['rotor_inertia_kgm2'],7.9e-4)
         self.assertIsNone(obs['ilm115x50']['rated_speed_rpm'])
         self.assertEqual(obs['ilm115x50']['no_load_speed_rpm'],620)
-        for k in ('ilm85x26','ilm-e85x23'):
-            self.assertIsNone(obs[k]['rated_speed_rpm']);self.assertIsNone(obs[k]['no_load_speed_rpm'])
+        for k,rpm,J in (('ilm85x26',1560,.000106),('ilm-e85x23',1606,.000108)):
+            self.assertIsNone(obs[k]['rated_speed_rpm']);self.assertEqual(obs[k]['no_load_speed_rpm'],rpm)
+            self.assertAlmostEqual(obs[k]['rotor_inertia_kgm2'],J)
+        self.assertEqual(len(s['observation_history']),2)
         for k in ('ro80-lite','ro100-lite','ro100-standard'):
             x=obs[k]
             for owner in ('upper','fore') if k=='ro100-standard' else ('upper',):

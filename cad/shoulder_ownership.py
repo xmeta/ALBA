@@ -61,14 +61,17 @@ def reconcile(m,case,inv,mode):
     if mode not in MODES:raise ValueError('unsupported reconciliation')
     rows=case['mass_ledger'];by=unique_map(rows,lambda x:(x['owner'],x['name']),len(rows))
     carrier=by['upper','upper shoulder carrier and bearings']
-    _compare([carrier['mass_kg'],carrier['x_m'],carrier['I_com_kgm2']],[.05,0.,.000035],'legacy carrier')
+    old=ledger(m)
+    canonical=next(x for x in old if (x['owner'],x['name'])==('upper','upper shoulder carrier and bearings'))
+    # Preserve the canonical integer zero and strict evidence types.
+    fields=('mass_kg','x_m','I_com_kgm2')
+    _compare([canonical[k] for k in fields],[carrier[k] for k in fields],'legacy carrier')
     # Only a hypothetical retirement, not evidence that the legacy
     # carrier and bearings are physically replaced by these annuli.
     remove=mode=='additive_retired_carrier'
     newrows=[r for r in rows if not (remove and r is carrier)]
     alt,u,f=model_from_rows(m,newrows)
     nominal=[m.drive.extra_inertia1,m.drive.extra_inertia2]
-    old=ledger(m)
     spin=lambda owner:sum(x['I_com_kgm2'] for x in old if x['owner']==owner)
     pulley=[spin('phi1_base')+m.drive.N1**2*spin('motor1'),
             spin('phi2_base')+m.drive.N2**2*spin('motor2')]

@@ -107,6 +107,14 @@ class DirectDriveReferenceTests(unittest.TestCase):
             if relative:
                 self.assertAlmostEqual(x['required_elbow_peak_torque_density_Nm_kg'],v['peak_output_torque_Nm'][1]/mass)
                 self.assertAlmostEqual(x['required_elbow_stop_torque_density_Nm_kg'],v['stop_output_torque_triangle_Nm'][1]/mass)
+        for kind,expected in (
+            ('absolute',(.746019359037,.781713589878,21.611070247,21.710020272,16.774147507,16.774534238,23.838834568,23.939620340,18.884034935,18.884447197)),
+            ('relative',(.751771164867,1.039865474321,38.508330096,39.415055931,16.772980820,16.775520000,40.848658527,41.772737248,18.882791494,18.885497810))):
+            group=[x for x in r['cases'] if x['kind']==kind]
+            fields=[[x['moving_allocation_kg'] for x in group]]
+            fields.extend([x['metrics'][name][axis] for x in group] for name in ('peak_output_torque_Nm','stop_output_torque_triangle_Nm') for axis in (0,1))
+            actual=[v for rr in fields for v in (min(rr),max(rr))]
+            for a,b in zip(actual,expected):self.assertAlmostEqual(a,b,places=7)
         self.assertEqual([(g['profile']['id'],g['ranking']['candidate_count'],g['ranking']['eligible_count']) for g in r['profiles']],
                          [('absolute_output_demand_reference',12,12),('relative_output_demand_reference',144,144)])
         for g in r['profiles']:

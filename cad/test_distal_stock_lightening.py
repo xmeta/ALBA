@@ -30,6 +30,11 @@ class DistalLighteningTests(unittest.TestCase):
             self.assertTrue(g['parent_outer_envelopes_unchanged']);self.assertIsNone(g['actual_structural_capacity'])
             self.assertAlmostEqual(g['removed_mass_kg'],savings[v],places=12)
             self.assertEqual(len(g['removed_rows']),counts[v])
+            for name,I in (('shoulder_bridge',7.841809120e-6),('upper_bridge',4.329883475e-4),('fore_bridge',5.304588470e-6)):
+                rr=[q for q in g['removed_rows'] if q['parent']==name]
+                if rr:
+                    origin=sum(q['I_com_kgm2']+q['mass_kg']*(q['x_m']**2+q['y_m']**2) for q in rr)
+                    self.assertAlmostEqual(origin,I,places=12)
             self.assertAlmostEqual(rec['moving_link_allocation_kg'],old['total_allocated_mass_kg']-savings[v])
             self.assertAlmostEqual(x['target_gap_kg'],rec['moving_link_allocation_kg']-.55)
             self.assertEqual(x['target_met'],rec['moving_link_allocation_kg']<=.55)
@@ -68,6 +73,12 @@ class DistalLighteningTests(unittest.TestCase):
                 self.assertEqual(x['cycles'],baseline['cycles']);self.assertEqual(x['stops'],baseline['stops'])
                 self.assertEqual(x['shoulder_demands'],baseline['shoulder_demands'])
             self.assertEqual(x['largest_ten_allocations'],sorted(x['mass_ledger'],key=lambda y:-y['mass_kg'])[:10])
+        for v in variants:
+            group=[x for x in r['cases'] if x['variant']==v]
+            self.assertEqual(sum(q['model_sampled_peak_guard_at_min_bus'] for x in group for q in x['cycles']),864)
+            self.assertEqual(sum(q['rated_torque_rms_reference_met'] for x in group for q in x['cycles']),792)
+            self.assertEqual(sum(q['rated_torque_rms_reference_met'] for x in group for q in x['cycles'] if q['setting_kg']==q['payload_kg']),288)
+            self.assertEqual(sum(q['bounds']['sufficient_model_inequalities_met'] for x in group for q in x['stops']),2304)
         for bad in ('unknown',None):
             with self.assertRaises(ValueError):transform(next(iter(parents.values())),bad)
 

@@ -16,6 +16,8 @@ jobs:
         with:
           python-version: '3.11'
       - run: python -m pip install -r simulation/requirements.txt
+      - name: Smoke test coupled support CLI imports
+        run: python cad/coupled_support_lanes.py --help
       - run: python cad/test_envelope.py
       - run: python cad/test_refine_layout.py
       - run: python cad/test_elbow_stack.py

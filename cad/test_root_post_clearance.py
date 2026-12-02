@@ -47,6 +47,8 @@ class RootPostTests(unittest.TestCase):
                 self.assertAlmostEqual(x['root_only_updated_upper_mass_com_I'][0],y['root_only_updated_upper_mass_com_I'][0]+delta)
         stocks={tuple(v['stock_key']):v for v in coupled['stocks'] if v['stock_key'][0]==-125. and v['stock_key'][1] in (26.,32.) and v['stock_key'][2]=='61908-2RS1'}
         prior={(tuple(v['stock_key']),v['spar_offset_mm'],v['trim_mm'],v['fore_z_mm']):v for v in p['layouts']}
+        self.assertEqual(r['debit_pass_counts'],[384,384,64,32])
+        self.assertEqual(r['front_counts'],[160,160,64,32])
         self.assertEqual(len(r['layouts']),384)
         self.assertEqual({(tuple(v['stock_key']),v['spar_offset_mm'],v['trim_mm'],v['post_start_mm'],v['fore_z_mm']) for v in r['layouts']},{(k,*ct,a) for k,ct,a in product(stocks,roots,(32.5,33.))})
         for v in r['layouts']:
@@ -67,6 +69,7 @@ class RootPostTests(unittest.TestCase):
                 rgap=min(y['lower_mm'] for y in relevant)
                 external=min([y['lower_bound_mm'] for y in x['drive']]+[y['lower_mm'] for y in x['shaft']+x['annulus_root_boxes'] if y['relation']=='SEPARATION_REQUIRED'])
                 self.assertAlmostEqual(x['root_gap_mm'],rgap)
+                self.assertAlmostEqual(rgap,min(math.hypot(a,c-9.)-110/math.pi-3.6,110/math.pi-c-12.6),places=8)
                 self.assertAlmostEqual(x['external_gap_mm'],external)
                 self.assertAlmostEqual(x['all_represented_gap_mm'],min(rgap,external))
                 self.assertEqual(x['root_limiting_pairs'],[y['pair'] for y in relevant if math.isclose(y['lower_mm'],rgap,abs_tol=1e-9,rel_tol=0)])
@@ -75,6 +78,11 @@ class RootPostTests(unittest.TestCase):
                     self.assertAlmostEqual(x['all_represented_gap_mm'],prev['all_represented_gap_mm'])
             gap=min(x['all_represented_gap_mm'] for x in v['screens'])
             self.assertAlmostEqual(v['all_represented_gap_mm'],gap)
+            z=k[3]
+            self.assertEqual(v['debit_pass'],[True,True,z==-94. and c==16. and a>=43.5,z==-94. and c==16. and a>=43.5 and f==33.])
+            group=(t,a) in {(52.,43.),(52.,43.5),(52.,44.),(53.,43.),(53.,43.5)}
+            front=(c==16.5 and f==32.5 and group) or (z==-94. and c==16. and (f==32.5 or a>=43.5))
+            self.assertEqual(v['conditional_front'],[front,front,v['debit_pass'][2],v['debit_pass'][3]])
             ratio=min(s['min_J1_ratio'],s['min_J2_ratio'])>2.
             self.assertEqual(v['ratio_reference_met'],ratio)
             self.assertEqual(v['debit_pass'],[ratio and all(x['prerequisites_met'] for x in v['screens']) and gap-d>=4. for d in (0.,.5,1.,1.25)])

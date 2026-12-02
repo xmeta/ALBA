@@ -1014,3 +1014,30 @@ shoulder attachment/carrier and service integration scopes. 1512
 budget evaluations with deterministic best identities and impossible
 counts, no simulated substitute dynamics, complete installed BOM,
 actuator selection, physical capacity or cost. All gates OPEN.
+
+## Opposed anchored cable / thin drum concept (PR #89 follow-up)
+
+Compare the twelve G-reference/compact-tip parents to a conceptual equal-radius
+antagonistic cable drive: separate axial lanes, opposite winding, 165 degree
+neutral wrap on each drum, 15–315 degree wrap sensitivity over ±150 degree
+relative travel. Four cable diameters 2/3/4/5 mm and two drum shell walls
+2/3 mm. Explicit hollow annular shell, web and four guide rings, 10 g output
+anchor allowance, two steel strand mass references, existing support,
+attachments and rotor extension retained. Base drum and base inertia are
+not identified; report separate 10 g base anchor reference, not installed
+mass. Keep the original translating mass distribution approximation for
+cables and old additive inertia reserve; no actual motor/stop result.
+
+Recalculate mass, COM and planar inertia and full-gravity distal torque/force
+triangles at the same 194 normal/stop motion boxes for each of 96 concepts
+(18,624 reference evaluations). Evaluate tension difference, conditional
+25 N low-side tension, metal stress and two elastic stiffness references
+(straight span and entire strand, assumed 55% metallic area and 60 GPa
+effective modulus). 400 MPa and 5000 Nm/rad are comparison references only,
+not material allowables or an assembled stiffness guarantee. Preserve all
+failures and quantify the residual 550 g target gap, with and without 50 g
+reserve. No actual cable SKU, termination/guide design, anchoring,
+pretension adjustment, cable fatigue, groove or contact analysis, base
+inertia, interference, load path qualification, complete cost or physical
+release. The transmission-only scope cannot meet the 550 g allocation
+target even with a massless replacement under the frozen allocations.

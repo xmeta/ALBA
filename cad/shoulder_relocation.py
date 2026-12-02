@@ -28,9 +28,9 @@ LENGTHS=(500,525,530,545,550)
 AZIMUTHS=(-90.,-30.,30.,90.)
 TARGET=4.
 
-def relocated(m,centre,lane,L,az):
+def relocated(m,centre,lane,L,az,fore_z=31.):
     if L not in LENGTHS or az not in AZIMUTHS or lane not in (-140.,-125.,-115.):raise ValueError('layout domain')
-    parts=stack_parts(m,0.,0.,centre,22.,-3.,-3.,31.)
+    parts=stack_parts(m,0.,0.,centre,22.,-3.,-3.,fore_z)
     parts=[replace(p,z=p.z+lane+140.) if p.group in ('primary1','motor1') else p for p in parts]
     old=next(p for p in parts if p.name=='motor2')
     s,n,p=m.belts.primary_small_teeth,m.belts.j2_large_teeth,m.belts.pitch

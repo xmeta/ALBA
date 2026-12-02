@@ -823,3 +823,19 @@ subsequent common-task study.
 Actual belt loads, tolerances, housing, fits, fatigue, bearing
 retention, full BOM, supplier quotes and manufacturing costs remain
 OPEN; no nominal change, purchase, fabrication or motion.
+
+## Coupled support and fore-lane sensitivity (PR #78 follow-up)
+
+Compare -140/-125 mm J1 force lanes, 24/26/32 mm lower-support
+offsets, 61808 -90 and 61908 -92/-94 J2 supports and four bore
+combinations. Retain 72 stock cases, 2880 conditional demands and
+216 layouts at fore proxy z31/31.5/32 mm, fixed J2 545mm/-90deg,
+two J1 centers (432 screens). Retain failed cases. Expose group
+limiting pair identities and local J1/J2 bearing/seat gaps separately.
+Compute independent debit-specific partial fronts with separate
+ratios, external/local gaps, deflections, twist, represented mass,
+fixed proxy area and fore displacement as objectives. Debits are
+not manufacturing tolerances. Parent moving loads frozen; translated
+fore proxy is not an integrated assembly. No updated moving load,
+full dynamics, housing, fit, fatigue, retention, cost or release.
+Recomputed shaft/sleeve polar inertia is stock-only. Physical gates OPEN.

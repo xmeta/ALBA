@@ -720,3 +720,21 @@ fatigue OPEN. Separate shaft/sleeve/base seats and catalogue bearing
 mass; no revised moving-link allocation or dynamics. Validate source
 and geometry inputs, zero load ratio, prior parent regeneration and
 legacy demand controls. Full upstream independent oracle OPEN.
+
+## Nested radial support coupling (PR #73 follow-up)
+
+Keep bracket60 J1 length and lower fixed support z-164; move upper
+support into J2 sleeve at z8 or 12, using 61903 bearing between rotors.
+ID30/OD40 aluminium sleeve, fixed 61808 or 61908 supports at -90 and
+-36.75, J1 ID12/14. SKF indexed 61808 C0=3650 N vs Acorn 3750 N;
+retain discrepancy and smaller reference. Rounded Acorn masses only,
+actual drawings/fit/suffix/current availability and prices OPEN.
+Independent J1 upper reaction is transmitted to sleeve, with same
+signed unit-load coefficient retained when coupling ideal beam response
+and settlement. No third ideal pin; evaluate J1/J2 reaction and point
+response at primary/terminal/remote and sampled free overlap. Nested
+support relative displacement zero by ideal constraint, not actual
+clearance. 8 layouts x 8 parents x 5 primary reaction references =320.
+Separate shaft/sleeve/seat/bearing mass; no shortened shaft claim,
+no revised dynamics or physical qualification. Whole housing, bearing
+compliance, retention, actual 3D loading, fatigue, costs remain OPEN.

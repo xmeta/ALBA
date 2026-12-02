@@ -1,0 +1,29 @@
+{
+  "schema": "alba-nested-bearing-leads-v1",
+  "observed_date": "2026-12-02",
+  "bearings": [
+    {
+      "sku": "61808-2RS1",
+      "d": 40,
+      "D": 52,
+      "B": 7,
+      "C0_N": 3650,
+      "alternate_C0_N": 3750,
+      "mass_kg": 0.03,
+      "rating_url": "https://www.skf.com/dk/products/rolling-bearings/ball-bearings/deep-groove-ball-bearings/productid-61808-2RS1?failover=true",
+      "listing_url": "https://www.acorn-ind.co.uk/p/skf/single-row-deep-groove-ball-bearings/61808-2rs1-skf/"
+    },
+    {
+      "sku": "61908-2RS1",
+      "d": 40,
+      "D": 62,
+      "B": 12,
+      "C0_N": 10000,
+      "alternate_C0_N": null,
+      "mass_kg": 0.11,
+      "rating_url": "https://www.acorn-ind.co.uk/p/skf/single-row-deep-groove-ball-bearings/61908-2rs1-skf/",
+      "listing_url": "https://www.acorn-ind.co.uk/p/skf/single-row-deep-groove-ball-bearings/61908-2rs1-skf/"
+    }
+  ],
+  "note": "SKF indexed current 61808 C0=3650 N, Acorn 3750 N; use smaller reference and retain discrepancy. Acorn rounded listing masses, 61908 source older indexed page; actual manufacturer drawing, mass, suffix, capacity, Japan stock and price, raw bytes/hash unknown."
+}

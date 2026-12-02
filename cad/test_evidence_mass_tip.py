@@ -46,6 +46,12 @@ class EvidenceMassTipTests(unittest.TestCase):
                 # plate + 2 pads net of plate + 2 stepped plugs and adhesive.
                 M=(12*48*t+2*6*18*(18-t))*2810e-9+2*math.pi*(7.8**2*5+(7.8**2-b**2)*(L-5))*2810e-9+2*math.pi*(8**2-7.8**2)*L*1200e-9
                 self.assertAlmostEqual(sum(q['mass_kg'] for q in added),M,places=12)
+                X=sum(q['mass_kg']*q['x_m'] for q in added)/M
+                J=sum(q['I_com_kgm2']+q['mass_kg']*(q['x_m']**2+q['y_m']**2) for q in added)
+                ref=(.187401922786,.000911463757205) if L==20. else (.183070924778,.001239351211030)
+                self.assertAlmostEqual(X,ref[0],places=11)
+                self.assertAlmostEqual(J,ref[1],places=12)
+                self.assertEqual({q['name'] for q in added},{'tip_bridge'}|{name+'_'+str(sign) for sign in (-1,1) for name in ('tip_pad_lower','tip_pad_upper','tip_plug_root','tip_plug_hollow','tip_adhesive')})
                 self.assertAlmostEqual(g['plug_minimum_area_mm2'],math.pi*(7.8**2-b**2))
                 self.assertAlmostEqual(g['plug_minimum_bending_I_mm4'],math.pi*(7.8**4-b**4)/4)
                 self.assertAlmostEqual(g['ideal_tube_face_contact_mm2_per_tube'],17*math.pi)
@@ -69,6 +75,12 @@ class EvidenceMassTipTests(unittest.TestCase):
             self.assertEqual((len(x['cycles']),len(x['stops']),len(x['shoulder_demands'])),(72,192,5))
             if not family:
                 for field in ('cycles','stops','normal_root_loads','shoulder_demands','reconciliation'):self.assertEqual(x[field],base[field])
+        for label in scenarios:
+            group=[x for x in r['cases'] if x['scenario']==label]
+            self.assertEqual(sum(q['model_sampled_peak_guard_at_min_bus'] for x in group for q in x['cycles']),864)
+            self.assertEqual(sum(q['rated_torque_rms_reference_met'] for x in group for q in x['cycles']),792)
+            self.assertEqual(sum(q['rated_torque_rms_reference_met'] for x in group for q in x['cycles'] if q['setting_kg']==q['payload_kg']),288)
+            self.assertEqual(sum(q['bounds']['sufficient_model_inequalities_met'] for x in group for q in x['stops']),2304)
         for bad in ((4.,20.,6.5,31.),(4.,40.,6.5,33.),(6.,30.,7.8,33.)):
             with self.assertRaises(ValueError):tip_stock(*bad)
 

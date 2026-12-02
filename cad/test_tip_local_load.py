@@ -74,6 +74,14 @@ class TipLocalLoadTests(unittest.TestCase):
             for i,scope in enumerate(('distal_face','whole_stock_bookkeeping')):
                 rr=[s['scopes'][i] for s in x['normal']+x['stops']]
                 e=x['extrema'][scope]
+                fixed={
+                    ('G_tip_compact','distal_face'):(91.262321773,1.060846442,80.992708938,.082630705,1.386809035,3.547003105),
+                    ('G_tip_long','distal_face'):(91.297919663,1.061121114,81.019663617,.055105470,.843065051,4.067480101),
+                    ('G_tip_compact','whole_stock_bookkeeping'):(91.448905570,1.059548978,81.042752058,.082681760,1.387665906,3.554254874),
+                    ('G_tip_long','whole_stock_bookkeeping'):(91.635183991,1.056854214,81.046065807,.055123427,.843339784,4.082505810),
+                }[x['scenario'],scope]
+                for k,v in zip(('max_force_N','max_cut_moment_Nm','max_conditional_axial_force_N','max_uniform_bond_shear_MPa','max_axial_normal_MPa','max_point_force_hollow_bending_MPa'),fixed):
+                    self.assertAlmostEqual(e[k],v,places=7)
                 for key,group,k in (('max_force_N','wrench','force_triangle_N'),('max_cut_moment_Nm','wrench','cut_moment_triangle_Nm'),('max_conditional_axial_force_N','conditional_joint','conditional_plug_axial_force_N'),('max_uniform_bond_shear_MPa','conditional_joint','uniform_axial_bond_shear_MPa'),('max_axial_normal_MPa','conditional_joint','plug_axial_normal_MPa'),('max_point_force_hollow_bending_MPa','conditional_joint','point_force_hollow_start_bending_MPa')):
                     self.assertEqual(e[key],max(v[group][k] for v in rr))
 

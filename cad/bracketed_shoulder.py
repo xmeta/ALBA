@@ -29,7 +29,10 @@ def elastic_point(a,supports,forces,at,E):
     Zero displacement at the two ideal supports, free shaft ends.
     Evaluation at specified points only; no maximum along entire shaft claim.
     """
-    lo,hi=supports;I=math.pi*(a['ro']**4-a['ri']**4)/4;EI=E*I
+    lo,hi=supports
+    if not all(type(v) in (int,float) and math.isfinite(v) for v in (lo,hi,at,E,a['ri'],a['ro'],a['z0'],a['z1'])) or not (a['z0']<=lo<hi<=a['z1'] and a['z0']<=at<=a['z1'] and 0<=a['ri']<a['ro'] and E>0):raise ValueError('invalid elastic geometry')
+    if not forces or any(not all(type(v) in (int,float) and math.isfinite(v) for v in (x,F)) or not (a['z0']<=x<=a['z1'] and F>=0) for x,F in forces):raise ValueError('invalid elastic forces')
+    I=math.pi*(a['ro']**4-a['ri']**4)/4;EI=E*I
     def per_load(x,F):
         r1=(hi-x)*F/(hi-lo);r2=(x-lo)*F/(hi-lo)
         def raw(z):
@@ -41,6 +44,7 @@ def elastic_point(a,supports,forces,at,E):
 def primary_budget(supports,F,C,k):
     """Upper primary reaction reference from two independent triangle inequalities."""
     lo,hi=supports;span=hi-lo
+    if not all(type(v) in (int,float) and math.isfinite(v) for v in (lo,hi,F,C,k)) or not (span>0 and F>=0 and C>0 and k>0):raise ValueError('invalid primary budget')
     primary=[abs(hi+140)/span,abs(-140-lo)/span]
     moving=[abs(hi-25)/span,abs(25-lo)/span]
     limits=[]
@@ -81,9 +85,10 @@ def report(m,parent,root,axial,e):
             for primary in PRIMARY:
                 forces=[(-140.,primary),(25.,F)]
                 h=shaft_demand(a,support,forces,Q,inner,200000.,77000.)
-                if name=='legacy11' and bore==6. and primary==1500.:
-                    p=next(z for z in base['demands'] if (z['architecture'],z['case_id'])==(c['architecture'],c['case_id']))
-                    _compare(h,p['J1'],'legacy11 control')
+                if name in ('legacy11','legacy14') and bore==6. and primary==1500.:
+                    control=next(x for x in parent['cases'] if x['design']['J2_bearing']=='61905-2RS1' and x['design']['sleeve_material_hypothesis']=='aluminium' and x['design']['J1_support_z_mm']==list(support))
+                    p=next(z for z in control['demands'] if (z['architecture'],z['case_id'])==(c['architecture'],c['case_id']))
+                    _compare(h,p['J1'],'legacy control')
                 demands.append(dict(architecture=c['architecture'],case_id=c['case_id'],primary_reaction_reference_N=primary,
                     moving_force_reference_N=F,gross_first_torque_reference_Nm=Q,J1=h,
                     primary_point_deflection_triangle_mm=elastic_point(a,support,forces,-140.,200000.),

@@ -995,3 +995,22 @@ plug axial, transverse, mean bond shear and point-force bending stresses.
 48 normal and 4608 stop boxes, 9312 scope evaluations. No actual load
 split, stress concentration, tool mounting, combined allowable, external
 wrench, out-of-plane load, fatigue, fit or physical release. All gates OPEN.
+
+## Alternative topology necessary mass budgets (PR #88 follow-up)
+
+Partition every moving-link allocation of all 72 reference mass/tip
+cases into eleven mutually exclusive functional groups. Report group
+mass and owner-specific first/origin moments; reject duplicates and
+unclassified rows. No row is removed from any implemented candidate.
+For seven redesign boundaries and illustrative additional mass reserves
+0/25/50 g, calculate the maximum permissible total replacement mass as
+550 g minus unchanged allocations and reserve. A negative result proves
+that even a massless replacement cannot meet this allocation target
+with outside-scope rows frozen. A positive result is only a necessary
+budget, not feasibility; all scoped functions, hardware, attachments,
+transmission, guarding and services still need replacement. Distinguish
+transmission-only, integrated drive/support, integrated elbow module,
+shoulder attachment/carrier and service integration scopes. 1512
+budget evaluations with deterministic best identities and impossible
+counts, no simulated substitute dynamics, complete installed BOM,
+actuator selection, physical capacity or cost. All gates OPEN.

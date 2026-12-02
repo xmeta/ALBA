@@ -87,6 +87,20 @@ class TCPComplianceTests(unittest.TestCase):
                     self.assertAlmostEqual(g[name]['pair_area_m2'],2*A,places=15)
                     self.assertAlmostEqual(g[name]['pair_Iz_m4'],2*I+(2*A*offset**2 if mode=='ideal_axial_coupling' else 0),places=17)
                 self.check_poses(x,g,E,K,'relative')
+            fixed={
+                (70e9,'independent_tubes',52.):(13.908571161,4.467113241,3.286931001),
+                (70e9,'ideal_axial_coupling',52.):(12.115774336,2.674316416,1.494134176),
+                (140e9,'independent_tubes',52.):(12.855196780,3.413738860,2.233556620),
+                (140e9,'ideal_axial_coupling',52.):(11.958798368,2.517340448,1.337158208),
+                (70e9,'independent_tubes',53.):(13.879991133,4.438533213,3.258350973),
+                (70e9,'ideal_axial_coupling',53.):(12.111481402,2.670023482,1.489841242),
+                (140e9,'independent_tubes',53.):(12.840906767,3.399448847,2.219266607),
+                (140e9,'ideal_axial_coupling',53.):(11.956651901,2.515193981,1.335011741),
+            }
+            for k,x in v.items():
+                expected_mm=fixed[E,mode,gs[k]['trim_mm']][(1000.,5000.,10000.).index(K[0])]
+                self.assertAlmostEqual(x['max_sampled_point_force_displacement_reference_mm'],expected_mm,places=7)
+                self.assertEqual(x['worst_sampled_relative_angle_deg'],0)
             check_rank(s['profile_id'],{cid:dict(x['metrics'],**{objective:v[tuple(x['source_identity'][:2])][objective]}) for cid,x in by.items()})
         cable={x['id']:x for x in r['cable_cases']};self.assertEqual(set(cable),{cid for cid,x in by.items() if x['kind']=='cable'})
         common=next(s for s in r['common_scenarios'] if s['assumed_E_Pa']==70e9 and s['tube_coupling']=='ideal_axial_coupling' and s['assumed_spring_K_Nm_rad']==[5000.,5000.])
@@ -96,6 +110,9 @@ class TCPComplianceTests(unittest.TestCase):
             self.assertEqual(x['assumed_spring_K_Nm_rad'],K)
             self.assertEqual(x['spring_coordinates'],'absolute')
             self.check_poses(x,geo[k[:2]],70e9,K,'absolute')
+            fixed=(4.407126066,2.456478038,1.773751228,1.457746248) if gs[k[:2]]['trim_mm']==52. else (4.402833133,2.452185105,1.769458295,1.453453314)
+            self.assertAlmostEqual(x['max_sampled_point_force_displacement_reference_mm'],fixed[(2.,3.,4.,5.).index(k[2])],places=7)
+            self.assertEqual(x['worst_sampled_relative_angle_deg'],0)
         check_rank('cable_assumed_strand_compliance',{cid:dict(by[cid]['metrics'],**{objective:x[objective]}) for cid,x in cable.items()})
         with self.assertRaises(ValueError):report(dict(f,candidates=f['candidates'][:-1]),i,c)
 

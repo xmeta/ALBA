@@ -23,6 +23,7 @@ class CompactTests(unittest.TestCase):
         self.assertEqual({(x['outer_bearing'],x['J1_primary_z_mm'],x['shaft_bore_radius_mm'],x['sleeve_long_bore_radius_mm']) for x in r['cases']},set(product(('61808-2RS1','61908-2RS1'),(-140.,-125.,-115.),(6.,7.),(15.,17.))))
         root=read_json(ROOT/'results/cad_shoulder_root_lightweight.json')
         by={(x['architecture'],x['case_id']):x for x in root['cases'] if x['variant']=='combined'}
+        counts={k:0 for k in (1.,2.,3.)};passes=0
         for c in r['cases']:
             lane=c['J1_primary_z_mm'];lo=lane-24;ri=c['shaft_bore_radius_mm'];bore=c['sleeve_long_bore_radius_mm']
             self.assertEqual(c['shaft_length_mm'],25-(lo-3.5))
@@ -42,10 +43,18 @@ class CompactTests(unittest.TestCase):
                 for x in d['free_overlap_intervals']:
                     self.assertAlmostEqual(x['model_gap_less_hull_mm'],x['nominal_free_radial_gap_mm']-x['model_relative_displacement_hull_mm'])
                     self.assertGreaterEqual(x['model_relative_displacement_hull_mm'],0.)
+                for k in counts:counts[k]+=min(d['J1']['minimum_C0_radial_reference_ratio'],d['J2_reference_ratio'])>k
                 self.assertIsNone(d['actual_clearance_mm'])
             self.assertEqual(len(c['proxy_screens']),2)
             self.assertTrue(all(len(x['drive_pair_bounds'])==85 for x in c['proxy_screens']))
+            self.assertEqual(len(c['attachment_box_screens']),27)
+            ok=all(not a['drive_below_4mm'] and not a['shaft_below_4mm'] for a in c['proxy_screens']);passes+=ok
+            self.assertEqual(ok,lane==-140. and c['outer_bearing']=='61808-2RS1')
+            for a in c['proxy_screens']:
+                gap=next(x['lower_bound_mm'] for x in a['drive_pair_bounds'] if x['pair']=='motor2 / primary1_output')
+                if lane!=-140.:self.assertAlmostEqual(gap,-5. if lane==-125. else -15.)
             self.assertFalse(c['actual_qualified'])
+        self.assertEqual(counts,{1.:960,2.:512,3.:288});self.assertEqual(passes,4)
         self.assertEqual(r['actual_qualified_ids'],[])
 
 if __name__=='__main__':unittest.main()

@@ -1096,3 +1096,29 @@ Separate architecture-specific unweighted demand fronts, no mass cutoff.
 Full-system Pareto front remains unverified until actual motor, interfaces,
 fit/retention, brake, cooling, stiffness, cost, fatigue and other evidence
 are available. All physical gates OPEN. No operational authorization.
+
+## Harmonized three-architecture mechanical front (PR #92 follow-up)
+
+Compare all 72 belt-model, 96 cable and 144 direct-drive allocation candidates
+under identical link-only rigid-body mechanics. Check the twelve direct
+control ledgers against the corresponding belt parents without duplicating
+them. Reconstruct canonical stop identities and speed/acceleration boxes.
+Use the same signed absolute-angle torque equations, balancer setting and
+relative drag for all candidates; relative direct output coordinates preserve
+total signed mechanical power by virtual work. Integrate positive and negative
+parts of total signed power with exact zero crossings of the piecewise-linear
+sampled function. This is coordinate-invariant ideal mechanical work, not
+sum of positive output work, electrical energy or feasible regeneration sharing.
+Closed ideal cycle signed work equals relative drag work up to quadrature error.
+
+Five common minimization objectives: moving allocation, matched maximum positive
+net mechanical work, matched peak net mechanical power, full-gravity stop
+moving-force and whole-assembly moment triangles. Evaluate 312 candidates,
+22,464 normal cycles and 59,904 stop boxes. Exclude all base/pulley/drive extras
+and separate motor rotor inertia on every side; moving conceptual rotor mass
+is included only in its link. These are limited common references, not actual
+motor/stop capability or global performance dominance. Keep separate cohort
+fronts and every candidate, including dominated and missing-objective cases.
+The complete evidence profile requires actual installed mass, cost, stiffness,
+TCP error, energy and thermal evidence; all unknowns remain null. No mass
+cutoff, weighted score, or hardware approval. All physical gates OPEN.

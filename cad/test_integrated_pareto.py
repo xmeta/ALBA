@@ -12,6 +12,8 @@ class IntegratedParetoTests(unittest.TestCase):
         r=profile_result('test',COMMON,(),'',rows)['ranking']
         self.assertEqual(r['conditional_front_ids'],sorted(x['id'] for x in (rows[0],rows[1],rows[3])))
         self.assertEqual(r['eligible_count'],4)
+        mixed=rows+[c('below_reference',.5,22.,105.)]
+        self.assertIn(mixed[-1]['id'],profile_result('test',COMMON,(),'',mixed)['ranking']['conditional_front_ids'])
         self.assertEqual(r['dominated_by'][rows[2]['id']],sorted(x['id'] for x in (rows[0],rows[3])))
         full=profile_result('full',FULL,('actual_qualified',),'',rows)['ranking']
         self.assertEqual(full['eligible_count'],0)
@@ -38,7 +40,6 @@ class IntegratedParetoTests(unittest.TestCase):
         cables={(x['case_id'],x['design_id'],x['diameter_mm'],x['shell_wall_mm']):x for x in t['cases']}
         for c in by.values():
             z=c['metrics'];key=tuple(c['source_identity'])
-            self.assertGreater(z['moving_allocation_kg'],.55)
             self.assertFalse(c['actual_qualified']);self.assertTrue(all(v=='OPEN' for v in c['physical_issue_groups'].values()))
             self.assertTrue(all(z[k] is None for k in UNKNOWN))
             if c['kind']=='belt':

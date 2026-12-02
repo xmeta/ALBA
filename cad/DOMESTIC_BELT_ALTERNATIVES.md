@@ -1249,3 +1249,40 @@ The #96 independent review identified TQ ILM85x26 and ILM-E85x23 theoretical
 no-load speeds (1560/1606 rpm) and rotor inertia (1.06/1.08 kg cm²), with
 datasheet p1 source links. These replace null references with previous
 observations preserved; rated loaded speed remains unknown.
+
+## Webbed spur wheel and nominal mesh reference (PR #97 follow-up)
+
+Retain 144 full-width wheel-stock controls; add 288 continuous centered
+web sensitivities (2/4 mm web thickness at 6/10 mm tooth face width).
+Three disjoint radial annuli: full-width hub (2 mm radial width), web,
+full-width tip-circle rim extending 3 mm below the nominal root circle.
+No tooth volume subtraction, spokes, fillets or manufactured gear mass.
+Conserve material mass and polar inertia, replace only wheel ledger row,
+recompute 20,736 normal cycles and 55,296 stop conditions; controls reuse
+parent results. Pin independent #97 extrema and scalar coverage regression.
+
+Assume unshifted 20-degree full-depth involute geometry, module 1.5 mm.
+From the maximum transmitted output torque triangle compute Ft=T/r,
+Fr=Ft tan(alpha), Fn=Ft/cos(alpha), standard transverse contact ratio,
+base-circle interference reference, nominal Lewis bending stress using
+Y=pi(0.154-0.912/z), and single-pair pitch-point Hertz line-contact pressure
+with hypothetical steel E=210 GPa, nu=.30. Formula reference URLs in report.
+These are diagnostic nominal loads/stresses, not ISO/AGMA allowable checks,
+actual tooth-root/rim/contact stress bounds, fatigue, dynamic load, or safety
+certificates. Illustrative solid 12 mm shaft at 10/20 mm overhang: nominal
+bending/torsion and deflection only, not actual bearing reactions.
+
+Wheel torsion reference assumes axisymmetric circumferential traction:
+series compliance sum [(ri^-2-ro^-2)/(4*pi*G*t)] in SI. This is not mesh
+or assembled stiffness; local web/rim bending and attachments omitted.
+Motor versus wheel planar projection overlaps by 30.8/40.65 mm; hypothetical
+negative-z motor interval separated from the gear interval by 2 mm.
+This establishes only disjoint axial envelopes for those two objects
+under that placement, not full assembly clearance or feasible shaft length.
+All retained support/tube/bridge/other interference checks remain OPEN.
+
+Separate nine-objective conditional Pareto profile: moving allocation,
+peak/RMS/stop utilization, shoulder stop demand, mechanical input work,
+nominal pinion bending and Hertz pressure minimized; ideal wheel-only
+stiffness maximized. No mass cutoff, allowable stress selection, actual fit,
+full cost, actual capacity or hardware release. Keep all older candidates.

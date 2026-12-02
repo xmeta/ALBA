@@ -29,9 +29,9 @@ def nested_catalogue(e):
         if tuple(a[x] for x in ('d','D','B','C0_N','alternate_C0_N','mass_kg'))!=expected[k]:raise ValueError('source dimensions')
     return by
 
-def stock(inner,outer,z,ri,lower=LOWER):
+def stock(inner,outer,z,ri,lower=LOWER,j2_supports=J2_CENTRES,sleeve_lower=-96.5):
     rows=[ann('J1_shaft','J1',ri,8.5,lower-3.5,25.,7850.),
-          ann('J2_sleeve','J2',15.,20.,-96.5,19.,2810.)]
+          ann('J2_sleeve','J2',15.,20.,sleeve_lower,19.,2810.)]
     fits=set()
     def bearing(name,cat,c,shaft,seat=None):
         lo=c-cat['B']/2;hi=c+cat['B']/2
@@ -44,7 +44,7 @@ def stock(inner,outer,z,ri,lower=LOWER):
     bearing('J1_lower_bearing',inner,lower,'J1_shaft','J1_lower_seat')
     bearing('J1_nested_bearing',inner,z,'J1_shaft')
     fits.add(frozenset(('J1_nested_bearing','J2_sleeve')))
-    for tag,c in zip(('lower','upper'),J2_CENTRES):
+    for tag,c in zip(('lower','upper'),j2_supports):
         bearing('J2_'+tag+'_bearing',outer,c,'J2_sleeve','J2_'+tag+'_seat')
     by={a['name']:a for a in rows}
     for a,b in fits:

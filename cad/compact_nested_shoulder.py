@@ -48,30 +48,30 @@ def bernstein_abs_upper(f,u,v):
     if not all(math.isfinite(x) for x in (a,b,c,d)):raise ValueError('nonfinite cubic sample')
     return max(abs(a),abs(3*b-1.5*c-5*a/6+d/3),abs(3*c-1.5*b-5*d/6+a/3),abs(d))
 
-def evaluate(a,b,sections,lane,lower,inner,outer,P,F,Q1,Q2):
+def evaluate(a,b,sections,lane,lower,inner,outer,P,F,Q1,Q2,j2_supports=J2_CENTRES):
     if not all(type(x) in (int,float) and math.isfinite(x) and x>=0 for x in (P,F,Q1,Q2)):raise ValueError('invalid demand')
     support=(lower,Z)
     load=[(lane,P,True),(25.,F,True),(-65.,P,False),(0.,800.,False)]
     coeff=lambda x:(x-lower)/(Z-lower)
     T=sum(abs(coeff(x))*f for x,f,j in load if j)
     h1=shaft_demand(a,support,[(lane,P),(25.,F)],Q1,inner,200000.,77000.)
-    h2=shaft_demand(b,J2_CENTRES,[(-65.,P),(0.,800.),(Z,T)],Q2,outer,70000.,26000.)
+    h2=shaft_demand(b,j2_supports,[(-65.,P),(0.,800.),(Z,T)],Q2,outer,70000.,26000.)
     # Sleeve has variable section: replace uniform-section stiffness/stress
     # reference by local section results; reactions unchanged.
     forces=[(-65.,P),(0.,800.),(Z,T)]
     local=[]
     for x in sections:
-        cuts=sorted({x['z0'],x['z1'],*(q for q in (*J2_CENTRES,-65.,0.,Z) if x['z0']<q<x['z1'])})
-        M=max(sum(abs(unit_moment(q,y,*J2_CENTRES))*f for y,f in forces) for q in cuts)
+        cuts=sorted({x['z0'],x['z1'],*(q for q in (*j2_supports,-65.,0.,Z) if x['z0']<q<x['z1'])})
+        M=max(sum(abs(unit_moment(q,y,*j2_supports))*f for y,f in forces) for q in cuts)
         I=section_I(x)
         local.append(dict(name=x['name'],max_bending_MPa=M*x['ro']/I,full_torque_torsion_MPa=1000*Q2*x['ro']/(2*I),
             full_torque_twist_rad=1000*Q2*(x['z1']-x['z0'])/(26000*2*I)))
     def influence(x,j,at,kind):
         y=Z if j else x;f=coeff(x) if j else 1.
-        settle=f*compliance(sections,J2_CENTRES,y,Z,70000.)
+        settle=f*compliance(sections,j2_supports,y,Z,70000.)
         u=(compliance([a],support,x,at,200000.) if j else 0.)+(at-lower)/(Z-lower)*settle
         if kind=='J1':return u
-        v=f*compliance(sections,J2_CENTRES,y,at,70000.)
+        v=f*compliance(sections,j2_supports,y,at,70000.)
         return v if kind=='J2' else u-v
     def point(at,kind):
         return sum(abs(influence(x,j,at,kind))*f for x,f,j in load)
@@ -80,7 +80,7 @@ def evaluate(a,b,sections,lane,lower,inner,outer,P,F,Q1,Q2):
     # Piecewise cubic displacement in this ideal beam model. Bernstein hull
     # avoids root-finding/sign-switch issues; double precision not certified.
     for sec in sections:
-        cuts=sorted({sec['z0'],sec['z1'],*(q for q in (lane,lower,-90.,-65.,-36.75,0.,Z,Z-3.5,Z+3.5,25.) if sec['z0']<q<sec['z1'])})
+        cuts=sorted({sec['z0'],sec['z1'],*(q for q in (lane,lower,*j2_supports,-65.,0.,Z,Z-3.5,Z+3.5,25.) if sec['z0']<q<sec['z1'])})
         for u,v in zip(cuts,cuts[1:]):
             if Z-3.5<(u+v)/2<Z+3.5:continue
             upper=sum(f*bernstein_abs_upper(lambda q:influence(x,j,q,'relative'),u,v) for x,f,j in load)

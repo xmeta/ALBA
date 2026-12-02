@@ -31,8 +31,12 @@ class RelocationTests(unittest.TestCase):
                 self.assertEqual(s['attachment_below_target'],[y['pair'] for y in s['attachment_box_screens'] if y['relation']=='SEPARATION_REQUIRED' and y['lower_mm']<4.])
                 self.assertFalse(s['represented_screen_met'] and (s['drive_below_target'] or s['shaft_below_target'] or s['attachment_below_target']))
             self.assertEqual(x['both_J1_proxy_screens_met'],all(s['represented_screen_met'] for s in x['screens']))
+            sku,lane,_,_=x['stock_key']
+            self.assertEqual(x['both_J1_proxy_screens_met'],sku=='61808-2RS1' and (lane==-140. or (lane==-125. and x['j2_belt_length_reference_mm'] in (545,550))))
             if x['both_J1_proxy_screens_met']:eligible.append(x)
-        self.assertEqual(r['both_screen_met_count'],len(eligible))
+        self.assertEqual(r['both_screen_met_count'],len(eligible));self.assertEqual(len(eligible),112)
+        self.assertEqual(r['comparison_selection']['stock_key'],['61808-2RS1',-125.,7.,17.])
+        self.assertEqual((r['comparison_selection']['j2_belt_length_reference_mm'],r['comparison_selection']['j2_motor_azimuth_deg']),(545,-30.))
         if eligible:
             chosen=r['comparison_selection'];self.assertIn(chosen,eligible)
             self.assertEqual(chosen['rotating_stock_mass_kg'],min(x['rotating_stock_mass_kg'] for x in eligible))
@@ -47,6 +51,12 @@ class RelocationTests(unittest.TestCase):
             self.assertEqual(x['unchanged_moving_mass_kg'],p['total_allocated_mass_kg'])
             self.assertEqual(len(x['cycles']),72);self.assertEqual(len(x['stops']),192)
             self.assertEqual(x['resulting_extra_inertia_kgm2'],[v+j for v,j in zip(x['retained_extra_inertia_kgm2'],J)])
+            base={(z['payload_kg'],z['setting_kg'],tuple(z['pose']),tuple(z['ray'])):z['bounds'] for z in p['stops']}
+            self.assertEqual({(z['payload_kg'],z['setting_kg'],tuple(z['pose']),tuple(z['ray'])) for z in x['stops']},set(base))
+            for z in x['stops']:
+                h=z['bounds'];b=base[z['payload_kg'],z['setting_kg'],tuple(z['pose']),tuple(z['ray'])];acc=b['absolute_acceleration_box_rad_s2']
+                for i,N in enumerate((3.,2.5)):self.assertAlmostEqual(h['motor_torque_bound_Nm'][i]-b['motor_torque_bound_Nm'][i],J[i]*acc[i]/(N*.95))
+                self.assertAlmostEqual(h['stop_remote_bound_Nm']-b['stop_remote_bound_Nm'],J[1]*acc[1])
             self.assertIsNone(x['actual_dynamics'])
 
 if __name__=='__main__':unittest.main()

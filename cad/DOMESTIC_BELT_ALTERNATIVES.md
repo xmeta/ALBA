@@ -1069,3 +1069,30 @@ safety requirements and release gates are not tradeable objectives.
 Future design work should expand competing architectures and obtain
 comparable complete BOM/cost and performance evidence, rather than
 repeatedly optimizing toward a particular mass threshold.
+
+## Direct elbow drive output-demand reference (PR #91 follow-up)
+
+Compare the twelve G-reference compact-tip controls to relative-angle direct
+elbow drive package hypotheses, replacing only the belt, rim, web and two
+flange allocations. Retain existing support, rotor extension, attachments,
+carrier and services. Effective concentric rotor/stator annuli at outer
+radii 35/45 mm, 20 mm axial active length and illustrative 0.5 mm airgap;
+active package allocations 150/250/400 g, rotor mass fraction 0.25/0.5,
+20 g undimensioned interface allowance. These are demand sensitivities,
+not electromagnetic motor sizing or established fit. 12 controls and
+144 relative-drive concepts. Link-only model on both sides excludes all
+legacy base, drive extras and separate rotor inertia; the proposed rotor
+and stator allocation inertia is represented once in the respective links.
+
+Virtual work: q1=phi1, q2=phi2-phi1, so output torques (tau1+tau2,tau2)
+and velocities (omega1,omega2-omega1) preserve total instantaneous signed
+power. Same 72 normal out/return/dwell cycles and 192 stop boxes each;
+11,232 cycles and 29,952 stop reference conditions. Compute output peak/RMS,
+speed and sampled positive mechanical work, not electrical energy. Relative
+internal drag cancels at shoulder; stop triangles use full gravity and
+no balancer credit. No actual stop proof. Required motor torque per kg
+of allocated active package is a burden, not an achievable torque rating.
+Separate architecture-specific unweighted demand fronts, no mass cutoff.
+Full-system Pareto front remains unverified until actual motor, interfaces,
+fit/retention, brake, cooling, stiffness, cost, fatigue and other evidence
+are available. All physical gates OPEN. No operational authorization.

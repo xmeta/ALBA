@@ -6,8 +6,10 @@ import argparse
 import itertools
 import json
 import math
+import sys
 from pathlib import Path
 from envelope import ROOT,load_model
+sys.path.insert(0,str(ROOT/'optimization'))
 from evidence_contract import digest,_compare
 from transmission_evidence_ledger import read_json
 from coupled_support_lanes import unique_map

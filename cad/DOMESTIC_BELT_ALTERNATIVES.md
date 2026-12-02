@@ -960,3 +960,21 @@ additive-retained, 50% bearing-share hypothesis. Exact #85 bridge
 controls and fixed regression arithmetic. All actual strength, stress
 concentrations, fatigue, load-path, manufacturing cost, full revised
 interference and BOM remain OPEN. No physical release.
+
+## Evidence-linked mass and fore tip stock (PR #86 follow-up)
+
+Use the 80% local geometric retention selection for each of the twelve
+cross-roller parents. Compare unchanged allocations, indicative S5M/G/EX
+belt masses at nominal 25 mm × 700 mm together with the approximate
+18/16 mm tube listing mass scaled to 280 mm, and two dimensioned fore
+tip stock hypotheses with G reference mass. Preserve distribution shape
+for reference-only replacements; no belt family qualification. Replace
+only the old 35 g tip allocation with disjoint plate, integral pad
+remainder, stepped plugs and adhesive. Keep tool mass and x200 reference,
+50 g shoulder carrier and all unresolved harness/encoder allocations.
+Explicitly report remaining unresolved function rows and largest ten
+allocations. 72 conditional cases, 5184 cycles, 13824 stops, 360 shoulder
+references, additive-retained inertia and 50% bearing share. The actual
+tip attachment, fasteners, bond and strength, interference, actual belt
+SKU and measured mass, complete installed BOM/cost and all physical
+gates remain OPEN. No fabrication, purchase or motion approval.

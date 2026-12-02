@@ -45,6 +45,7 @@ class ShoulderOwnershipTests(unittest.TestCase):
             self.assertNotIn('J2_sleeve',by)
             lower=bearings['J1_lower_bearing']['catalogue_mass_kg'];nested=bearings['J1_nested_bearing']['catalogue_mass_kg']
             outer=sum(bearings[n]['catalogue_mass_kg'] for n in ('J2_lower_bearing','J2_upper_bearing'))
+            self.assertEqual((lower,nested,outer),(.017,.017,.220))
             expected={'J1':shaft+f*(lower+nested),'J2':sleeve+(1-f)*nested+f*outer,'base':seats+(1-f)*(lower+outer)}
             for owner,kg in expected.items():
                 self.assertAlmostEqual(x['owner_totals'][owner]['mass_kg'],kg)
@@ -55,6 +56,12 @@ class ShoulderOwnershipTests(unittest.TestCase):
                     self.assertAlmostEqual(v['mass_kg'],share*b['catalogue_mass_kg'])
                     self.assertAlmostEqual(v['polar_inertia_reference_kgm2'],share*b['catalogue_mass_kg']*b['ro']**2/1e6)
             self.assertAlmostEqual(x['represented_total_mass_kg'],stock['summary']['represented_mass_kg'])
+            fixed={0.:(.284432174291,.102921697289,.143062060092,6.239627898e-6,4.651183817e-5),
+                   .5:(.165932174291,.119921697289,.244562060092,1.006462790e-5,1.503093382e-4),
+                   1.:(.047432174291,.136921697289,.346062060092,1.388962790e-5,2.541068382e-4)}[f]
+            for o,kg in zip(('base','J1','J2'),fixed[:3]):self.assertAlmostEqual(x['owner_totals'][o]['mass_kg'],kg,places=10)
+            for o,I in zip(('J1','J2'),fixed[3:]):self.assertAlmostEqual(x['owner_totals'][o]['polar_inertia_reference_kgm2'],I,places=12)
+            self.assertAlmostEqual(x['represented_total_mass_kg'],.530415931672,places=10)
             self.assertFalse(x['actual_qualified'])
         inv=r['bearing_fraction_sensitivities'][1];self.assertEqual(r['task_bearing_fraction'],.5)
         parents={(x['architecture'],x['case_id'],x['design_id']):x for x in p['cases'] if x['design_id']!='control'}
@@ -92,6 +99,12 @@ class ShoulderOwnershipTests(unittest.TestCase):
             for d in x['shoulder_demands']:
                 P=d['primary_reaction_reference_N']
                 self.assertAlmostEqual(d['nested_transfer_triangle_N'],(26*P+176*F)/163)
+        for mode in modes:
+            group=[x for x in r['cases'] if x['reconciliation']['mode']==mode]
+            self.assertEqual(sum(v['model_sampled_peak_guard_at_min_bus'] for x in group for v in x['cycles']),1728)
+            self.assertEqual(sum(v['rated_torque_rms_reference_met'] for x in group for v in x['cycles']),1584)
+            self.assertEqual(sum(v['rated_torque_rms_reference_met'] for x in group for v in x['cycles'] if v['setting_kg']==v['payload_kg']),576)
+            self.assertEqual(sum(v['bounds']['sufficient_model_inequalities_met'] for x in group for v in x['stops']),4608)
         for bad in (True,-.5,.25,float('nan')):
             with self.assertRaises(ValueError):inventory(stock,bad)
 

@@ -1147,3 +1147,25 @@ The moving-plus-shoulder subtotal is not complete installed mass. Partial
 price Pareto profile does not change the mechanical front at equal prices;
 full cost front remains empty, no unknown cost imputed to zero. All physical
 gates OPEN; no purchase or operation authorization.
+
+## TCP compliance sensitivity (PR #94 follow-up)
+
+Static planar unit point-force strain-energy compliance of the represented
+upper and fore tube spans, excluding webs, shear/torsion, bridge and all
+attachment/support/drive interface deformation. Use explicit assumed
+70/140 GPa effective modulus, independent-tube versus ideal axial-coupling
+section hypotheses, and equal relative-joint rotational springs of
+1000/5000/10000 Nm/rad. Integrate axial and bending contributions over
+the tube spans and add J diag(1/K) J^T. Eleven relative angles from -150
+to +150 degrees, absolute first link horizontal. Largest eigenvalue gives
+worst in-plane unit-force compliance at each sample, scaled by a 5.15 kg
+point-load reference; no self-weight or actual tracking error. Not a
+continuous angle bound or proven stiffness range. Twelve shared hypothetical
+profiles (312 candidates each, 144 geometry calculations) plus a separate
+96-candidate cable-only profile with assumed full-strand stiffness, absolute
+coordinates, 5000 Nm/rad J1, 70 GPa and ideal coupled tubes. Do not compare
+its spring assumptions against the common profiles. Preserve all candidates
+and earlier fronts. No actual assembled stiffness or physical qualification.
+The SKF 61903 listing is now marked out of stock (independent PR #94 review:
+late May 2027 dispatch reference), previous indexed observation retained.
+All gates OPEN; no procurement or operation approval.

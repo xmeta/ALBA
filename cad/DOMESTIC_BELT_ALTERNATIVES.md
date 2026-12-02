@@ -906,3 +906,23 @@ and tasks. Local annular and box checks, intended join remains OPEN.
 No full updated interference proof, physical stiffness, actual joint
 strength, true rotor ownership, duty/thermal/stop validation, actual
 BOM or price; all physical gates OPEN.
+
+## Shoulder stock ownership and inertia reconciliation (PR #83 follow-up)
+
+Separate selected shoulder stock into base seats, J1 shaft and J2
+sleeve material sections, and four bearing catalogue mass allocations.
+Do not count the conservative full sleeve envelope as material again.
+Split bearing mass 0/50/100 percent to the inner ownership coordinate;
+the nested bearing outer share belongs to J2, other outer shares to
+base. Use envelope-radius polar reference for unknown bearing shares.
+For the 24 revised integrated cases, rerun three exclusive accounting
+hypotheses at 50 percent split: nominal reserve floor against explicit
+nonmotor pulley and shoulder inertia, additive shoulder inertia with
+legacy 50 g carrier retained, and same additive case with hypothetical
+carrier retirement. Motor rotor inertia remains separately reflected
+by the existing absolute-angle model. Report moving-link allocation,
+coaxial rotating mass and stationary mass separately, not a complete
+installed mass. Recompute 72 cases, 5184 cycles, 13824 stop conditions,
+360 shoulder reference demands. No claim of actual bearing split,
+carrier substitution, measured inertia, fit, strength or qualification.
+Full revised geometry, ownership evidence and BOM/cost remain OPEN.

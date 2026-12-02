@@ -131,8 +131,8 @@ def tasks(alt,chord,trim):
             stops.append(dict(payload_kg=payload,setting_kg=setting,pose=list(pose),ray=list(ray),bounds=b,
                 root_load=root_load(alt,payload,b['absolute_speed_box_rad_s'],b['absolute_acceleration_box_rad_s2'])))
     loads=normal+[v['root_load'] for v in stops]
-    # Existing root_load includes old x51/34mm diagnostic; replace it rather
-    # than silently using that diagnostic for the revised joint.
+    # Preserve the legacy x51/34mm diagnostic for control compatibility.
+    # The revised force below uses the selected cut/spacing; do not use the legacy field for revised geometry.
     for v in loads:
         F=v['planar_moving_mass_force_triangle_N'];Q=v['gross_whole_assembly_moment_about_shoulder_triangle_Nm']
         N=F/2+(Q+trim/1000*F)*1000/(2*chord)
@@ -142,8 +142,9 @@ def tasks(alt,chord,trim):
 def report(m,root,post,coupled,light,cross,insert,low,e,leads):
     if post['coupled_parent_sha256']!=digest(coupled) or coupled['root_sha256']!=digest(root) or cross['lightweight_parent_sha256']!=digest(light):raise ValueError('parent lineage')
     focus=unique_map([r for r in root['cases'] if r['variant']=='combined'],lambda r:(r['architecture'],r['case_id']),8)
-    src={('paired',x['parent_case_id']):x for x in light['cases'] if x['variant']=='pockets_shaft'}
-    src.update({('cross',x['case_id']):x for x in cross['cases']})
+    paired=[x for x in light['cases'] if x['variant']=='pockets_shaft']
+    src={('paired',k):v for k,v in unique_map(paired,lambda x:x['parent_case_id'],len(paired)).items()}
+    src.update({('cross',k):v for k,v in unique_map(cross['cases'],lambda x:x['case_id'],12).items()})
     ins=unique_map(insert['cases'],lambda x:x['case_id'],96);ls=unique_map(low['cases'],lambda x:x['case_id'],12)
     stocks=unique_map(coupled['stocks'],lambda x:tuple(x['stock_key']),72)
     stock=stocks[STOCK];pmap=unique_map(post['layouts'],lambda x:(tuple(x['stock_key']),x['spar_offset_mm'],x['trim_mm'],x['post_start_mm'],x['fore_z_mm']),384)

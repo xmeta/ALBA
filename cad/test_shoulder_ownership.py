@@ -3,9 +3,25 @@ import unittest
 from itertools import product
 from envelope import ROOT,load_model
 from transmission_evidence_ledger import read_json
-from shoulder_ownership import inventory
+from shoulder_ownership import inventory,reconcile
+from mass_budget import ledger
 
 class ShoulderOwnershipTests(unittest.TestCase):
+    def test_legacy_carrier_schema(self):
+        m=load_model(ROOT/'config/nominal.toml')
+        rows=[x for x in ledger(m) if x['owner'] in ('upper','fore')]
+        inv={'owner_totals':{o:{'mass_kg':0.,'polar_inertia_reference_kgm2':0.} for o in ('base','J1','J2')}}
+        carrier=next(x for x in rows if x['name']=='upper shoulder carrier and bearings')
+        self.assertIs(type(carrier['x_m']),int)
+        self.assertEqual(carrier['x_m'],0)
+        _,retained=reconcile(m,{'mass_ledger':rows},inv,'reserve_floor')
+        _,retired=reconcile(m,{'mass_ledger':rows},inv,'additive_retired_carrier')
+        self.assertAlmostEqual(retained['moving_link_allocation_kg']-retired['moving_link_allocation_kg'],.05)
+        for bad in (0.,False,1):
+            changed=[dict(x,x_m=bad) if x is carrier else x for x in rows]
+            with self.subTest(bad=bad),self.assertRaises(ValueError):
+                reconcile(m,{'mass_ledger':changed},inv,'reserve_floor')
+
     def test_report(self):
         r=read_json(ROOT/'results/cad_shoulder_ownership.json')
         p=read_json(ROOT/'results/cad_integrated_link_allocations.json')

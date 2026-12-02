@@ -73,7 +73,7 @@ def report(m,parent,axial):
                     p=next(x for x in old[k,fore]['screens'] if x['candidate_id']==g['candidate_id'])
                     _compare(drive,p['drive'],'drive control');_compare(shaft,p['shaft'],'shaft control')
                     _compare(groups,p['clearance_groups'],'limiting group control');_compare(met,p['represented_screen_met'],'screen control')
-                screens.append(dict(candidate_id=g['candidate_id'],drive=drive,shaft=shaft,clearance_groups=groups,
+                screens.append(dict(candidate_id=g['candidate_id'],geometry=geom,drive=drive,shaft=shaft,clearance_groups=groups,
                     minimum_external_gap_mm=gap,J1_local_gap_mm=j1,J2_local_gap_mm=j2,represented_screen_met=met))
             gap=min(x['minimum_external_gap_mm'] for x in screens)
             j2=min(x['J2_local_gap_mm'] for x in screens)

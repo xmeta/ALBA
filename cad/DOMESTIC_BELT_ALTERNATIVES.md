@@ -839,3 +839,19 @@ not manufacturing tolerances. Parent moving loads frozen; translated
 fore proxy is not an integrated assembly. No updated moving load,
 full dynamics, housing, fit, fatigue, retention, cost or release.
 Recomputed shaft/sleeve polar inertia is stock-only. Physical gates OPEN.
+
+## Upper chord clearance sensitivity (PR #79 follow-up)
+
+Retain 32 parent stocks with shifted J1 support (26/32 mm), both
+J1 lanes, 61908 -92/-94 supports and four bore combinations.
+Evaluate symmetric upper tube centre offsets 17/16.5/16/15.5 mm,
+fore proxy z31.5/32/32.5 mm, fixed J2 545 mm/-90 deg and both J1
+centres: 384 layouts and 768 screens. Compare unchanged offset
+controls to parent. Preserve failed cases and separate J2 local
+clearance. Report conditional nondominated fronts restricted to
+both reference ratios >2 and per-debit proxy passes (0/.1/.5/1 mm).
+The symmetric 20/18 mm tube ideal EI at assumed 100 GPa includes
+parallel-axis terms; it is not the assembled stiffness. Parent
+stock, moving load and root/distal interfaces are frozen; a changed
+chord needs actual interface redesign, geometry/load recalculation,
+materials, fatigue, retention, full BOM and cost. No physical release.

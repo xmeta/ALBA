@@ -55,14 +55,16 @@
       "package_qty": 1,
       "price_JPY": 1318,
       "url": "https://www.monotaro.com/p/2896/6755/",
-      "status": "UNKNOWN",
-      "source_kind": "indexed_product_page",
+      "status": "OUT_OF_STOCK_LISTED",
+      "source_kind": "product_page",
       "dimensions_mm": [
         17,
         30,
         7
       ],
-      "note": "Indexed listing; crawl about five months old, no checkout or stock confirmation."
+      "note": "Independent PR #94 review on 2026-12-02 directly retrieved the listing: out of stock, sequential dispatch planned from late May 2027. Price unchanged; no checkout or stock guarantee.",
+      "dispatch_reference": "2027-05-late",
+      "review_reference": "https://github.com/xmeta/ALBA/pull/94"
     },
     {
       "id": "61908-bildy",
@@ -147,5 +149,26 @@
   ],
   "actual_quotes": null,
   "raw_source_hashes": null,
-  "retrieval_timestamp_utc": null
+  "retrieval_timestamp_utc": null,
+  "observation_history": [
+    {
+      "id": "61903-monotaro",
+      "sku": "61903-2RS1",
+      "manufacturer": "SKF",
+      "seller": "MonotaRO",
+      "seller_item": "28966755",
+      "package_qty": 1,
+      "price_JPY": 1318,
+      "url": "https://www.monotaro.com/p/2896/6755/",
+      "status": "UNKNOWN",
+      "source_kind": "indexed_product_page",
+      "dimensions_mm": [
+        17,
+        30,
+        7
+      ],
+      "note": "Indexed listing; crawl about five months old, no checkout or stock confirmation.",
+      "observed_date": "2026-12-02"
+    }
+  ]
 }

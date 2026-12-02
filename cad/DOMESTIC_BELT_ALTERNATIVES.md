@@ -1169,3 +1169,45 @@ and earlier fronts. No actual assembled stiffness or physical qualification.
 The SKF 61903 listing is now marked out of stock (independent PR #94 review:
 late May 2027 dispatch reference), previous indexed observation retained.
 All gates OPEN; no procurement or operation approval.
+
+## Manufacturer motor reference and actual kit mass sensitivity (PR #95 follow-up)
+
+Nine manufacturer observations (CubeMars and TQ-RoboDrive, 2026-12-02) are
+recorded in bom/motor_catalogue_observations.json with source URLs, variant,
+48 V reference, mass, dimensions, rated/peak torque, distinct rated/no-load
+speed fields, known rotor inertia/mass split and USD listing where available.
+No USD-to-JPY or landed cost inference. For TQ 85 mm page speed is not
+identified as a loaded rated speed; leave both rated and no-load null.
+The ILM115x50 datasheet (p1 and p3) distinguishes theoretical no-load 620 rpm,
+9.51 Nm rated and 31.4 Nm peak at 20% torque-current deviation; p3 curve is
+at 22 C. Drawing sheet 1 has 115 mm stator OD, 74 mm rotor ID and variant-
+dependent axial dimensions. Do not infer 40 V torque-speed performance.
+
+Compare each of 144 prior direct drive package hypotheses against all nine
+motor observations (1296 comparisons), keeping their output demand fixed.
+Report differences in kit mass vs proxy active mass, outer diameter, and
+axial reference vs proxy active length, not mount compatibility. Only the
+2.18 kg ILM115x50 has published peak torque above all previous sampled elbow
+peaks and stop torque triangle references, without implying an installed
+capacity or suitability. Smaller products remain available for investigation
+as geared or different kinematic architectures. Scalar reduction references
+max(1,Qpeak/(eta*Tpeak),Qrms/(eta*Trated)), plus stop-triangle term, at assumed
+eta=.85/.95. Separately report rated-speed ratio and no-load-speed ratio when
+known. They are not a feasible interval or a chosen reduction; no gear mass,
+reflected inertia, thermal, gearbox capacity, efficiency map or control model.
+
+For the three RO variants with listed component masses and rotor inertia,
+replace the same five belt/output rows as PR #92. Use catalogue rotor inertia
+once in the fore link, stator and interfaces as disk inertia hypotheses and
+20g undimensioned mount allowance. RO100 Standard total 710g differs from
+324+356g listed components by 30g: preserve both residual ownership endpoints.
+12 parents x (RO80 Lite, RO100 Lite, RO100 Standard upper/fore residual) =48
+recomputed cases, 3456 sampled cycles, 9216 stop reference boxes. Use actual
+kit mass only as represented component reference; retain all other unknown
+parts. Separate RO scalar demand utilization/mass front, not a feasibility
+front. No direct-drive clearance, capacity, complete cost, actual thermal or
+stop evidence. Retain all original 312 candidates and previous fronts. No
+550g cutoff or hardware authority. All physical gates OPEN.
+
+#95 independent TCP extrema added as numerical regression; procurement
+observation history now appears in generated report as well as source.

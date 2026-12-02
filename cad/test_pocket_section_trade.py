@@ -61,6 +61,7 @@ class PocketTradeTests(unittest.TestCase):
                     self.assertAlmostEqual(g['removed_mass_kg'],max(z['geometry']['removed_mass_kg'] for z in opts.values() if z['geometry']['passes_floor'][i-1]),places=12)
                 self.assertEqual(len(v['cycles']),72);self.assertEqual(len(v['stops']),192);self.assertEqual(len(v['shoulder_demands']),5)
                 self.assertEqual(v['normal_peak_all'],all(q['model_sampled_peak_guard_at_min_bus'] for q in v['cycles']))
+                self.assertEqual(v['matched_normal_rms_all'],all(q['rated_torque_rms_reference_met'] for q in v['cycles'] if q['setting_kg']==q['payload_kg']))
                 self.assertEqual(v['stop_model_all'],all(q['bounds']['sufficient_model_inequalities_met'] for q in v['stops']))
                 self.assertFalse(v['actual_qualified'])
                 self.assertAlmostEqual(v['target_gap_kg'],v['reconciliation']['moving_link_allocation_kg']-.55)
@@ -68,6 +69,16 @@ class PocketTradeTests(unittest.TestCase):
                 if not i:
                     baseline=old[*key,'control']
                     for field in ('cycles','stops','normal_root_loads','shoulder_demands'):self.assertEqual(v[field],baseline[field])
+        for i,ref in enumerate(((0.,0.,0.),(3.811546976e-6,2.868722546e-4,4.186165898e-6),(1.860951408e-6,1.408070294e-4,3.097493318e-6),(1.860951408e-6,1.408070294e-4,2.031017450e-6),(0.,0.,9.791850136e-7))):
+            group=[x['selected'][i] for x in r['cases']]
+            for v in group:
+                for name,I in zip(('shoulder_bridge','upper_bridge','fore_bridge'),ref):
+                    rr=[q for q in v['geometry']['removed_rows'] if q['parent']==name]
+                    self.assertAlmostEqual(sum(q['I_com_kgm2']+q['mass_kg']*(q['x_m']**2+q['y_m']**2) for q in rr),I,places=12)
+            self.assertEqual(sum(q['model_sampled_peak_guard_at_min_bus'] for x in group for q in x['cycles']),864)
+            self.assertEqual(sum(q['rated_torque_rms_reference_met'] for x in group for q in x['cycles']),792)
+            self.assertEqual(sum(q['rated_torque_rms_reference_met'] for x in group for q in x['cycles'] if q['setting_kg']==q['payload_kg']),288)
+            self.assertEqual(sum(q['bounds']['sufficient_model_inequalities_met'] for x in group for q in x['stops']),2304)
         sample=next(iter(parents.values()))
         for bad in ((True,0,0),(2,0,0),(0,16,0),(0,0,24),(0,0)):
             with self.assertRaises(ValueError):transform(sample,bad)

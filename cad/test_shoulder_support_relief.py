@@ -95,15 +95,18 @@ class ReliefTests(unittest.TestCase):
         self.assertEqual(r['partial_front_count'],8)
         self.assertEqual({(tuple(x['stock_key']),x['belt_length_mm'],x['motor_azimuth_deg']) for x in r['layouts'] if x['represented_partial_front']},
             {((sku,z,ri,b),545,-90.) for (sku,z),ri,b in product((('61808-2RS1',-90.),('61908-2RS1',-92.)),(6.,7.),(15.,17.))})
-        self.assertEqual(r['expanded_partial_front_count'],sum(x['expanded_partial_front'] for x in r['layouts']))
+        self.assertEqual(r['expanded_partial_front_count'],12)
+        self.assertEqual({(tuple(x['stock_key']),x['belt_length_mm'],x['motor_azimuth_deg']) for x in r['layouts'] if x['expanded_partial_front']},
+            {((sku,z,ri,b),545,-90.) for (sku,z),ri,b in product((('61808-2RS1',-90.),('61908-2RS1',-92.),('61908-2RS1',-94.)),(6.,7.),(15.,17.))})
         self.assertEqual([v['debit_mm'] for v in r['clearance_debit_population']],[0.,.02,.1,.5])
         counts=[v['passing_layout_count'] for v in r['clearance_debit_population']]
         self.assertEqual(counts,[sum(x['clearance_debit_sensitivity'][i]['represented_screen_met'] for x in r['layouts']) for i in range(4)])
-        self.assertEqual(counts[0],96)
+        self.assertEqual(counts,[96,0,0,0])
         self.assertEqual(counts,sorted(counts,reverse=True))
         sensitivity=r['j1_reaction_sensitivity']
         rows=sensitivity['rows'];offsets=(24.,26.,28.,30.,32.)
         self.assertEqual(len(rows),200)
+        self.assertEqual([sum(x['J1_C0_reference_ratio']>t for x in rows) for t in (1,2,3)],[200,192,120])
         self.assertEqual({(x['offset_mm'],x['architecture'],x['case_id'],x['primary_reference_N']) for x in rows},
             {(o,*p,P) for o in offsets for p in parents for P in (300.,600.,900.,1200.,1500.)})
         for x in rows:
@@ -118,7 +121,9 @@ class ReliefTests(unittest.TestCase):
             self.assertAlmostEqual(x['J1_C0_reference_ratio'],2550/max(a,b))
             self.assertIsNone(x['actual_geometry_met']);self.assertFalse(x['actual_qualified'])
         self.assertEqual([s['offset_mm'] for s in sensitivity['summaries']],list(offsets))
-        for s in sensitivity['summaries']:
+        for s,ratio,transfer in zip(sensitivity['summaries'],(1.985014916,2.009673487,2.034332057,2.058990627,2.083649198),(333.725638,349.286005,364.469151,379.288629,393.757350)):
+            self.assertAlmostEqual(s['min_J1_C0_reference_ratio'],ratio,places=7)
+            self.assertAlmostEqual(s['max_nested_transfer_triangle_N'],transfer,places=5)
             high=[x for x in rows if x['offset_mm']==s['offset_mm'] and x['primary_reference_N']==1500.]
             self.assertEqual(s['min_J1_C0_reference_ratio'],min(x['J1_C0_reference_ratio'] for x in high))
             self.assertEqual(s['max_nested_transfer_triangle_N'],max(x['nested_transfer_triangle_N'] for x in high))

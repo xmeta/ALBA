@@ -67,7 +67,20 @@ class TopologyMassBudgetTests(unittest.TestCase):
                 self.assertFalse(b['actual_qualified'])
                 if s=='service_integration':self.assertTrue(b['zero_replacement_still_exceeds_target'])
         self.assertEqual(len(r['scope_summary']),21)
+        fixed={
+            'remote_transmission_only':(-54.785013,-8.829724,72),
+            'integrated_elbow_drive_support':(56.714365,80.493705,0),
+            'integrated_elbow_module':(229.685580,245.515430,0),
+            'shoulder_attachment_carrier':(-104.091911,-53.543191,72),
+            'service_integration':(-175.799577,-119.776977,72),
+            'elbow_module_and_services':(304.685580,320.515430,0),
+            'elbow_module_shoulder_and_services':(450.908829,462.233634,0),
+        }
         for s in r['scope_summary']:
+            lo,hi,n=fixed[s['scope']];reserve=s['unallocated_mass_reserve_kg']
+            self.assertAlmostEqual(s['min_signed_budget_kg'],lo/1000-reserve,places=8)
+            self.assertAlmostEqual(s['max_signed_budget_kg'],hi/1000-reserve,places=8)
+            self.assertEqual(s['impossible_even_zero_replacement_count'],n)
             rr=[(x,b) for x in r['cases'] for b in x['scope_budgets'] if b['scope']==s['scope'] and b['unallocated_mass_reserve_kg']==s['unallocated_mass_reserve_kg']]
             self.assertEqual(len(rr),72);self.assertEqual(s['case_count'],72)
             self.assertEqual(s['impossible_even_zero_replacement_count'],sum(b['zero_replacement_still_exceeds_target'] for x,b in rr))

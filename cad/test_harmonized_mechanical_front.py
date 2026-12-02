@@ -95,6 +95,17 @@ class HarmonizedMechanicalFrontTests(unittest.TestCase):
             self.assertEqual(z['max_matched_net_mechanical_power_W'],max(q['peak_net_mechanical_power_W'] for q in matched))
             self.assertEqual(z['max_stop_moving_force_triangle_N'],max(q['moving_force_triangle_N'] for q in stops))
             self.assertEqual(z['max_stop_whole_moment_triangle_Nm'],max(q['whole_moment_triangle_Nm'] for q in stops))
+        fixed={
+            'belt':((.744776976810,.800799577300),(10.469838676815,10.553955110960),(45.793619035203,46.372844426552),(100.888226197905,101.653518594439),(40.722869503495,40.905687679622)),
+            'cable':((.661608167673,.781689564369),(10.391364914573,10.502071906299),(45.203402050820,46.036262348183),(99.803876833202,101.343765611447),(40.535314441594,40.799917594966)),
+            'direct':((.751771164867,1.039865474320),(10.529486399399,10.943825570701),(46.198163848955,49.137841109483),(101.100606135319,105.143844238488),(40.848658526507,41.772737248112)),
+        }
+        for kind,expected in fixed.items():
+            group=[x for x in r['candidates'] if x['kind']==kind]
+            for field,(lo,hi) in zip(obj,expected):
+                values=[x['metrics'][field] for x in group]
+                self.assertAlmostEqual(min(values),lo,places=7)
+                self.assertAlmostEqual(max(values),hi,places=7)
         self.assertEqual([(g['profile']['id'],g['ranking']['candidate_count'],g['ranking']['eligible_count']) for g in r['profiles']],
             [('harmonized_link_only',312,312),('belt_link_only',72,72),('cable_link_only',96,96),('direct_link_only',144,144),('complete_system_evidence',312,0)])
         for g in r['profiles'][:-1]:

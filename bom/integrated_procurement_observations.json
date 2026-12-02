@@ -1,0 +1,151 @@
+{
+  "schema": "alba-integrated-procurement-observations-v1",
+  "observed_date": "2026-12-02",
+  "basis": {
+    "region": "JP",
+    "currency": "JPY",
+    "tax": "included",
+    "shipping": "excluded_unknown",
+    "lot_robots": 1,
+    "price_kind": "public_listing_reference_not_quote"
+  },
+  "observations": [
+    {
+      "id": "re2008-monotaro",
+      "sku": "RE2008UUC0",
+      "manufacturer": "THK",
+      "seller": "MonotaRO",
+      "seller_item": "75110926",
+      "package_qty": 1,
+      "price_JPY": 10998,
+      "url": "https://www.monotaro.com/p/7511/0926/",
+      "status": "DELIVERY_RESTRICTED",
+      "source_kind": "product_page",
+      "dimensions_mm": [
+        20,
+        36,
+        8
+      ],
+      "note": "Page lists 27-day dispatch and no private residence delivery; checkout/availability unknown. Generic RE2008 model suffix not approved."
+    },
+    {
+      "id": "re2508-monotaro",
+      "sku": "RE2508UUC0",
+      "manufacturer": "THK",
+      "seller": "MonotaRO",
+      "seller_item": "75110953",
+      "package_qty": 1,
+      "price_JPY": 10998,
+      "url": "https://www.monotaro.com/p/7511/0953/",
+      "status": "DELIVERY_RESTRICTED",
+      "source_kind": "product_page",
+      "dimensions_mm": [
+        25,
+        41,
+        8
+      ],
+      "note": "Page lists 16-day dispatch and no private residence delivery; checkout/availability unknown. Generic RE2508 model suffix not approved."
+    },
+    {
+      "id": "61903-monotaro",
+      "sku": "61903-2RS1",
+      "manufacturer": "SKF",
+      "seller": "MonotaRO",
+      "seller_item": "28966755",
+      "package_qty": 1,
+      "price_JPY": 1318,
+      "url": "https://www.monotaro.com/p/2896/6755/",
+      "status": "UNKNOWN",
+      "source_kind": "indexed_product_page",
+      "dimensions_mm": [
+        17,
+        30,
+        7
+      ],
+      "note": "Indexed listing; crawl about five months old, no checkout or stock confirmation."
+    },
+    {
+      "id": "61908-bildy",
+      "sku": "61908-2RS1",
+      "manufacturer": "SKF",
+      "seller": "Bildy",
+      "seller_item": "297263-63",
+      "package_qty": 1,
+      "price_JPY": 6182,
+      "url": "https://www.bildy.jp/machine_tools/ball_bearings-model-6210-2rs1/297263-79",
+      "status": "UNKNOWN",
+      "source_kind": "indexed_variant_table",
+      "dimensions_mm": [
+        40,
+        62,
+        12
+      ],
+      "note": "Variant table identifies SKU and price, title is another SKU; direct open failed; indexed crawl last week; no checkout."
+    },
+    {
+      "id": "upper-tube-rc",
+      "sku": "CPFT2018RC",
+      "manufacturer": null,
+      "seller": "RC E-tech",
+      "seller_item": "CPFT2018RC",
+      "package_qty": 1,
+      "price_JPY": 3883,
+      "url": "https://rc-e-tech.co.jp/eccube/html/products/detail.php?product_id=6318",
+      "status": "OUT_OF_STOCK_LISTED",
+      "source_kind": "product_page",
+      "dimensions_mm": [
+        20,
+        18,
+        1000
+      ],
+      "approx_mass_g": 91.2,
+      "note": "Page explicitly states out of stock; laminate/allowables and exact tolerance unknown."
+    },
+    {
+      "id": "fore-tube-rc",
+      "sku": "CPFT1816RC",
+      "manufacturer": null,
+      "seller": "RC E-tech",
+      "seller_item": "CPFT1816RC",
+      "package_qty": 1,
+      "price_JPY": 3366,
+      "url": "https://rc-e-tech.co.jp/eccube/html/products/detail.php?product_id=7955",
+      "status": "UNKNOWN",
+      "source_kind": "product_page",
+      "dimensions_mm": [
+        18,
+        16,
+        1000
+      ],
+      "approx_mass_g": 81.6,
+      "note": "Cart control displayed, actual stock/checkout unknown; laminate/allowables and tolerance unknown."
+    }
+  ],
+  "alternatives": [
+    {
+      "sku": "61908-2RS1",
+      "seller": "ASKUL",
+      "seller_item": "388-7903",
+      "package_qty": 1,
+      "price_JPY": 5332,
+      "url": "https://www.askul.co.jp/lksearch/?page=3&searchWord=%EF%BC%92%EF%BC%B2%EF%BC%B3+%E3%83%99%E3%82%A2%E3%83%AA%E3%83%B3%E3%82%B0",
+      "source_kind": "indexed_variant_table",
+      "status": "UNKNOWN",
+      "note": "Indexed listing, not independently opened; excluded from fixed primary arithmetic."
+    },
+    {
+      "sku": "61908-2RS1",
+      "seller": "Kaunet",
+      "seller_item": "A0MY-0052",
+      "package_qty": 1,
+      "price_JPY": 18700,
+      "url": "https://www.kaunet.com/kaunet/goods/A0MY0052/",
+      "source_kind": "product_page",
+      "status": "UNAVAILABLE_LISTED",
+      "note": "Page explicitly states unavailable; excluded from arithmetic."
+    }
+  ],
+  "actual_quotes": null,
+  "raw_source_hashes": null,
+  "retrieval_timestamp_utc": null
+}

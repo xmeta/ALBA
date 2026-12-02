@@ -1122,3 +1122,28 @@ fronts and every candidate, including dominated and missing-objective cases.
 The complete evidence profile requires actual installed mass, cost, stiffness,
 TCP error, energy and thermal evidence; all unknowns remain null. No mass
 cutoff, weighted score, or hardware approval. All physical gates OPEN.
+
+## Integrated procurement evidence (PR #93 follow-up)
+
+Dated Japanese retail observations in bom/integrated_procurement_observations.json:
+RE2008UUC0/RE2508UUC0 10,998 JPY each (MonotaRO product pages, private
+residence delivery restricted), SKF 61903-2RS1 1,318 JPY (older indexed
+MonotaRO listing), 61908-2RS1 6,182 JPY (Bildy indexed variant, direct page
+not accessible), CPFT2018RC 3,883 JPY (out of stock listed) and CPFT1816RC
+3,366 JPY (RC E-tech product pages). All tax included, shipping unverified,
+no checkout or quote. Alternative listings are stored separately, including
+unavailable Kaunet and indexed ASKUL; not silently substituted. Generic
+bearing suffix/actual fits and tube laminate properties remain unverified.
+
+For each of 312 candidates identify one elbow ring (two mass allocation
+halves, one purchase), two inner and two outer shoulder bearings, and one
+1 m tube blank per link (two cuts, illustrative 3 mm kerf allowance per cut).
+Five purchase roles, 1,560 candidate lines. Fixed partial listing subtotal
+33,247 JPY, identical for both RE sizes at these observed prices. Preserve
+all unpriced moving rows and missing assembly/drive/base/guard/cost functions.
+Separate represented shoulder stock from moving allocations; no double-counting
+bearing halves, no claim that the retained carrier allocation is resolved.
+The moving-plus-shoulder subtotal is not complete installed mass. Partial
+price Pareto profile does not change the mechanical front at equal prices;
+full cost front remains empty, no unknown cost imputed to zero. All physical
+gates OPEN; no purchase or operation authorization.

@@ -40,7 +40,7 @@ def observations(src):
 def line(obs,sku,qty,role,identities,cut_mm=None):
     o=obs[sku]
     if type(qty) is not int or qty<=0:raise ValueError('quantity')
-    n=math.ceil(qty/o['package_qty'])
+    n=(qty+o['package_qty']-1)//o['package_qty']
     return dict(role=role,sku=sku,quantity_required=qty,package_qty=o['package_qty'],packages=n,
         package_price_JPY=o['price_JPY'],purchase_reference_JPY=n*o['price_JPY'],
         observation_id=o['id'],availability=o['status'],represented_ids=identities,
@@ -106,7 +106,7 @@ def report(front,belt,cable,direct,integrated,coupled,price):
         'Same five common purchase line roles for every candidate; excludes all other costs. Not a total cost front.',rank_rows)
     return dict(study_version='alba-integrated-procurement-v1',front_sha256=digest(front),price_sha256=digest(price),coupled_sha256=digest(coupled),
         basis=price['basis'],observed_date=price['observed_date'],observations=price['observations'],
-        alternative_observations=price['alternatives'],candidate_count=len(out),purchase_line_count=sum(len(x['purchase_lines']) for x in out),
+        alternative_observations=price['alternatives'],observation_history=price['observation_history'],candidate_count=len(out),purchase_line_count=sum(len(x['purchase_lines']) for x in out),
         cases=out,partial_profile=profile,full_cost_front_ids=[],actual_qualified_ids=[],hardware_motion_authorized=False,physical_gates='OPEN',
         limitations=['Listing arithmetic only; not quotes or procurement-ready BOM. Upper tube listed out of stock, restricted bearing delivery, older or indexed observations. Generic cross bearing suffix and laminate suitability remain OPEN.',
             'Full blank purchases, no prorating offcuts or per-ring half mass pricing. Shoulder stock shown separately from moving allocations; potential legacy carrier duplication and other missing base parts remain unresolved. Represented subtotal is not installed system mass.',

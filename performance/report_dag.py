@@ -20,7 +20,7 @@ SCHEMA='alba-report-dag-v1'
 def path_value(p):
     if type(p) is not str or not p or '\\' in p or '\0' in p:raise ValueError('invalid repository path')
     q=PurePosixPath(p)
-    if q.is_absolute() or str(q)!=p or any(x in ('.','..') for x in q.parts):raise ValueError('invalid repository path')
+    if q.is_absolute() or not q.parts or str(q)!=p or any(x in ('.','..') for x in q.parts):raise ValueError('invalid repository path')
     return p
 
 def day(value):

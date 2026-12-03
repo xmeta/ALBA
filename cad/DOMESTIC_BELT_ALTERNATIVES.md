@@ -1497,3 +1497,49 @@ Next resolve the positive load path and housing anchorage, including
 monolithic/keyed alternatives to the friction-only face hypothesis,
 and actual ring/seal seat geometry, preload/thermal expansion, coupling,
 verified mass ownership, assembled stiffness/TCP and full cost.
+
+## Continuous-material output stock alternative (PR #103 follow-up)
+
+Pin the independent supported allocation extrema and scalar counts for
+both effective bearing spin hypotheses. Retain all upstream fronts.
+
+Investigate elimination of the two nominal annular face connections and
+the wheel/extension bore interface by treating the existing output
+stock volumes as one continuous material. Five disjoint allocation
+rows: rotor_extension, additional_fore_adapter_extension, fore_bridge
+(with existing pocket subtraction), positive_fore_extension, and
+spur_wheel_blank. Preserve their geometry and centroids; substitute
+density and centroidal inertia consistently. Terminal, bridge and
+positive extension nominal face areas remain pi(ro²-ri²); wheel and
+extension share nominal cylindrical surface 2*pi*ro*b. No material
+overlap addition, no assumed friction preload. Existing bearing seat,
+retention, pad/tube and other joints remain unresolved. This is not a
+CAD solid union or a manufacturable one-piece gear specification.
+
+Two assumed homogeneous material scenarios: steel (7850 kg/m³,
+E210 GPa, nu=.30) and aluminum (2810 kg/m³, E70 GPa, nu=.33).
+432 output geometries x 2 materials = 864 cases. Recompute 165888
+canonical stop boxes with changed fore mass/COM/I, record transmitted
+torque maximum and witness. Use the gap22 offset allocation as a
+reference; distal planar load independent of upper-only support stock.
+Link all eight supported allocation sensitivities per output/material
+(6912 references) with arithmetic mass substitution; no supported
+full dynamics or common-system rerank from these partial results.
+
+Nominal full transverse mesh force at wheel center and transmitted
+torsion are applied to tube sections at terminal start and bridge far
+face for illustrative bending/torsion/von Mises diagnostics, not actual
+stress bounds (no bearing or bridge load sharing, concentration,
+out-of-plane dynamics, actual material grade or fatigue). Series pure
+torsion of terminal and extension tube lengths only gives GJ/L;
+bridge and wheel compliance omitted. Mixed elastic Hertz line-contact
+reference uses the steel pinion and assumed output material constants,
+not real tooth wear or strength. Aluminum gear feasibility is OPEN.
+Separate six-objective fronts for each material; lower Hertz pressure
+alone is not a material-selection criterion.
+
+Independent mass moments, section arithmetic, canonical stop maxima,
+all links and dominance regression. No actual machining, heat treatment,
+fillets, tool access, bearing seat or mount validation, assembled stiffness,
+complete cost or physical qualification. Preserve all candidates; no
+fixed mass cutoff or hardware release. All physical gates OPEN.

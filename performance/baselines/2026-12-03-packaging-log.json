@@ -1,0 +1,1853 @@
+{
+  "schema": "alba-ci-historical-log-baseline-v1",
+  "method": "Observed UTC log timestamps, exact nanosecond subtraction before conversion to seconds. Step-start to next step-start includes runner overhead; final successful step interval unavailable. Log span includes setup and teardown; not billable duration. Last cancelled command ends at explicit cancellation marker, truncated. No controlled same-host repetitions or CPU/RSS measurements in these logs.",
+  "reports": [
+    {
+      "head": "f01ac92568cf43fa8796794167a7efbf7d0e2a88",
+      "run": 47024837577,
+      "job": 143975094830,
+      "status": "cancelled",
+      "log_start": "2026-12-03T03:04:57.2769116Z",
+      "log_end": "2026-12-03T03:24:58.5606964Z",
+      "log_span_seconds": 1201.2837848,
+      "runner_image": "ubuntu-26.04",
+      "runner_image_version": "20261129.15.1",
+      "python_version": "3.11.18",
+      "cpu_model": null,
+      "logical_cpus": null,
+      "cpu_seconds": null,
+      "peak_rss_kib": null,
+      "cache_state": null,
+      "artifact_log_lines": [],
+      "steps": [
+        {
+          "name": "actions/checkout@v4",
+          "started_at": "2026-12-03T03:04:58.1904143Z",
+          "elapsed_to_next_step_seconds": 0.7518389,
+          "interrupted": false
+        },
+        {
+          "name": "actions/setup-python@v5",
+          "started_at": "2026-12-03T03:04:58.9422532Z",
+          "elapsed_to_next_step_seconds": 0.1714173,
+          "interrupted": false
+        },
+        {
+          "name": "python -m compileall -q cad optimization simulation",
+          "started_at": "2026-12-03T03:04:59.1136705Z",
+          "elapsed_to_next_step_seconds": 0.4914636,
+          "interrupted": false
+        },
+        {
+          "name": "python -m pip install -r simulation/requirements.txt",
+          "started_at": "2026-12-03T03:04:59.6051341Z",
+          "elapsed_to_next_step_seconds": 3.478491,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/coupled_support_lanes.py --help",
+          "started_at": "2026-12-03T03:05:03.0836251Z",
+          "elapsed_to_next_step_seconds": 4.4857105,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/test_shoulder_ownership.py ShoulderOwnershipTests.test_legacy_carrier_schema",
+          "started_at": "2026-12-03T03:05:07.5693356Z",
+          "elapsed_to_next_step_seconds": 0.2110891,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/test_envelope.py",
+          "started_at": "2026-12-03T03:05:07.7804247Z",
+          "elapsed_to_next_step_seconds": 4.5568033,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/test_refine_layout.py",
+          "started_at": "2026-12-03T03:05:12.3372280Z",
+          "elapsed_to_next_step_seconds": 0.5050573,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/test_elbow_stack.py",
+          "started_at": "2026-12-03T03:05:12.8422853Z",
+          "elapsed_to_next_step_seconds": 0.3343278,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/test_lightweight_elbow.py",
+          "started_at": "2026-12-03T03:05:13.1766131Z",
+          "elapsed_to_next_step_seconds": 0.4612691,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/test_fork_elbow.py",
+          "started_at": "2026-12-03T03:05:13.6378822Z",
+          "elapsed_to_next_step_seconds": 0.8754361,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/test_moment_elbow.py",
+          "started_at": "2026-12-03T03:05:14.5133183Z",
+          "elapsed_to_next_step_seconds": 1.1387542,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/test_system_trade.py",
+          "started_at": "2026-12-03T03:05:15.6520725Z",
+          "elapsed_to_next_step_seconds": 1.636431,
+          "interrupted": false
+        },
+        {
+          "name": "python optimization/test_pareto.py",
+          "started_at": "2026-12-03T03:05:17.2885035Z",
+          "elapsed_to_next_step_seconds": 0.3457676,
+          "interrupted": false
+        },
+        {
+          "name": "python optimization/test_cost.py",
+          "started_at": "2026-12-03T03:05:17.6342711Z",
+          "elapsed_to_next_step_seconds": 0.1101691,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/test_integrated_elbow.py",
+          "started_at": "2026-12-03T03:05:17.7444402Z",
+          "elapsed_to_next_step_seconds": 0.6599596,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/verify_evidence.py",
+          "started_at": "2026-12-03T03:05:18.4043998Z",
+          "elapsed_to_next_step_seconds": 115.2587365,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/test_elbow_retention.py",
+          "started_at": "2026-12-03T03:07:13.6631363Z",
+          "elapsed_to_next_step_seconds": 0.5692963,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/elbow_retention.py --report results/cad_elbow_retention.json --manifest results/cad_elbow_retention_manifest.json",
+          "started_at": "2026-12-03T03:07:14.2324326Z",
+          "elapsed_to_next_step_seconds": 0.4871022,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/test_elbow_abutment.py",
+          "started_at": "2026-12-03T03:07:14.7195348Z",
+          "elapsed_to_next_step_seconds": 0.4962564,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/elbow_abutment.py --report results/cad_elbow_abutment.json --manifest results/cad_elbow_abutment_manifest.json",
+          "started_at": "2026-12-03T03:07:15.2157912Z",
+          "elapsed_to_next_step_seconds": 0.5001623,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/test_elbow_adapter_relief.py",
+          "started_at": "2026-12-03T03:07:15.7159535Z",
+          "elapsed_to_next_step_seconds": 0.8501029,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/elbow_adapter_relief.py --report results/cad_adapter_relief.json --manifest results/cad_adapter_relief_manifest.json",
+          "started_at": "2026-12-03T03:07:16.5660564Z",
+          "elapsed_to_next_step_seconds": 0.4933401,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/test_elbow_external.py",
+          "started_at": "2026-12-03T03:07:17.0593965Z",
+          "elapsed_to_next_step_seconds": 0.8835247,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/elbow_external.py --report results/cad_elbow_external.json --manifest results/cad_elbow_external_manifest.json",
+          "started_at": "2026-12-03T03:07:17.9429212Z",
+          "elapsed_to_next_step_seconds": 0.5128949,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/test_elbow_drive_interfaces.py",
+          "started_at": "2026-12-03T03:07:18.4558161Z",
+          "elapsed_to_next_step_seconds": 0.8543609,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/elbow_drive_interfaces.py --report results/cad_elbow_drive_interfaces.json --manifest results/cad_elbow_drive_interfaces_manifest.json",
+          "started_at": "2026-12-03T03:07:19.3101770Z",
+          "elapsed_to_next_step_seconds": 0.8444325,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/test_elbow_web_relocation.py",
+          "started_at": "2026-12-03T03:07:20.1546095Z",
+          "elapsed_to_next_step_seconds": 1.2517977,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/elbow_web_relocation.py --report results/cad_elbow_web_relocation.json --manifest results/cad_elbow_web_relocation_manifest.json",
+          "started_at": "2026-12-03T03:07:21.4064072Z",
+          "elapsed_to_next_step_seconds": 1.279681,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/test_elbow_torque_interfaces.py",
+          "started_at": "2026-12-03T03:07:22.6860882Z",
+          "elapsed_to_next_step_seconds": 1.2375606,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/elbow_torque_interfaces.py --report results/cad_elbow_torque_interfaces.json --manifest results/cad_elbow_torque_interfaces_manifest.json",
+          "started_at": "2026-12-03T03:07:23.9236488Z",
+          "elapsed_to_next_step_seconds": 1.2656785,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/test_elbow_distal_loads.py",
+          "started_at": "2026-12-03T03:07:25.1893273Z",
+          "elapsed_to_next_step_seconds": 3.8724872,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/elbow_distal_loads.py --report results/cad_elbow_distal_loads.json --manifest results/cad_elbow_distal_loads_manifest.json",
+          "started_at": "2026-12-03T03:07:29.0618145Z",
+          "elapsed_to_next_step_seconds": 1.6717977,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/test_elbow_tension_sensitivity.py",
+          "started_at": "2026-12-03T03:07:30.7336122Z",
+          "elapsed_to_next_step_seconds": 3.2267879,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/elbow_tension_sensitivity.py --report results/cad_elbow_tension_sensitivity.json --manifest results/cad_elbow_tension_sensitivity_manifest.json",
+          "started_at": "2026-12-03T03:07:33.9604001Z",
+          "elapsed_to_next_step_seconds": 1.7169161,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/test_belt_catalogue_evidence.py",
+          "started_at": "2026-12-03T03:07:35.6773162Z",
+          "elapsed_to_next_step_seconds": 0.0687783,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/test_elbow_bearing_reactions.py",
+          "started_at": "2026-12-03T03:07:35.7460945Z",
+          "elapsed_to_next_step_seconds": 15.0218783,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/elbow_bearing_reactions.py --report results/cad_elbow_bearing_reactions.json --manifest results/cad_elbow_bearing_reactions_manifest.json",
+          "started_at": "2026-12-03T03:07:50.7679728Z",
+          "elapsed_to_next_step_seconds": 4.8705064,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/test_drive_intake_traces.py",
+          "started_at": "2026-12-03T03:07:55.6384792Z",
+          "elapsed_to_next_step_seconds": 36.9326953,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/drive_intake_traces.py --report results/cad_drive_intake_traces.json --manifest results/cad_drive_intake_traces_manifest.json --trace-gzip results/cad_drive_intake_traces.csv.gz",
+          "started_at": "2026-12-03T03:08:32.5711745Z",
+          "elapsed_to_next_step_seconds": 16.6888934,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/test_remote_inertia_drag.py",
+          "started_at": "2026-12-03T03:08:49.2600679Z",
+          "elapsed_to_next_step_seconds": 28.9426314,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/remote_inertia_drag.py --report results/cad_remote_inertia_drag.json --manifest results/cad_remote_inertia_drag_manifest.json",
+          "started_at": "2026-12-03T03:09:18.2026993Z",
+          "elapsed_to_next_step_seconds": 9.7176982,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/test_domestic_belt_screen.py",
+          "started_at": "2026-12-03T03:09:27.9203975Z",
+          "elapsed_to_next_step_seconds": 0.106001,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/domestic_belt_screen.py --report results/cad_domestic_belt_screen.json",
+          "started_at": "2026-12-03T03:09:28.0263985Z",
+          "elapsed_to_next_step_seconds": 0.0676893,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/test_domestic_packaging.py",
+          "started_at": "2026-12-03T03:09:28.0940878Z",
+          "elapsed_to_next_step_seconds": 0.2898694,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/domestic_packaging.py --report results/cad_domestic_packaging.json --scad-dir cad",
+          "started_at": "2026-12-03T03:09:28.3839572Z",
+          "elapsed_to_next_step_seconds": 0.2128008,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/test_domestic_axial_trade.py",
+          "started_at": "2026-12-03T03:09:28.5967580Z",
+          "elapsed_to_next_step_seconds": 2.2021274,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/domestic_axial_trade.py --bearing-report results/cad_elbow_bearing_reactions.json --bearing-manifest results/cad_elbow_bearing_reactions_manifest.json --report results/cad_domestic_axial_trade.json",
+          "started_at": "2026-12-03T03:09:30.7988854Z",
+          "elapsed_to_next_step_seconds": 6.0156087,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/test_domestic_stock_handoff.py",
+          "started_at": "2026-12-03T03:09:36.8144941Z",
+          "elapsed_to_next_step_seconds": 0.1669969,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/domestic_stock_handoff.py --report results/cad_domestic_stock_handoff.json",
+          "started_at": "2026-12-03T03:09:36.9814910Z",
+          "elapsed_to_next_step_seconds": 1.4766712,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/low_overhang_interfaces.py --report results/cad_low_overhang_interfaces.json",
+          "started_at": "2026-12-03T03:09:38.4581622Z",
+          "elapsed_to_next_step_seconds": 2.4887064,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/test_low_overhang_interfaces.py",
+          "started_at": "2026-12-03T03:09:40.9468686Z",
+          "elapsed_to_next_step_seconds": 1.3775996,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/fore_insert_trade.py --report results/cad_fore_insert_trade.json",
+          "started_at": "2026-12-03T03:09:42.3244682Z",
+          "elapsed_to_next_step_seconds": 2.0602719,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/test_fore_insert_trade.py",
+          "started_at": "2026-12-03T03:09:44.3847401Z",
+          "elapsed_to_next_step_seconds": 1.9414494,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/fore_remote_envelope.py --report results/cad_fore_remote_envelope.json",
+          "started_at": "2026-12-03T03:09:46.3261895Z",
+          "elapsed_to_next_step_seconds": 3.3398889,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/test_fore_remote_envelope.py",
+          "started_at": "2026-12-03T03:09:49.6660784Z",
+          "elapsed_to_next_step_seconds": 1.1866455,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/fore_motor_cycle.py --report results/cad_fore_motor_cycle.json",
+          "started_at": "2026-12-03T03:09:50.8527239Z",
+          "elapsed_to_next_step_seconds": 10.0468279,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/test_fore_motor_cycle.py",
+          "started_at": "2026-12-03T03:10:00.8995518Z",
+          "elapsed_to_next_step_seconds": 3.4565939,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/focus_stop_trade.py --report results/cad_focus_stop_trade.json",
+          "started_at": "2026-12-03T03:10:04.3561457Z",
+          "elapsed_to_next_step_seconds": 31.0192893,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/test_focus_stop_trade.py",
+          "started_at": "2026-12-03T03:10:35.3754350Z",
+          "elapsed_to_next_step_seconds": 10.8512389,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/linear_stop_region.py --report results/cad_linear_stop_region.json",
+          "started_at": "2026-12-03T03:10:46.2266739Z",
+          "elapsed_to_next_step_seconds": 11.3412786,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/test_linear_stop_region.py",
+          "started_at": "2026-12-03T03:10:57.5679525Z",
+          "elapsed_to_next_step_seconds": 1.89223,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/uncertain_smooth_stop.py --report results/cad_uncertain_smooth_stop.json",
+          "started_at": "2026-12-03T03:10:59.4601825Z",
+          "elapsed_to_next_step_seconds": 16.2524728,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/test_uncertain_smooth_stop.py",
+          "started_at": "2026-12-03T03:11:15.7126553Z",
+          "elapsed_to_next_step_seconds": 2.1578642,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/focus_equal_task.py --report results/cad_focus_equal_task.json",
+          "started_at": "2026-12-03T03:11:17.8705195Z",
+          "elapsed_to_next_step_seconds": 3.58508,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/test_focus_equal_task.py",
+          "started_at": "2026-12-03T03:11:21.4555995Z",
+          "elapsed_to_next_step_seconds": 0.2746348,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/focus_mass_audit.py --report results/cad_focus_mass_audit.json",
+          "started_at": "2026-12-03T03:11:21.7302343Z",
+          "elapsed_to_next_step_seconds": 3.9195467,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/test_focus_mass_audit.py",
+          "started_at": "2026-12-03T03:11:25.6497810Z",
+          "elapsed_to_next_step_seconds": 0.2930738,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/lightweight_subset.py --report results/cad_lightweight_subset.json",
+          "started_at": "2026-12-03T03:11:25.9428548Z",
+          "elapsed_to_next_step_seconds": 36.0099318,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/test_lightweight_subset.py",
+          "started_at": "2026-12-03T03:12:01.9527866Z",
+          "elapsed_to_next_step_seconds": 0.8478248,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/cross_roller_handoff.py --report results/cad_cross_roller_handoff.json",
+          "started_at": "2026-12-03T03:12:02.8006114Z",
+          "elapsed_to_next_step_seconds": 4.678861,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/test_cross_roller_handoff.py",
+          "started_at": "2026-12-03T03:12:07.4794724Z",
+          "elapsed_to_next_step_seconds": 0.8389759,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/common_bearing_tension.py --report results/cad_common_bearing_tension.json",
+          "started_at": "2026-12-03T03:12:08.3184483Z",
+          "elapsed_to_next_step_seconds": 2.2883355,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/test_common_bearing_tension.py",
+          "started_at": "2026-12-03T03:12:10.6067838Z",
+          "elapsed_to_next_step_seconds": 1.0089344,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/bearing_architecture_handoff.py --report results/cad_bearing_architecture_handoff.json",
+          "started_at": "2026-12-03T03:12:11.6157182Z",
+          "elapsed_to_next_step_seconds": 2.4671954,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/test_bearing_architecture_handoff.py",
+          "started_at": "2026-12-03T03:12:14.0829136Z",
+          "elapsed_to_next_step_seconds": 1.0139999,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/stock_elastic_handoff.py --report results/cad_stock_elastic_handoff.json",
+          "started_at": "2026-12-03T03:12:15.0969135Z",
+          "elapsed_to_next_step_seconds": 2.6867086,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/test_stock_elastic_handoff.py",
+          "started_at": "2026-12-03T03:12:17.7836221Z",
+          "elapsed_to_next_step_seconds": 0.9818859,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/shoulder_preform_trade.py --report results/cad_shoulder_preform_trade.json",
+          "started_at": "2026-12-03T03:12:18.7655080Z",
+          "elapsed_to_next_step_seconds": 1.0502027,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/test_shoulder_preform_trade.py",
+          "started_at": "2026-12-03T03:12:19.8157107Z",
+          "elapsed_to_next_step_seconds": 0.1960794,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/shoulder_root_lightweight.py --report results/cad_shoulder_root_lightweight.json",
+          "started_at": "2026-12-03T03:12:20.0117901Z",
+          "elapsed_to_next_step_seconds": 17.6021538,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/test_shoulder_root_lightweight.py",
+          "started_at": "2026-12-03T03:12:37.6139439Z",
+          "elapsed_to_next_step_seconds": 0.4412955,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/coaxial_shoulder_screen.py --report results/cad_coaxial_shoulder_screen.json",
+          "started_at": "2026-12-03T03:12:38.0552394Z",
+          "elapsed_to_next_step_seconds": 0.8182967,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/test_coaxial_shoulder_screen.py",
+          "started_at": "2026-12-03T03:12:38.8735361Z",
+          "elapsed_to_next_step_seconds": 0.4215012,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/bracketed_shoulder.py --report results/cad_bracketed_shoulder.json",
+          "started_at": "2026-12-03T03:12:39.2950373Z",
+          "elapsed_to_next_step_seconds": 0.8823782,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/test_bracketed_shoulder.py",
+          "started_at": "2026-12-03T03:12:40.1774155Z",
+          "elapsed_to_next_step_seconds": 0.4750719,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/nested_shoulder.py --report results/cad_nested_shoulder.json",
+          "started_at": "2026-12-03T03:12:40.6524874Z",
+          "elapsed_to_next_step_seconds": 1.5649567,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/test_nested_shoulder.py",
+          "started_at": "2026-12-03T03:12:42.2174441Z",
+          "elapsed_to_next_step_seconds": 0.8512961,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/compact_nested_shoulder.py --report results/cad_compact_nested_shoulder.json",
+          "started_at": "2026-12-03T03:12:43.0687402Z",
+          "elapsed_to_next_step_seconds": 10.6886674,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/test_compact_nested_shoulder.py",
+          "started_at": "2026-12-03T03:12:53.7574076Z",
+          "elapsed_to_next_step_seconds": 0.5382811,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/shoulder_relocation.py --report results/cad_shoulder_relocation.json",
+          "started_at": "2026-12-03T03:12:54.2956887Z",
+          "elapsed_to_next_step_seconds": 25.6103905,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/test_shoulder_relocation.py",
+          "started_at": "2026-12-03T03:13:19.9060792Z",
+          "elapsed_to_next_step_seconds": 1.5290319,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/shoulder_support_relief.py --report results/cad_shoulder_support_relief.json",
+          "started_at": "2026-12-03T03:13:21.4351111Z",
+          "elapsed_to_next_step_seconds": 9.0874581,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/test_shoulder_support_relief.py",
+          "started_at": "2026-12-03T03:13:30.5225692Z",
+          "elapsed_to_next_step_seconds": 0.6745147,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/coupled_support_lanes.py --report results/cad_coupled_support_lanes.json",
+          "started_at": "2026-12-03T03:13:31.1970839Z",
+          "elapsed_to_next_step_seconds": 29.5470127,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/test_coupled_support_lanes.py",
+          "started_at": "2026-12-03T03:14:00.7440966Z",
+          "elapsed_to_next_step_seconds": 1.0499879,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/upper_chord_clearance.py --report results/cad_upper_chord_clearance.json",
+          "started_at": "2026-12-03T03:14:01.7940845Z",
+          "elapsed_to_next_step_seconds": 3.4881308,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/test_upper_chord_clearance.py",
+          "started_at": "2026-12-03T03:14:05.2822153Z",
+          "elapsed_to_next_step_seconds": 1.3378019,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/trim_root_interface.py --report results/cad_trim_root_interface.json",
+          "started_at": "2026-12-03T03:14:06.6200172Z",
+          "elapsed_to_next_step_seconds": 6.6367625,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/test_trim_root_interface.py",
+          "started_at": "2026-12-03T03:14:13.2567797Z",
+          "elapsed_to_next_step_seconds": 2.1209483,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/root_post_clearance.py --report results/cad_root_post_clearance.json",
+          "started_at": "2026-12-03T03:14:15.3777280Z",
+          "elapsed_to_next_step_seconds": 6.8640653,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/test_root_post_clearance.py",
+          "started_at": "2026-12-03T03:14:22.2417933Z",
+          "elapsed_to_next_step_seconds": 2.5096282,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/integrated_link_allocations.py --report results/cad_integrated_link_allocations.json",
+          "started_at": "2026-12-03T03:14:24.7514215Z",
+          "elapsed_to_next_step_seconds": 23.2336626,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/test_integrated_link_allocations.py",
+          "started_at": "2026-12-03T03:14:47.9850841Z",
+          "elapsed_to_next_step_seconds": 0.7438351,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/shoulder_ownership.py --report results/cad_shoulder_ownership.json",
+          "started_at": "2026-12-03T03:14:48.7289192Z",
+          "elapsed_to_next_step_seconds": 42.9647323,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/test_shoulder_ownership.py",
+          "started_at": "2026-12-03T03:15:31.6936515Z",
+          "elapsed_to_next_step_seconds": 1.6525521,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/distal_stock_lightening.py --report results/cad_distal_stock_lightening.json",
+          "started_at": "2026-12-03T03:15:33.3462036Z",
+          "elapsed_to_next_step_seconds": 37.903486,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/test_distal_stock_lightening.py",
+          "started_at": "2026-12-03T03:16:11.2496896Z",
+          "elapsed_to_next_step_seconds": 1.7451996,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/pocket_section_trade.py --report results/cad_pocket_section_trade.json",
+          "started_at": "2026-12-03T03:16:12.9948892Z",
+          "elapsed_to_next_step_seconds": 40.390013,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/test_pocket_section_trade.py",
+          "started_at": "2026-12-03T03:16:53.3849022Z",
+          "elapsed_to_next_step_seconds": 1.9849943,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/evidence_mass_tip.py --report results/cad_evidence_mass_tip.json",
+          "started_at": "2026-12-03T03:16:55.3698965Z",
+          "elapsed_to_next_step_seconds": 46.7713684,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/test_evidence_mass_tip.py",
+          "started_at": "2026-12-03T03:17:42.1412649Z",
+          "elapsed_to_next_step_seconds": 1.5973424,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/tip_local_load.py --report results/cad_tip_local_load.json",
+          "started_at": "2026-12-03T03:17:43.7386073Z",
+          "elapsed_to_next_step_seconds": 1.8093073,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/test_tip_local_load.py",
+          "started_at": "2026-12-03T03:17:45.5479146Z",
+          "elapsed_to_next_step_seconds": 1.1606359,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/topology_mass_budget.py --report results/cad_topology_mass_budget.json",
+          "started_at": "2026-12-03T03:17:46.7085505Z",
+          "elapsed_to_next_step_seconds": 2.5188746,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/test_topology_mass_budget.py",
+          "started_at": "2026-12-03T03:17:49.2274251Z",
+          "elapsed_to_next_step_seconds": 0.8176709,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/tendon_drive_concept.py --report results/cad_tendon_drive_concept.json",
+          "started_at": "2026-12-03T03:17:50.0450960Z",
+          "elapsed_to_next_step_seconds": 3.081293,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/test_tendon_drive_concept.py",
+          "started_at": "2026-12-03T03:17:53.1263890Z",
+          "elapsed_to_next_step_seconds": 0.8503952,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/integrated_pareto.py --report results/cad_integrated_pareto.json",
+          "started_at": "2026-12-03T03:17:53.9767842Z",
+          "elapsed_to_next_step_seconds": 2.4209285,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/test_integrated_pareto.py",
+          "started_at": "2026-12-03T03:17:56.3977127Z",
+          "elapsed_to_next_step_seconds": 1.5406062,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/direct_drive_reference.py --report results/cad_direct_drive_reference.json",
+          "started_at": "2026-12-03T03:17:57.9383189Z",
+          "elapsed_to_next_step_seconds": 9.0265213,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/test_direct_drive_reference.py",
+          "started_at": "2026-12-03T03:18:06.9648402Z",
+          "elapsed_to_next_step_seconds": 1.340634,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/harmonized_mechanical_front.py --report results/cad_harmonized_mechanical_front.json",
+          "started_at": "2026-12-03T03:18:08.3054742Z",
+          "elapsed_to_next_step_seconds": 11.5716271,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/test_harmonized_mechanical_front.py",
+          "started_at": "2026-12-03T03:18:19.8771013Z",
+          "elapsed_to_next_step_seconds": 4.0273826,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/integrated_procurement.py --report results/cad_integrated_procurement.json",
+          "started_at": "2026-12-03T03:18:23.9044839Z",
+          "elapsed_to_next_step_seconds": 5.6106675,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/test_integrated_procurement.py",
+          "started_at": "2026-12-03T03:18:29.5151514Z",
+          "elapsed_to_next_step_seconds": 4.275613,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/tcp_compliance_reference.py --report results/cad_tcp_compliance_reference.json",
+          "started_at": "2026-12-03T03:18:33.7907644Z",
+          "elapsed_to_next_step_seconds": 8.6432502,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/test_tcp_compliance_reference.py",
+          "started_at": "2026-12-03T03:18:42.4340146Z",
+          "elapsed_to_next_step_seconds": 4.1575628,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/motor_catalogue_reference.py --report results/cad_motor_catalogue_reference.json",
+          "started_at": "2026-12-03T03:18:46.5915774Z",
+          "elapsed_to_next_step_seconds": 4.9170996,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/test_motor_catalogue_reference.py",
+          "started_at": "2026-12-03T03:18:51.5086770Z",
+          "elapsed_to_next_step_seconds": 1.4061762,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/spur_elbow_reference.py --report results/cad_spur_elbow_reference.json",
+          "started_at": "2026-12-03T03:18:52.9148532Z",
+          "elapsed_to_next_step_seconds": 7.3633882,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/test_spur_elbow_reference.py",
+          "started_at": "2026-12-03T03:19:00.2782414Z",
+          "elapsed_to_next_step_seconds": 1.2662052,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/webbed_spur_reference.py --report results/cad_webbed_spur_reference.json",
+          "started_at": "2026-12-03T03:19:01.5444466Z",
+          "elapsed_to_next_step_seconds": 14.8193254,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/test_webbed_spur_reference.py",
+          "started_at": "2026-12-03T03:19:16.3637720Z",
+          "elapsed_to_next_step_seconds": 1.0196288,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/four_architecture_front.py --report results/cad_four_architecture_front.json",
+          "started_at": "2026-12-03T03:19:17.3834008Z",
+          "elapsed_to_next_step_seconds": 13.1534443,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/test_four_architecture_front.py",
+          "started_at": "2026-12-03T03:19:30.5368451Z",
+          "elapsed_to_next_step_seconds": 3.0113247,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/spur_supported_packaging.py --report results/cad_spur_supported_packaging.json",
+          "started_at": "2026-12-03T03:19:33.5481698Z",
+          "elapsed_to_next_step_seconds": 4.7626185,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/test_spur_supported_packaging.py",
+          "started_at": "2026-12-03T03:19:38.3107883Z",
+          "elapsed_to_next_step_seconds": 2.5884282,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/positive_offset_spur.py --report results/cad_positive_offset_spur.json",
+          "started_at": "2026-12-03T03:19:40.8992165Z",
+          "elapsed_to_next_step_seconds": 44.9284004,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/test_positive_offset_spur.py",
+          "started_at": "2026-12-03T03:20:25.8276169Z",
+          "elapsed_to_next_step_seconds": 3.4237775,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/spur_support_evidence.py --report results/cad_spur_support_evidence.json",
+          "started_at": "2026-12-03T03:20:29.2513944Z",
+          "elapsed_to_next_step_seconds": 3.9912969,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/test_spur_support_evidence.py",
+          "started_at": "2026-12-03T03:20:33.2426913Z",
+          "elapsed_to_next_step_seconds": 1.6693025,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/supported_spur_allocation.py --report results/cad_supported_spur_allocation.json",
+          "started_at": "2026-12-03T03:20:34.9119938Z",
+          "elapsed_to_next_step_seconds": 183.5163227,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/test_supported_spur_allocation.py",
+          "started_at": "2026-12-03T03:23:38.4283165Z",
+          "elapsed_to_next_step_seconds": 5.0022275,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/monolithic_output_reference.py --report results/cad_monolithic_output_reference.json",
+          "started_at": "2026-12-03T03:23:43.4305440Z",
+          "elapsed_to_next_step_seconds": 8.6542781,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/test_monolithic_output_reference.py",
+          "started_at": "2026-12-03T03:23:52.0848221Z",
+          "elapsed_to_next_step_seconds": 4.1582662,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/hybrid_split_dowel.py --report results/cad_hybrid_split_dowel.json",
+          "started_at": "2026-12-03T03:23:56.2430883Z",
+          "elapsed_to_next_step_seconds": 22.7311162,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/test_hybrid_split_dowel.py",
+          "started_at": "2026-12-03T03:24:18.9742045Z",
+          "elapsed_to_next_step_seconds": 3.7893646,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/test_domestic_belt_quote_intake.py",
+          "started_at": "2026-12-03T03:24:22.7635691Z",
+          "elapsed_to_next_step_seconds": 0.1017431,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/domestic_belt_quote_intake.py --as-of $(date -u +%F) --report results/cad_domestic_belt_quote_intake.json",
+          "started_at": "2026-12-03T03:24:22.8653122Z",
+          "elapsed_to_next_step_seconds": 0.0636602,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/test_transmission_evidence_ledger.py",
+          "started_at": "2026-12-03T03:24:22.9289724Z",
+          "elapsed_to_next_step_seconds": 0.1468785,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/transmission_evidence_ledger.py --as-of $(date -u +%F) --report results/cad_transmission_evidence_intake.json",
+          "started_at": "2026-12-03T03:24:23.0758509Z",
+          "elapsed_to_next_step_seconds": 0.0512322,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/test_remote_common_envelope.py",
+          "started_at": "2026-12-03T03:24:23.1270831Z",
+          "elapsed_to_next_step_seconds": 18.0249352,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/remote_common_envelope.py --report results/cad_remote_common_envelope.json --manifest results/cad_remote_common_envelope_manifest.json",
+          "started_at": "2026-12-03T03:24:41.1520183Z",
+          "elapsed_to_next_step_seconds": 17.1333697,
+          "interrupted": true
+        }
+      ],
+      "cancelled_at": "2026-12-03T03:24:58.2853880Z"
+    },
+    {
+      "head": "8b8215e6a9e4260b6f7b2f17205eb01c3f430ccb",
+      "run": 47028266133,
+      "job": 143986484464,
+      "status": "success",
+      "log_start": "2026-12-03T03:31:12.6285313Z",
+      "log_end": "2026-12-03T03:49:37.0542370Z",
+      "log_span_seconds": 1104.4257057,
+      "runner_image": "ubuntu-26.04",
+      "runner_image_version": "20261122.9.1",
+      "python_version": "3.11.18",
+      "cpu_model": null,
+      "logical_cpus": null,
+      "cpu_seconds": null,
+      "peak_rss_kib": null,
+      "cache_state": null,
+      "artifact_log_lines": [
+        "2026-12-03T03:49:25.5521085Z Uploaded bytes 8388608",
+        "2026-12-03T03:49:25.7720490Z Uploaded bytes 16777216",
+        "2026-12-03T03:49:25.8877987Z Uploaded bytes 25165824",
+        "2026-12-03T03:49:25.9491645Z Uploaded bytes 33554432",
+        "2026-12-03T03:49:26.1588811Z Uploaded bytes 41943040",
+        "2026-12-03T03:49:26.3853191Z Uploaded bytes 50331648",
+        "2026-12-03T03:49:26.6132704Z Uploaded bytes 58720256",
+        "2026-12-03T03:49:27.3997091Z Uploaded bytes 67108864",
+        "2026-12-03T03:49:28.9179292Z Uploaded bytes 75497472",
+        "2026-12-03T03:49:29.9306591Z Uploaded bytes 83886080",
+        "2026-12-03T03:49:31.2658971Z Uploaded bytes 92274688",
+        "2026-12-03T03:49:32.4739270Z Uploaded bytes 100663296",
+        "2026-12-03T03:49:34.9289253Z Uploaded bytes 109051904",
+        "2026-12-03T03:49:35.7878777Z Uploaded bytes 117440512",
+        "2026-12-03T03:49:36.0472611Z Uploaded bytes 119841742",
+        "2026-12-03T03:49:36.5563708Z Artifact packaging-screen has been successfully uploaded! Final size is 119841742 bytes. Artifact ID is 15683811176"
+      ],
+      "steps": [
+        {
+          "name": "actions/checkout@v4",
+          "started_at": "2026-12-03T03:31:13.6006929Z",
+          "elapsed_to_next_step_seconds": 1.0593014,
+          "interrupted": false
+        },
+        {
+          "name": "actions/setup-python@v5",
+          "started_at": "2026-12-03T03:31:14.6599943Z",
+          "elapsed_to_next_step_seconds": 0.1723478,
+          "interrupted": false
+        },
+        {
+          "name": "python -m compileall -q cad optimization simulation",
+          "started_at": "2026-12-03T03:31:14.8323421Z",
+          "elapsed_to_next_step_seconds": 0.9731283,
+          "interrupted": false
+        },
+        {
+          "name": "python -m pip install -r simulation/requirements.txt",
+          "started_at": "2026-12-03T03:31:15.8054704Z",
+          "elapsed_to_next_step_seconds": 5.2021263,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/coupled_support_lanes.py --help",
+          "started_at": "2026-12-03T03:31:21.0075967Z",
+          "elapsed_to_next_step_seconds": 4.4943447,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/test_shoulder_ownership.py ShoulderOwnershipTests.test_legacy_carrier_schema",
+          "started_at": "2026-12-03T03:31:25.5019414Z",
+          "elapsed_to_next_step_seconds": 0.31217,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/test_envelope.py",
+          "started_at": "2026-12-03T03:31:25.8141114Z",
+          "elapsed_to_next_step_seconds": 4.5408868,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/test_refine_layout.py",
+          "started_at": "2026-12-03T03:31:30.3549982Z",
+          "elapsed_to_next_step_seconds": 0.5169019,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/test_elbow_stack.py",
+          "started_at": "2026-12-03T03:31:30.8719001Z",
+          "elapsed_to_next_step_seconds": 0.3478808,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/test_lightweight_elbow.py",
+          "started_at": "2026-12-03T03:31:31.2197809Z",
+          "elapsed_to_next_step_seconds": 0.465673,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/test_fork_elbow.py",
+          "started_at": "2026-12-03T03:31:31.6854539Z",
+          "elapsed_to_next_step_seconds": 0.9014062,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/test_moment_elbow.py",
+          "started_at": "2026-12-03T03:31:32.5868601Z",
+          "elapsed_to_next_step_seconds": 1.1300579,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/test_system_trade.py",
+          "started_at": "2026-12-03T03:31:33.7169180Z",
+          "elapsed_to_next_step_seconds": 1.6349724,
+          "interrupted": false
+        },
+        {
+          "name": "python optimization/test_pareto.py",
+          "started_at": "2026-12-03T03:31:35.3518904Z",
+          "elapsed_to_next_step_seconds": 2.316682,
+          "interrupted": false
+        },
+        {
+          "name": "python optimization/test_cost.py",
+          "started_at": "2026-12-03T03:31:37.6685724Z",
+          "elapsed_to_next_step_seconds": 0.1107098,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/test_integrated_elbow.py",
+          "started_at": "2026-12-03T03:31:37.7792822Z",
+          "elapsed_to_next_step_seconds": 0.6432916,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/test_verify_evidence_publication.py",
+          "started_at": "2026-12-03T03:31:38.4225738Z",
+          "elapsed_to_next_step_seconds": 0.1662261,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/verify_evidence.py --publish-derived",
+          "started_at": "2026-12-03T03:31:38.5887999Z",
+          "elapsed_to_next_step_seconds": 113.6758524,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/test_elbow_retention.py",
+          "started_at": "2026-12-03T03:33:32.2646523Z",
+          "elapsed_to_next_step_seconds": 0.5779725,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/test_elbow_abutment.py",
+          "started_at": "2026-12-03T03:33:32.8426248Z",
+          "elapsed_to_next_step_seconds": 0.5104421,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/test_elbow_adapter_relief.py",
+          "started_at": "2026-12-03T03:33:33.3530669Z",
+          "elapsed_to_next_step_seconds": 0.8387187,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/test_elbow_external.py",
+          "started_at": "2026-12-03T03:33:34.1917856Z",
+          "elapsed_to_next_step_seconds": 0.9030314,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/test_elbow_drive_interfaces.py",
+          "started_at": "2026-12-03T03:33:35.0948170Z",
+          "elapsed_to_next_step_seconds": 0.8730005,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/test_elbow_web_relocation.py",
+          "started_at": "2026-12-03T03:33:35.9678175Z",
+          "elapsed_to_next_step_seconds": 1.3130572,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/test_elbow_torque_interfaces.py",
+          "started_at": "2026-12-03T03:33:37.2808747Z",
+          "elapsed_to_next_step_seconds": 1.2451815,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/test_elbow_distal_loads.py",
+          "started_at": "2026-12-03T03:33:38.5260562Z",
+          "elapsed_to_next_step_seconds": 3.8860062,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/test_elbow_tension_sensitivity.py",
+          "started_at": "2026-12-03T03:33:42.4120624Z",
+          "elapsed_to_next_step_seconds": 3.2100327,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/test_belt_catalogue_evidence.py",
+          "started_at": "2026-12-03T03:33:45.6220951Z",
+          "elapsed_to_next_step_seconds": 0.0709159,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/test_elbow_bearing_reactions.py",
+          "started_at": "2026-12-03T03:33:45.6930110Z",
+          "elapsed_to_next_step_seconds": 14.7369836,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/test_drive_intake_traces.py",
+          "started_at": "2026-12-03T03:34:00.4299946Z",
+          "elapsed_to_next_step_seconds": 36.6857023,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/drive_intake_traces.py --report results/cad_drive_intake_traces.json --manifest results/cad_drive_intake_traces_manifest.json --trace-gzip results/cad_drive_intake_traces.csv.gz",
+          "started_at": "2026-12-03T03:34:37.1156969Z",
+          "elapsed_to_next_step_seconds": 16.4301801,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/test_remote_inertia_drag.py",
+          "started_at": "2026-12-03T03:34:53.5458770Z",
+          "elapsed_to_next_step_seconds": 28.5655566,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/test_domestic_belt_screen.py",
+          "started_at": "2026-12-03T03:35:22.1114336Z",
+          "elapsed_to_next_step_seconds": 0.1100458,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/domestic_belt_screen.py --report results/cad_domestic_belt_screen.json",
+          "started_at": "2026-12-03T03:35:22.2214794Z",
+          "elapsed_to_next_step_seconds": 0.0660633,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/test_domestic_packaging.py",
+          "started_at": "2026-12-03T03:35:22.2875427Z",
+          "elapsed_to_next_step_seconds": 0.2949748,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/domestic_packaging.py --report results/cad_domestic_packaging.json --scad-dir cad",
+          "started_at": "2026-12-03T03:35:22.5825175Z",
+          "elapsed_to_next_step_seconds": 0.2064078,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/test_domestic_axial_trade.py",
+          "started_at": "2026-12-03T03:35:22.7889253Z",
+          "elapsed_to_next_step_seconds": 2.182562,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/domestic_axial_trade.py --bearing-report results/cad_elbow_bearing_reactions.json --bearing-manifest results/cad_elbow_bearing_reactions_manifest.json --report results/cad_domestic_axial_trade.json",
+          "started_at": "2026-12-03T03:35:24.9714873Z",
+          "elapsed_to_next_step_seconds": 5.8497898,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/test_domestic_stock_handoff.py",
+          "started_at": "2026-12-03T03:35:30.8212771Z",
+          "elapsed_to_next_step_seconds": 0.1623267,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/domestic_stock_handoff.py --report results/cad_domestic_stock_handoff.json",
+          "started_at": "2026-12-03T03:35:30.9836038Z",
+          "elapsed_to_next_step_seconds": 1.4647335,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/low_overhang_interfaces.py --report results/cad_low_overhang_interfaces.json",
+          "started_at": "2026-12-03T03:35:32.4483373Z",
+          "elapsed_to_next_step_seconds": 2.4671198,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/test_low_overhang_interfaces.py",
+          "started_at": "2026-12-03T03:35:34.9154571Z",
+          "elapsed_to_next_step_seconds": 1.3601681,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/fore_insert_trade.py --report results/cad_fore_insert_trade.json",
+          "started_at": "2026-12-03T03:35:36.2756252Z",
+          "elapsed_to_next_step_seconds": 2.0702681,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/test_fore_insert_trade.py",
+          "started_at": "2026-12-03T03:35:38.3458933Z",
+          "elapsed_to_next_step_seconds": 1.9334713,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/fore_remote_envelope.py --report results/cad_fore_remote_envelope.json",
+          "started_at": "2026-12-03T03:35:40.2793646Z",
+          "elapsed_to_next_step_seconds": 3.3883585,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/test_fore_remote_envelope.py",
+          "started_at": "2026-12-03T03:35:43.6677231Z",
+          "elapsed_to_next_step_seconds": 1.1648581,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/fore_motor_cycle.py --report results/cad_fore_motor_cycle.json",
+          "started_at": "2026-12-03T03:35:44.8325812Z",
+          "elapsed_to_next_step_seconds": 10.0140477,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/test_fore_motor_cycle.py",
+          "started_at": "2026-12-03T03:35:54.8466289Z",
+          "elapsed_to_next_step_seconds": 3.4741457,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/focus_stop_trade.py --report results/cad_focus_stop_trade.json",
+          "started_at": "2026-12-03T03:35:58.3207746Z",
+          "elapsed_to_next_step_seconds": 30.6313325,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/test_focus_stop_trade.py",
+          "started_at": "2026-12-03T03:36:28.9521071Z",
+          "elapsed_to_next_step_seconds": 10.7864001,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/linear_stop_region.py --report results/cad_linear_stop_region.json",
+          "started_at": "2026-12-03T03:36:39.7385072Z",
+          "elapsed_to_next_step_seconds": 11.2029741,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/test_linear_stop_region.py",
+          "started_at": "2026-12-03T03:36:50.9414813Z",
+          "elapsed_to_next_step_seconds": 1.8647907,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/uncertain_smooth_stop.py --report results/cad_uncertain_smooth_stop.json",
+          "started_at": "2026-12-03T03:36:52.8062720Z",
+          "elapsed_to_next_step_seconds": 15.9153631,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/test_uncertain_smooth_stop.py",
+          "started_at": "2026-12-03T03:37:08.7216351Z",
+          "elapsed_to_next_step_seconds": 2.2111112,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/focus_equal_task.py --report results/cad_focus_equal_task.json",
+          "started_at": "2026-12-03T03:37:10.9327463Z",
+          "elapsed_to_next_step_seconds": 3.6280234,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/test_focus_equal_task.py",
+          "started_at": "2026-12-03T03:37:14.5607697Z",
+          "elapsed_to_next_step_seconds": 0.2825546,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/focus_mass_audit.py --report results/cad_focus_mass_audit.json",
+          "started_at": "2026-12-03T03:37:14.8433243Z",
+          "elapsed_to_next_step_seconds": 4.0097471,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/test_focus_mass_audit.py",
+          "started_at": "2026-12-03T03:37:18.8530714Z",
+          "elapsed_to_next_step_seconds": 0.3087584,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/lightweight_subset.py --report results/cad_lightweight_subset.json",
+          "started_at": "2026-12-03T03:37:19.1618298Z",
+          "elapsed_to_next_step_seconds": 35.2063782,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/test_lightweight_subset.py",
+          "started_at": "2026-12-03T03:37:54.3682080Z",
+          "elapsed_to_next_step_seconds": 0.8351683,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/cross_roller_handoff.py --report results/cad_cross_roller_handoff.json",
+          "started_at": "2026-12-03T03:37:55.2033763Z",
+          "elapsed_to_next_step_seconds": 4.6354212,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/test_cross_roller_handoff.py",
+          "started_at": "2026-12-03T03:37:59.8387975Z",
+          "elapsed_to_next_step_seconds": 0.8268195,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/common_bearing_tension.py --report results/cad_common_bearing_tension.json",
+          "started_at": "2026-12-03T03:38:00.6656170Z",
+          "elapsed_to_next_step_seconds": 2.281028,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/test_common_bearing_tension.py",
+          "started_at": "2026-12-03T03:38:02.9466450Z",
+          "elapsed_to_next_step_seconds": 0.9974475,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/bearing_architecture_handoff.py --report results/cad_bearing_architecture_handoff.json",
+          "started_at": "2026-12-03T03:38:03.9440925Z",
+          "elapsed_to_next_step_seconds": 2.481118,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/test_bearing_architecture_handoff.py",
+          "started_at": "2026-12-03T03:38:06.4252105Z",
+          "elapsed_to_next_step_seconds": 1.0073078,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/stock_elastic_handoff.py --report results/cad_stock_elastic_handoff.json",
+          "started_at": "2026-12-03T03:38:07.4325183Z",
+          "elapsed_to_next_step_seconds": 2.7388387,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/test_stock_elastic_handoff.py",
+          "started_at": "2026-12-03T03:38:10.1713570Z",
+          "elapsed_to_next_step_seconds": 0.9960857,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/shoulder_preform_trade.py --report results/cad_shoulder_preform_trade.json",
+          "started_at": "2026-12-03T03:38:11.1674427Z",
+          "elapsed_to_next_step_seconds": 1.0572886,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/test_shoulder_preform_trade.py",
+          "started_at": "2026-12-03T03:38:12.2247313Z",
+          "elapsed_to_next_step_seconds": 0.1983139,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/shoulder_root_lightweight.py --report results/cad_shoulder_root_lightweight.json",
+          "started_at": "2026-12-03T03:38:12.4230452Z",
+          "elapsed_to_next_step_seconds": 17.3577439,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/test_shoulder_root_lightweight.py",
+          "started_at": "2026-12-03T03:38:29.7807891Z",
+          "elapsed_to_next_step_seconds": 0.4372597,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/coaxial_shoulder_screen.py --report results/cad_coaxial_shoulder_screen.json",
+          "started_at": "2026-12-03T03:38:30.2180488Z",
+          "elapsed_to_next_step_seconds": 0.8042449,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/test_coaxial_shoulder_screen.py",
+          "started_at": "2026-12-03T03:38:31.0222937Z",
+          "elapsed_to_next_step_seconds": 0.4193767,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/bracketed_shoulder.py --report results/cad_bracketed_shoulder.json",
+          "started_at": "2026-12-03T03:38:31.4416704Z",
+          "elapsed_to_next_step_seconds": 0.879368,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/test_bracketed_shoulder.py",
+          "started_at": "2026-12-03T03:38:32.3210384Z",
+          "elapsed_to_next_step_seconds": 0.470346,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/nested_shoulder.py --report results/cad_nested_shoulder.json",
+          "started_at": "2026-12-03T03:38:32.7913844Z",
+          "elapsed_to_next_step_seconds": 1.5329057,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/test_nested_shoulder.py",
+          "started_at": "2026-12-03T03:38:34.3242901Z",
+          "elapsed_to_next_step_seconds": 0.8285707,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/compact_nested_shoulder.py --report results/cad_compact_nested_shoulder.json",
+          "started_at": "2026-12-03T03:38:35.1528608Z",
+          "elapsed_to_next_step_seconds": 10.5634518,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/test_compact_nested_shoulder.py",
+          "started_at": "2026-12-03T03:38:45.7163126Z",
+          "elapsed_to_next_step_seconds": 0.5293227,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/shoulder_relocation.py --report results/cad_shoulder_relocation.json",
+          "started_at": "2026-12-03T03:38:46.2456353Z",
+          "elapsed_to_next_step_seconds": 25.0983752,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/test_shoulder_relocation.py",
+          "started_at": "2026-12-03T03:39:11.3440105Z",
+          "elapsed_to_next_step_seconds": 1.5695234,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/shoulder_support_relief.py --report results/cad_shoulder_support_relief.json",
+          "started_at": "2026-12-03T03:39:12.9135339Z",
+          "elapsed_to_next_step_seconds": 9.0570433,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/test_shoulder_support_relief.py",
+          "started_at": "2026-12-03T03:39:21.9705772Z",
+          "elapsed_to_next_step_seconds": 0.674482,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/coupled_support_lanes.py --report results/cad_coupled_support_lanes.json",
+          "started_at": "2026-12-03T03:39:22.6450592Z",
+          "elapsed_to_next_step_seconds": 29.4474283,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/test_coupled_support_lanes.py",
+          "started_at": "2026-12-03T03:39:52.0924875Z",
+          "elapsed_to_next_step_seconds": 1.0802857,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/upper_chord_clearance.py --report results/cad_upper_chord_clearance.json",
+          "started_at": "2026-12-03T03:39:53.1727732Z",
+          "elapsed_to_next_step_seconds": 3.5201692,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/test_upper_chord_clearance.py",
+          "started_at": "2026-12-03T03:39:56.6929424Z",
+          "elapsed_to_next_step_seconds": 1.3487679,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/trim_root_interface.py --report results/cad_trim_root_interface.json",
+          "started_at": "2026-12-03T03:39:58.0417103Z",
+          "elapsed_to_next_step_seconds": 6.7236587,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/test_trim_root_interface.py",
+          "started_at": "2026-12-03T03:40:04.7653690Z",
+          "elapsed_to_next_step_seconds": 2.1429423,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/root_post_clearance.py --report results/cad_root_post_clearance.json",
+          "started_at": "2026-12-03T03:40:06.9083113Z",
+          "elapsed_to_next_step_seconds": 6.8310736,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/test_root_post_clearance.py",
+          "started_at": "2026-12-03T03:40:13.7393849Z",
+          "elapsed_to_next_step_seconds": 2.5485282,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/integrated_link_allocations.py --report results/cad_integrated_link_allocations.json",
+          "started_at": "2026-12-03T03:40:16.2879131Z",
+          "elapsed_to_next_step_seconds": 22.9803331,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/test_integrated_link_allocations.py",
+          "started_at": "2026-12-03T03:40:39.2682462Z",
+          "elapsed_to_next_step_seconds": 0.7257459,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/shoulder_ownership.py --report results/cad_shoulder_ownership.json",
+          "started_at": "2026-12-03T03:40:39.9939921Z",
+          "elapsed_to_next_step_seconds": 42.7104374,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/test_shoulder_ownership.py",
+          "started_at": "2026-12-03T03:41:22.7044295Z",
+          "elapsed_to_next_step_seconds": 1.758014,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/distal_stock_lightening.py --report results/cad_distal_stock_lightening.json",
+          "started_at": "2026-12-03T03:41:24.4624435Z",
+          "elapsed_to_next_step_seconds": 38.1077127,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/test_distal_stock_lightening.py",
+          "started_at": "2026-12-03T03:42:02.5701562Z",
+          "elapsed_to_next_step_seconds": 1.8867054,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/pocket_section_trade.py --report results/cad_pocket_section_trade.json",
+          "started_at": "2026-12-03T03:42:04.4568616Z",
+          "elapsed_to_next_step_seconds": 40.4809614,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/test_pocket_section_trade.py",
+          "started_at": "2026-12-03T03:42:44.9378230Z",
+          "elapsed_to_next_step_seconds": 1.9941305,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/evidence_mass_tip.py --report results/cad_evidence_mass_tip.json",
+          "started_at": "2026-12-03T03:42:46.9319535Z",
+          "elapsed_to_next_step_seconds": 46.6492513,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/test_evidence_mass_tip.py",
+          "started_at": "2026-12-03T03:43:33.5812048Z",
+          "elapsed_to_next_step_seconds": 1.7613033,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/tip_local_load.py --report results/cad_tip_local_load.json",
+          "started_at": "2026-12-03T03:43:35.3425081Z",
+          "elapsed_to_next_step_seconds": 1.9617377,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/test_tip_local_load.py",
+          "started_at": "2026-12-03T03:43:37.3042458Z",
+          "elapsed_to_next_step_seconds": 1.1817858,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/topology_mass_budget.py --report results/cad_topology_mass_budget.json",
+          "started_at": "2026-12-03T03:43:38.4860316Z",
+          "elapsed_to_next_step_seconds": 2.5682443,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/test_topology_mass_budget.py",
+          "started_at": "2026-12-03T03:43:41.0542759Z",
+          "elapsed_to_next_step_seconds": 0.8822413,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/tendon_drive_concept.py --report results/cad_tendon_drive_concept.json",
+          "started_at": "2026-12-03T03:43:41.9365172Z",
+          "elapsed_to_next_step_seconds": 3.2118612,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/test_tendon_drive_concept.py",
+          "started_at": "2026-12-03T03:43:45.1483784Z",
+          "elapsed_to_next_step_seconds": 0.8859835,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/integrated_pareto.py --report results/cad_integrated_pareto.json",
+          "started_at": "2026-12-03T03:43:46.0343619Z",
+          "elapsed_to_next_step_seconds": 2.255687,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/test_integrated_pareto.py",
+          "started_at": "2026-12-03T03:43:48.2900489Z",
+          "elapsed_to_next_step_seconds": 1.5914062,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/direct_drive_reference.py --report results/cad_direct_drive_reference.json",
+          "started_at": "2026-12-03T03:43:49.8814551Z",
+          "elapsed_to_next_step_seconds": 9.1523275,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/test_direct_drive_reference.py",
+          "started_at": "2026-12-03T03:43:59.0337826Z",
+          "elapsed_to_next_step_seconds": 1.3846674,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/harmonized_mechanical_front.py --report results/cad_harmonized_mechanical_front.json",
+          "started_at": "2026-12-03T03:44:00.4184500Z",
+          "elapsed_to_next_step_seconds": 11.223251,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/test_harmonized_mechanical_front.py",
+          "started_at": "2026-12-03T03:44:11.6417010Z",
+          "elapsed_to_next_step_seconds": 4.1148101,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/integrated_procurement.py --report results/cad_integrated_procurement.json",
+          "started_at": "2026-12-03T03:44:15.7565111Z",
+          "elapsed_to_next_step_seconds": 5.0733466,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/test_integrated_procurement.py",
+          "started_at": "2026-12-03T03:44:20.8298577Z",
+          "elapsed_to_next_step_seconds": 4.1600542,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/tcp_compliance_reference.py --report results/cad_tcp_compliance_reference.json",
+          "started_at": "2026-12-03T03:44:24.9899119Z",
+          "elapsed_to_next_step_seconds": 2.8185792,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/test_tcp_compliance_reference.py",
+          "started_at": "2026-12-03T03:44:27.8084911Z",
+          "elapsed_to_next_step_seconds": 4.1279551,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/motor_catalogue_reference.py --report results/cad_motor_catalogue_reference.json",
+          "started_at": "2026-12-03T03:44:31.9364462Z",
+          "elapsed_to_next_step_seconds": 4.9769242,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/test_motor_catalogue_reference.py",
+          "started_at": "2026-12-03T03:44:36.9133704Z",
+          "elapsed_to_next_step_seconds": 1.4112732,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/spur_elbow_reference.py --report results/cad_spur_elbow_reference.json",
+          "started_at": "2026-12-03T03:44:38.3246436Z",
+          "elapsed_to_next_step_seconds": 7.3141237,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/test_spur_elbow_reference.py",
+          "started_at": "2026-12-03T03:44:45.6387673Z",
+          "elapsed_to_next_step_seconds": 1.2826616,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/webbed_spur_reference.py --report results/cad_webbed_spur_reference.json",
+          "started_at": "2026-12-03T03:44:46.9214289Z",
+          "elapsed_to_next_step_seconds": 13.6368932,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/test_webbed_spur_reference.py",
+          "started_at": "2026-12-03T03:45:00.5583221Z",
+          "elapsed_to_next_step_seconds": 1.0255546,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/four_architecture_front.py --report results/cad_four_architecture_front.json",
+          "started_at": "2026-12-03T03:45:01.5838767Z",
+          "elapsed_to_next_step_seconds": 9.3143115,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/test_four_architecture_front.py",
+          "started_at": "2026-12-03T03:45:10.8981882Z",
+          "elapsed_to_next_step_seconds": 3.0845115,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/spur_supported_packaging.py --report results/cad_spur_supported_packaging.json",
+          "started_at": "2026-12-03T03:45:13.9826997Z",
+          "elapsed_to_next_step_seconds": 5.0481419,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/test_spur_supported_packaging.py",
+          "started_at": "2026-12-03T03:45:19.0308416Z",
+          "elapsed_to_next_step_seconds": 2.6206208,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/positive_offset_spur.py --report results/cad_positive_offset_spur.json",
+          "started_at": "2026-12-03T03:45:21.6514624Z",
+          "elapsed_to_next_step_seconds": 39.8158607,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/test_positive_offset_spur.py",
+          "started_at": "2026-12-03T03:46:01.4673231Z",
+          "elapsed_to_next_step_seconds": 3.4056701,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/spur_support_evidence.py --report results/cad_spur_support_evidence.json",
+          "started_at": "2026-12-03T03:46:04.8729932Z",
+          "elapsed_to_next_step_seconds": 3.9719027,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/test_spur_support_evidence.py",
+          "started_at": "2026-12-03T03:46:08.8448959Z",
+          "elapsed_to_next_step_seconds": 1.7111484,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/supported_spur_allocation.py --report results/cad_supported_spur_allocation.json",
+          "started_at": "2026-12-03T03:46:10.5560443Z",
+          "elapsed_to_next_step_seconds": 146.1181277,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/test_supported_spur_allocation.py",
+          "started_at": "2026-12-03T03:48:36.6741720Z",
+          "elapsed_to_next_step_seconds": 5.0146736,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/monolithic_output_reference.py --report results/cad_monolithic_output_reference.json",
+          "started_at": "2026-12-03T03:48:41.6888456Z",
+          "elapsed_to_next_step_seconds": 6.858805,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/test_monolithic_output_reference.py",
+          "started_at": "2026-12-03T03:48:48.5476506Z",
+          "elapsed_to_next_step_seconds": 4.271101,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/hybrid_split_dowel.py --report results/cad_hybrid_split_dowel.json",
+          "started_at": "2026-12-03T03:48:52.8187516Z",
+          "elapsed_to_next_step_seconds": 8.4312632,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/test_hybrid_split_dowel.py",
+          "started_at": "2026-12-03T03:49:01.2500148Z",
+          "elapsed_to_next_step_seconds": 3.818719,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/test_domestic_belt_quote_intake.py",
+          "started_at": "2026-12-03T03:49:05.0687338Z",
+          "elapsed_to_next_step_seconds": 0.1050791,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/domestic_belt_quote_intake.py --as-of $(date -u +%F) --report results/cad_domestic_belt_quote_intake.json",
+          "started_at": "2026-12-03T03:49:05.1738129Z",
+          "elapsed_to_next_step_seconds": 0.0655473,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/test_transmission_evidence_ledger.py",
+          "started_at": "2026-12-03T03:49:05.2393602Z",
+          "elapsed_to_next_step_seconds": 0.1499069,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/transmission_evidence_ledger.py --as-of $(date -u +%F) --report results/cad_transmission_evidence_intake.json",
+          "started_at": "2026-12-03T03:49:05.3892671Z",
+          "elapsed_to_next_step_seconds": 0.0523494,
+          "interrupted": false
+        },
+        {
+          "name": "python cad/test_remote_common_envelope.py",
+          "started_at": "2026-12-03T03:49:05.4416165Z",
+          "elapsed_to_next_step_seconds": 17.9900369,
+          "interrupted": false
+        },
+        {
+          "name": "actions/upload-artifact@v4",
+          "started_at": "2026-12-03T03:49:23.4316534Z",
+          "elapsed_to_next_step_seconds": null,
+          "interrupted": false
+        }
+      ],
+      "cancelled_at": null
+    }
+  ]
+}

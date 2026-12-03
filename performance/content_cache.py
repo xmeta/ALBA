@@ -29,7 +29,15 @@ def file_sha256(path):
         for block in iter(lambda:f.read(1024*1024),b''):h.update(block)
     return h.hexdigest()
 
+def scalar_text(value):
+    # JSON escapes a non-BMP scalar as a surrogate pair. Reject literal
+    # surrogate code points before encoding to avoid a key collision.
+    if type(value) is not str:raise ValueError('expected Unicode string')
+    try:value.encode('utf-8',errors='strict')
+    except UnicodeEncodeError as exc:raise ValueError('non-scalar Unicode string') from exc
+
 def canonical(value):
+    check_settings(value)
     return json.dumps(value,sort_keys=True,separators=(',',':'),ensure_ascii=True,allow_nan=False).encode('ascii')
 
 def strict_json(raw):
@@ -40,7 +48,8 @@ def strict_json(raw):
             out[k]=v
         return out
     def invalid(v):raise ValueError('nonfinite JSON constant')
-    return json.loads(raw,object_pairs_hook=pairs,parse_constant=invalid)
+    try:return json.loads(raw,object_pairs_hook=pairs,parse_constant=invalid)
+    except RecursionError as exc:raise ValueError('excessive JSON nesting') from exc
 
 def hash_map(mapping):
     if type(mapping) is not dict or any(type(k) is not str or not k or type(v) is not str or HEX.fullmatch(v) is None for k,v in mapping.items()):
@@ -50,11 +59,13 @@ def hash_map(mapping):
 def check_settings(value):
     # Strict JSON domain, no tuple/list or integer/string key aliasing.
     if type(value) is dict:
-        if any(type(k) is not str for k in value):raise ValueError('nonstring numerical setting key')
-        for v in value.values():check_settings(v)
+        for k,v in value.items():
+            scalar_text(k)
+            check_settings(v)
     elif type(value) is list:
         for v in value:check_settings(v)
-    elif value is None or type(value) in (bool,int,str):pass
+    elif type(value) is str:scalar_text(value)
+    elif value is None or type(value) in (bool,int):pass
     elif type(value) is float:
         import math
         if not math.isfinite(value):raise ValueError('nonfinite numerical setting')
@@ -150,10 +161,15 @@ class ContentCache:
         if reuse:
             try:
                 payload=self._read(key)
-                self._valid(payload,validate)
-                return payload,dict(key=key,status='hit',payload_sha256=digest_bytes(payload),payload_bytes=len(payload))
             except FileNotFoundError:reason='missing'
-            except (OSError,ValueError,UnicodeError):reason='invalid_or_unreadable'
+            except (OSError,ValueError):reason='invalid_or_unreadable'
+            else:
+                # A validator ValueError means semantic rejection. I/O,
+                # recursion and other unexpected validator failures are
+                # programming/environment errors, not cache read misses.
+                try:self._valid(payload,validate)
+                except ValueError:reason='invalid_or_unreadable'
+                else:return payload,dict(key=key,status='hit',payload_sha256=digest_bytes(payload),payload_bytes=len(payload))
         payload=generate()
         if type(payload) is not bytes or len(payload)>self.max_payload:raise ValueError('generated payload type or size')
         self._valid(payload,validate)

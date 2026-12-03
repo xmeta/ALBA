@@ -1,0 +1,26 @@
+{
+  "schema": "alba-cable-catalogue-leads-v1",
+  "observed_date": "2026-12-04",
+  "manufacturer": "Carl Stahl TECHNOCABLES",
+  "url": "https://www.carlstahl-technocables.com/gb/en/products/wire-ropes-and-strands/stainless-steel-wire-rope/",
+  "construction": "AISI 316, 6x19 WSC, uncoated",
+  "source_table": "AISI 316 | 6 x 19 - WSC; 3-6 mm SKU footnote 2: wire tensile strength 1570 N/mm2; not assembled fatigue capacity",
+  "observations": [
+    {"sku":"SE000031","diameter_mm":2,"minimum_breaking_force_N":2768,"mass_kg_per_m":0.017},
+    {"sku":"SE000033","diameter_mm":3,"minimum_breaking_force_N":4690,"mass_kg_per_m":0.0342},
+    {"sku":"SE000034","diameter_mm":4,"minimum_breaking_force_N":8340,"mass_kg_per_m":0.0609},
+    {"sku":"SE000035","diameter_mm":5,"minimum_breaking_force_N":13000,"mass_kg_per_m":0.0952},
+    {"sku":"SE000036","diameter_mm":6,"minimum_breaking_force_N":18800,"mass_kg_per_m":0.138}
+  ],
+  "separate_reference": {
+    "url":"https://www.s3i.co.uk/wire-rope-technical.php",
+    "construction":"7x19 general guidance, not a certificate for the selected SKU",
+    "nominal_area_modulus_Pa":47500000000,
+    "recommended_pulley_diameter_ratio":25,
+    "area_basis":"pi times nominal diameter squared / 4, not metallic fill area"
+  },
+  "actual_EA":null,
+  "actual_bending_fatigue":null,
+  "actual_termination_capacity":null,
+  "actual_landed_cost_JPY":null
+}

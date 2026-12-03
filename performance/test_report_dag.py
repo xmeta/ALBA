@@ -16,10 +16,10 @@ def spec():return json.loads(GRAPH.read_text())
 class ReportDAGTests(unittest.TestCase):
     def test_cli_edges_and_workflow_order(self):
         g=ReportDAG(spec())
-        self.assertEqual(len(g.nodes),54)
-        self.assertEqual(sum(len(n['depends_on']) for n in g.nodes.values()),201)
-        self.assertEqual(len(g.input_consumers),30)
-        self.assertEqual(len(g.outputs),77)
+        self.assertEqual(len(g.nodes),56)
+        self.assertEqual(sum(len(n['depends_on']) for n in g.nodes.values()),214)
+        self.assertEqual(len(g.input_consumers),33)
+        self.assertEqual(len(g.outputs),79)
         self.assertEqual(len(g.verified),15)
         self.assertEqual(g.unresolved_boundaries(),{})
         workflow=(ROOT/'.github/workflows/cad-screen.yml').read_text()
@@ -29,7 +29,10 @@ class ReportDAGTests(unittest.TestCase):
             mains=[s for s in source.body if isinstance(s,ast.If) and ast.unparse(s.test)=="__name__ == '__main__'"]
             self.assertEqual(len(mains),1,i)
             inputs=set();date_sensitive=False
-            for x in ast.walk(mains[0]):
+            scan=[mains[0]]
+            if i=='assembly_packages':
+                scan.extend(s for s in source.body if isinstance(s,ast.FunctionDef) and s.name in ('load_sources','generate'))
+            for x in (x for root in scan for x in ast.walk(root)):
                 if isinstance(x,ast.Call) and isinstance(x.func,ast.Name) and x.func.id=='load':
                     self.assertEqual(len(x.args),1)
                     self.assertIsInstance(x.args[0],ast.Constant)
@@ -65,6 +68,10 @@ class ReportDAGTests(unittest.TestCase):
                 self.assertTrue(n['always_run_reason'])
                 self.assertEqual(declared-inputs,{'results/cad_fore_insert_trade.json','results/cad_system_trade.json',
                     'results/cad_lightweight_elbow.json','results/cad_fork_elbow.json','results/cad_moment_elbow.json'})
+                self.assertTrue(inputs<=declared)
+            elif i=='assembly_packages':
+                self.assertTrue(n['always_run_reason'])
+                self.assertEqual(declared-inputs,{'config/nominal.toml','bom/shoulder_bearing_leads.json','bom/nested_bearing_leads.json'})
                 self.assertTrue(inputs<=declared)
             else:self.assertEqual(inputs,declared,i)
             self.assertEqual(date_sensitive,n['date_sensitive'],i)

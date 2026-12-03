@@ -21,6 +21,23 @@
       "date_sensitive": false
     },
     {
+      "id": "integrated_design_intake",
+      "script": "cad/integrated_design_intake.py",
+      "output": "results/cad_integrated_design_intake.json",
+      "depends_on": ["four_architecture_front", "integrated_procurement"],
+      "inputs": ["config/nominal.toml"],
+      "date_sensitive": false
+    },
+    {
+      "id": "assembly_packages",
+      "script": "cad/assembly_packages.py",
+      "output": "results/cad_assembly_packages.json",
+      "depends_on": ["integrated_design_intake", "four_architecture_front", "harmonized_mechanical_front", "integrated_link_allocations", "evidence_mass_tip", "tendon_drive_concept", "direct_drive_reference", "motor_catalogue_reference", "webbed_spur_reference", "coupled_support_lanes", "integrated_procurement"],
+      "inputs": ["cad/assembly_market_observations.json", "bom/motor_catalogue_observations.json", "bom/integrated_procurement_observations.json", "config/nominal.toml", "bom/shoulder_bearing_leads.json", "bom/nested_bearing_leads.json", "bom/cable_catalogue_leads.json", "bom/spur_support_catalogue.json", "bom/drive_price_leads.json"],
+      "date_sensitive": false,
+      "always_run_reason": "CAD multi-file publication and import closure unresolved"
+    },
+    {
       "id": "bracketed_shoulder",
       "script": "cad/bracketed_shoulder.py",
       "output": "results/cad_bracketed_shoulder.json",

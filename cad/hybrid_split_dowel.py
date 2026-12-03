@@ -18,7 +18,7 @@ from coupled_support_lanes import unique_map
 from integrated_elbow import model_from_rows
 from integrated_pareto import candidate,profile_result
 from harmonized_mechanical_front import canonical_boxes
-from spur_elbow_reference import stop
+from spur_stop_reuse import StopPlan,StopReuse
 from webbed_spur_reference import mesh_reference
 from monolithic_output_reference import continuous_geometry
 
@@ -101,7 +101,7 @@ def demand(g,T):
         scenarios=out,actual_load_sharing=None,actual_contact_stress=None,actual_pin_strength=None,
         actual_joint_capacity=None,actual_joint_stiffness=None,actual_fatigue_life=None)
 
-def report(m,integrated,parent,web,offset,supported,mono):
+def report(m,integrated,parent,web,offset,supported,mono,*,stop_reuse=True,verify_stop_reuse=False,stop_statistics=None):
     ih=digest(integrated);ph=digest(parent);wh=digest(web);oh=digest(offset);sh=digest(supported);mh=digest(mono)
     if mono['study_version']!='alba-monolithic-output-v1' or any(mono[k]!=v for k,v in (('integrated_sha256',ih),('parent_sha256',ph),('web_sha256',wh),('offset_sha256',oh),('supported_sha256',sh))):raise ValueError('lineage')
     if offset['web_sha256']!=wh or supported['offset_sha256']!=oh or supported['parent_sha256']!=ph:raise ValueError('upstream lineage')
@@ -113,7 +113,8 @@ def report(m,integrated,parent,web,offset,supported,mono):
     sc=unique_map(supported['candidates'],lambda x:tuple(x['source_identity']),3456)
     mc=unique_map(mono['candidates'],lambda x:tuple(x['source_identity']),864)
     if set(gs)!=set(pp) or set(mc)!={(*k,mat) for k in wc for mat in ('steel_reference','aluminum_reference')} or set(oc)!={(*k,gap) for k in wc for gap in (22.,30.)} or set(sc)!={(*k,OD,f) for k in oc for OD in (32.,36.) for f in (.25,.75)}:raise ValueError('population')
-    motions={k:[b for b in canonical_boxes(x) if b['kind']=='stop'] for k,x in pp.items()}
+    motions={k:StopPlan.build([b for b in canonical_boxes(x) if b['kind']=='stop']) for k,x in pp.items()}
+    engine=StopReuse(stop_reuse,verify_stop_reuse)
     out=[]
     for k,w in sorted(wc.items()):
         p=oc[(*k,22.)];l=ls[tuple(p['layout_identity'])];g=w['geometry']
@@ -130,7 +131,7 @@ def report(m,integrated,parent,web,offset,supported,mono):
             _compare(list(u),p['upper_mass_com_I'],'upper unchanged')
             delta=pin['mass_kg']-sum(x['removed_mass_kg'] for x in changes)
             _compare(u[0]+f[0],p['metrics']['moving_allocation_kg']+delta,'mass addition')
-            ss=[stop(alt,b,g['ratio'],p['spin_polar_inertia_kgm2']) for b in motions[k[:2]]]
+            ss=engine.evaluate(alt,motions[k[:2]],g['ratio'],p['spin_polar_inertia_kgm2'])
             witness=max(ss,key=lambda a:a['transmitted_output_torque_triangle_Nm'])
             T=witness['transmitted_output_torque_triangle_Nm'];mesh=mesh_reference(g,T);load=demand(z,T)
             metrics=dict(updated_fore_allocation_kg=f[0],added_net_dowel_mass_kg=delta,
@@ -154,6 +155,7 @@ def report(m,integrated,parent,web,offset,supported,mono):
     obj={x:'min' for x in ('updated_fore_allocation_kg','transmitted_output_torque_triangle_Nm','pitch_point_hertz_pressure_MPa','equal_share_projected_bearing_reference_MPa','single_pin_projected_bearing_reference_MPa')}
     obj['minimum_radial_ligament_mm']='max'
     profile=profile_result('hybrid_split_dowel_reference',obj,(),'Local stock and ideal positive torque transfer reference only.',out)
+    if stop_statistics is not None:stop_statistics.update(engine.statistics())
     return dict(study_version='alba-hybrid-split-dowel-v1',integrated_sha256=ih,parent_sha256=ph,web_sha256=wh,offset_sha256=oh,supported_sha256=sh,monolithic_sha256=mh,
         candidate_count=len(out),stop_count=sum(x['stop_count'] for x in out),linked_support_reference_count=sum(len(x['linked_support_sensitivities']) for x in out),
         candidates=out,profiles=[profile],actual_qualified_ids=[],physical_gates='OPEN',hardware_motion_authorized=False,mass_reference_is_exclusion=False,
@@ -162,7 +164,11 @@ def report(m,integrated,parent,web,offset,supported,mono):
             'Recompute planar distal stop torque and steel-steel Hertz reference only. Support links arithmetic mass substitution, not updated full supported dynamics. Local profile not actual material/architecture selection; keep all alternatives, no cutoff or physical qualification.'])
 
 if __name__=='__main__':
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--evidence-dir',type=Path,default=ROOT/'results');p.add_argument('--report',type=Path,required=True);a=p.parse_args()
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--evidence-dir',type=Path,default=ROOT/'results');p.add_argument('--report',type=Path,required=True);p.add_argument('--no-stop-reuse',action='store_true');p.add_argument('--verify-stop-reuse',action='store_true');p.add_argument('--stop-profile',type=Path);a=p.parse_args()
     load=lambda n:read_json(a.evidence_dir/n)
-    r=report(load_model(ROOT/'config/nominal.toml'),load('cad_integrated_link_allocations.json'),load('cad_evidence_mass_tip.json'),load('cad_webbed_spur_reference.json'),load('cad_positive_offset_spur.json'),load('cad_supported_spur_allocation.json'),load('cad_monolithic_output_reference.json'))
+    stats={}
+    r=report(load_model(ROOT/'config/nominal.toml'),load('cad_integrated_link_allocations.json'),load('cad_evidence_mass_tip.json'),load('cad_webbed_spur_reference.json'),load('cad_positive_offset_spur.json'),load('cad_supported_spur_allocation.json'),load('cad_monolithic_output_reference.json'),stop_reuse=not a.no_stop_reuse,verify_stop_reuse=a.verify_stop_reuse,stop_statistics=stats)
     a.report.write_text(json.dumps(r,separators=(',',':'),allow_nan=False)+'\n')
+    if a.stop_profile:
+        a.stop_profile.parent.mkdir(parents=True,exist_ok=True)
+        a.stop_profile.write_text(json.dumps(stats,indent=2,allow_nan=False)+'\n')

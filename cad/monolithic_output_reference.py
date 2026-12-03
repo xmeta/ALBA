@@ -16,7 +16,7 @@ from transmission_evidence_ledger import read_json
 from coupled_support_lanes import unique_map
 from integrated_elbow import model_from_rows
 from harmonized_mechanical_front import canonical_boxes
-from spur_elbow_reference import stop
+from spur_stop_reuse import StopPlan,StopReuse
 from webbed_spur_reference import mesh_reference
 from integrated_pareto import candidate,profile_result
 
@@ -86,7 +86,7 @@ def section_reference(g,material,T,mesh,geom):
         actual_material_grade=None,actual_tooth_capacity=None,actual_section_capacity=None,
         actual_structural_stiffness=None,actual_fatigue_life=None)
 
-def report(m,integrated,parent,web,offset,supported):
+def report(m,integrated,parent,web,offset,supported,*,stop_reuse=True,verify_stop_reuse=False,stop_statistics=None):
     ih=digest(integrated);ph=digest(parent);wh=digest(web);oh=digest(offset);sh=digest(supported)
     if offset['study_version']!='alba-positive-offset-spur-v1' or supported['study_version']!='alba-supported-spur-allocation-v1' or any(offset[k]!=v for k,v in (('integrated_sha256',ih),('parent_sha256',ph),('web_sha256',wh))) or any(supported[k]!=v for k,v in (('offset_sha256',oh),('parent_sha256',ph),('web_sha256',wh))):raise ValueError('lineage')
     gs=unique_map([x for x in integrated['cases'] if x['architecture']=='cross' and x['design_id']!='control'],lambda x:(x['case_id'],x['design_id']),12)
@@ -96,7 +96,8 @@ def report(m,integrated,parent,web,offset,supported):
     ls=unique_map(offset['layouts'],lambda x:tuple(x['source_identity']),288)
     sc=unique_map(supported['candidates'],lambda x:tuple(x['source_identity']),3456)
     if set(gs)!=set(pp) or set(oc)!={(*k,gap) for k in wc for gap in (22.,30.)} or set(sc)!={(*k,OD,f) for k in oc for OD in (32.,36.) for f in (.25,.75)}:raise ValueError('population')
-    motions={k:[b for b in canonical_boxes(x) if b['kind']=='stop'] for k,x in pp.items()}
+    motions={k:StopPlan.build([b for b in canonical_boxes(x) if b['kind']=='stop']) for k,x in pp.items()}
+    engine=StopReuse(stop_reuse,verify_stop_reuse)
     out=[]
     for k,w in sorted(wc.items()):
         x=oc[(*k,22.)];layout=ls[tuple(x['layout_identity'])];g=w['geometry']
@@ -111,7 +112,7 @@ def report(m,integrated,parent,web,offset,supported):
             # Distal load depends only on fore properties. Upper support
             # allocation and spin fraction do not affect this triangle.
             J=x['spin_polar_inertia_kgm2'];N=g['ratio']
-            ss=[stop(alt,b,N,J) for b in motions[k[:2]]]
+            ss=engine.evaluate(alt,motions[k[:2]],N,J)
             wmax=max(ss,key=lambda a:a['transmitted_output_torque_triangle_Nm'])
             T=wmax['transmitted_output_torque_triangle_Nm'];mesh=mesh_reference(g,T)
             section=section_reference(g,material,T,mesh,geo)
@@ -138,6 +139,7 @@ def report(m,integrated,parent,web,offset,supported):
     # Material grade and tooth feasibility unresolved; separate cohorts,
     # no cross-material conclusion from lower modulus contact pressure.
     profiles=[profile_result('monolithic_'+mat,obj,(),'Conditional output stock and nominal section loads only.',[x for x in out if x['material']==mat]) for mat in MATERIALS]
+    if stop_statistics is not None:stop_statistics.update(engine.statistics())
     return dict(study_version='alba-monolithic-output-v1',integrated_sha256=ih,parent_sha256=ph,web_sha256=wh,offset_sha256=oh,supported_sha256=sh,
         candidate_count=len(out),stop_count=sum(x['stop_count'] for x in out),linked_support_reference_count=sum(len(x['linked_support_sensitivities']) for x in out),
         candidates=out,profiles=profiles,actual_qualified_ids=[],hardware_motion_authorized=False,physical_gates='OPEN',mass_reference_is_exclusion=False,
@@ -147,7 +149,11 @@ def report(m,integrated,parent,web,offset,supported):
             'Linked support masses are arithmetic material substitution only; no full supported dynamics recomputation or ranking. Separate material profiles; all prior candidates retained. No mass cutoff or actual qualification.'])
 
 if __name__=='__main__':
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--evidence-dir',type=Path,default=ROOT/'results');p.add_argument('--report',type=Path,required=True);a=p.parse_args()
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--evidence-dir',type=Path,default=ROOT/'results');p.add_argument('--report',type=Path,required=True);p.add_argument('--no-stop-reuse',action='store_true');p.add_argument('--verify-stop-reuse',action='store_true');p.add_argument('--stop-profile',type=Path);a=p.parse_args()
     load=lambda n:read_json(a.evidence_dir/n)
-    r=report(load_model(ROOT/'config/nominal.toml'),load('cad_integrated_link_allocations.json'),load('cad_evidence_mass_tip.json'),load('cad_webbed_spur_reference.json'),load('cad_positive_offset_spur.json'),load('cad_supported_spur_allocation.json'))
+    stats={}
+    r=report(load_model(ROOT/'config/nominal.toml'),load('cad_integrated_link_allocations.json'),load('cad_evidence_mass_tip.json'),load('cad_webbed_spur_reference.json'),load('cad_positive_offset_spur.json'),load('cad_supported_spur_allocation.json'),stop_reuse=not a.no_stop_reuse,verify_stop_reuse=a.verify_stop_reuse,stop_statistics=stats)
     a.report.write_text(json.dumps(r,separators=(',',':'),allow_nan=False)+'\n')
+    if a.stop_profile:
+        a.stop_profile.parent.mkdir(parents=True,exist_ok=True)
+        a.stop_profile.write_text(json.dumps(stats,indent=2,allow_nan=False)+'\n')

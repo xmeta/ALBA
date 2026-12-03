@@ -60,6 +60,7 @@ jobs:
       - run: python optimization/test_pareto.py
       - run: python optimization/test_cost.py
       - run: python cad/test_integrated_elbow.py
+      - run: python cad/test_verify_evidence_publication.py
       - run: python cad/verify_evidence.py --publish-derived
       - run: python cad/test_elbow_retention.py
       - run: python cad/test_elbow_abutment.py

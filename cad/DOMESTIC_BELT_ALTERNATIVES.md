@@ -1365,3 +1365,44 @@ equilibrium and reaction/stress/deflection arithmetic. Pin #99 reviewed
 common cohort extrema. No mass cutoff, no elimination of candidates, no
 actual clearance, procurement or operational authorization. Physical gates
 OPEN.
+
+## Positive-offset spur with fore-bridge face extension (PR #100 follow-up)
+
+The independent #100 review identified 576/4608 nonnegative local
+envelope layouts, but zero with positive overlap at the unchanged rotor
+extension. Pin the reviewed counts and support extrema. Preserve the
+negative-z and positive-z layouts in the original report. Explore only
+the positive clean z48 family here, with both 22/30 mm motor gaps.
+Instead of passing an overlapping cylinder through the existing bridge
+or relocating the forearm, use the bridge as an unqualified nominal
+face connection: original rotor extension ends at z33, existing bridge
+occupies z33..39, new annular extension occupies z39..51/53 for
+6/10 mm gear width. Bore and OD match the existing terminal annulus;
+wheel bore matches extension OD with full-width nominal engagement.
+The plate's gross face covers the annulus; the prior bridge pocket is
+outside its radial extent. This is a geometric contact path only,
+not proof that the bridge transmits torque to the extension.
+Joint fastening/locating, actual contact/fit, bolt holes, fatigue,
+local bending and out-of-plane loads remain OPEN.
+
+Refine each fore box's unrestricted swept envelope to the exact
+radial interval of its gross rectangular footprint, rather than a
+solid disk from radius zero. Tubes/webs still use bounding boxes,
+pockets ignored; check new extension against every retained and
+new represented envelope. Preserve intentional tooth and shaft
+interfaces from #100. Nonnegative envelope gap and nominal engagement
+are not actual fit or connected load path.
+
+288 placement geometries (144 x two gaps) and 864 represented allocation
+sensitivities (432 webbed candidates x two gaps). Add aluminum
+extension at 2810 kg/m³ and solid steel 12 mm shaft stock at 7850 kg/m³,
+length b+gap. Keep existing mount allowances; actual support and housing
+mass/cost unknown, not zero. Shaft inertia is included in upper-link
+ledger and in the spin correction once. Recompute 62,208 normal cycles,
+165,888 stop boxes, plus 20,736 matched cycles under the common ideal
+power convention; do not combine unlike energy objectives.
+Compute updated scalar motor demand, support reactions and deflection,
+extension-only torsional stiffness (assumed G=26 GPa). No assembled
+stiffness, actual bearing capacity, qualified fit, cost or performance.
+Keep all upstream candidates and separate conditional front; no fixed
+mass cutoff or physical authorization. All physical gates OPEN.

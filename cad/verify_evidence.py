@@ -1,5 +1,7 @@
 """Regenerate every tracked CAD evidence file and fail on semantic drift."""
+import argparse
 import json
+import shutil
 import math
 import re
 import subprocess
@@ -34,7 +36,33 @@ def compare_scad(a,b):
         if abs(float(x)-float(y))>1.1e-6:
             raise AssertionError(f'SCAD decimal {i}: {x} != {y}')
 
-def main():
+# Only reports already generated twice and compared in full below.
+# The intake CSV/gzip path still runs separately, with its trace output.
+DERIVED_OUTPUTS={
+    'retention':'cad_elbow_retention',
+    'abutment':'cad_elbow_abutment',
+    'relief':'cad_adapter_relief',
+    'external':'cad_elbow_external',
+    'drive':'cad_elbow_drive_interfaces',
+    'web':'cad_elbow_web_relocation',
+    'torque':'cad_elbow_torque_interfaces',
+    'distal':'cad_elbow_distal_loads',
+    'tension':'cad_elbow_tension_sensitivity',
+    'reactions':'cad_elbow_bearing_reactions',
+    'drag':'cad_remote_inertia_drag',
+    'common':'cad_remote_common_envelope',
+}
+
+def publish_derived(tmp,destination):
+    """Publish the verified tracked-parent reports under the existing CLI names."""
+    for label,name in DERIVED_OUTPUTS.items():
+        for src_suffix,dst_suffix in (('.json','.json'),('-manifest.json','_manifest.json')):
+            source=tmp/f'{label}-tracked{src_suffix}'
+            target=destination/f'{name}{dst_suffix}'
+            shutil.copyfile(source,target)
+            print(f'PUBLISHED verified evidence: {target.name}')
+
+def main(publish=False):
     with tempfile.TemporaryDirectory() as tmp:
         t=Path(tmp)
         for p in FILES: (t/p).parent.mkdir(parents=True,exist_ok=True)
@@ -154,4 +182,10 @@ def main():
             if a!=b:raise AssertionError('common envelope evidence mismatch '+suffix)
             print('PASS derived common envelope evidence: '+suffix)
 
-if __name__=='__main__': main()
+        if publish:
+            publish_derived(t,ROOT/'results')
+
+if __name__=='__main__':
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument('--publish-derived',action='store_true',help='Publish verified derived reports after all comparisons succeed')
+    main(p.parse_args().publish_derived)

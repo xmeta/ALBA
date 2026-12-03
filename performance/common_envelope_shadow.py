@@ -140,7 +140,9 @@ def worker(directory):
     sys.path.insert(0,str(script.parent))
     sys.argv=[str(script),'--evidence-dir',str(ROOT/'results'),
         '--report',str(directory/'report.json'),'--manifest',str(directory/'manifest.json')]
+    started=time.perf_counter()
     runpy.run_path(str(script),run_name='__main__')
+    cli_seconds=time.perf_counter()-started
     modules=set()
     for m in tuple(sys.modules.values()):
         f=getattr(m,'__file__',None)
@@ -149,7 +151,7 @@ def worker(directory):
             if p.is_relative_to(ROOT):modules.add(p.relative_to(ROOT).as_posix())
     native=native_inventory()
     (directory/'observed.json').write_text(json.dumps(dict(opened=sorted(observed),modules=sorted(modules),
-        environment=worker_env,native=native),indent=2,allow_nan=False))
+        environment=worker_env,native=native,cli_seconds=cli_seconds),indent=2,allow_nan=False))
 
 def main():
     p=argparse.ArgumentParser(description=__doc__)
@@ -164,7 +166,7 @@ def main():
     with tempfile.TemporaryDirectory(prefix='alba-common-shadow-') as tmp:
         directory=Path(tmp);cache=ContentCache(directory/'cas')
         trials=[];events=[];all_observed=[];blocked=set();unknown=set()
-        regenerated=[];reused=[];native_reference=None;seed=None
+        regenerated=[];cli_times=[];reused=[];native_reference=None;seed=None
 
         def fresh(phase):
             nonlocal native_reference,seed
@@ -181,7 +183,8 @@ def main():
             if context(ROOT,environment())!=before:raise ValueError('input/environment changed during shadow trial')
             if not payload_valid(generated,reference):raise ValueError('independent common envelope differs')
             all_observed.append(dict(phase=phase,**observed))
-            regenerated.append(elapsed);trials.append(dict(mode='regenerate',phase=phase,seconds=elapsed))
+            regenerated.append(elapsed);cli_times.append(observed['cli_seconds'])
+            trials.append(dict(mode='regenerate',phase=phase,seconds=elapsed,cli_seconds=observed['cli_seconds']))
             seed=generated
             return generated
 
@@ -216,11 +219,12 @@ def main():
         # If a later worker disqualifies the candidate, no earlier observed
         # transport timing is promoted to an eligible reuse trial.
         eligible=not blocked and len(reused)==3
-        result=dict(schema=VERSION,checkout_head=os.environ.get('GITHUB_SHA'),
+        result=dict(schema=VERSION,github_event_sha=os.environ.get('GITHUB_SHA'),
             input_key=key,key_context=before,environment=env,worker_observations=all_observed,
             undeclared_observations=sorted(unknown),reuse_blockers=sorted(blocked),
             independent_regeneration_seconds=regenerated[0],trials=trials,
             regeneration_summary=timing_summary(regenerated),
+            original_cli_summary=timing_summary(cli_times),
             warm_restore_summary=timing_summary(reused) if reused else None,
             output_hashes={REPORT:digest_bytes(unpack(reference)[0]),MANIFEST:digest_bytes(unpack(reference)[1])},
             packed_output_sha256=digest_bytes(reference),events=events,

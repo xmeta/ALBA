@@ -5,7 +5,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from assembly_packages import generate, select, compare_robust, bind_sources, ROOT
+from assembly_packages import generate, select, compare_robust, load_sources, ROOT
 from integrated_design_intake import report
 from test_integrated_design_intake import fixture
 from transmission_evidence_ledger import read_json
@@ -61,23 +61,39 @@ class AssemblyPackageTests(unittest.TestCase):
         load = lambda n: read_json(ROOT/'results'/n)
         intake = load('cad_integrated_design_intake.json')
         expected = load('cad_assembly_packages.json')
-        sources = bind_sources(intake, load('cad_four_architecture_front.json'),
-                               load('cad_harmonized_mechanical_front.json'),
-                               dict(integrated=load('cad_integrated_link_allocations.json'),
-                                    belt=load('cad_evidence_mass_tip.json'),
-                                    cable=load('cad_tendon_drive_concept.json'),
-                                    direct=load('cad_direct_drive_reference.json'),
-                                    catalogue=load('cad_motor_catalogue_reference.json'),
-                                    spur=load('cad_webbed_spur_reference.json')),
-                               read_json(ROOT/'bom/motor_catalogue_observations.json'))
+        sources = load_sources(intake,ROOT/'results')
+        observations=read_json(ROOT/'bom/integrated_procurement_observations.json')
         with tempfile.TemporaryDirectory() as d:
-            r = generate(intake,self.market,d,sources)
+            r = generate(intake,self.market,d,sources,observations)
             self.assertEqual(json.loads(json.dumps(r)),expected)
         self.assertEqual({p['candidate_id'] for p in expected['packages']},{c['id'] for c,_ in select(intake)})
         self.assertEqual(expected['candidate_count'],792)
+        comparison=expected['assumption_comparison']
+        self.assertEqual(comparison['all_candidate_count'],792)
+        self.assertEqual(comparison['scenario_count'],12)
+        self.assertTrue(all(x['candidate_count']==792 and x['front_ids']
+                            for x in comparison['all_candidate_scenarios']))
+        self.assertEqual(comparison['actual_installed_front_ids'],[])
+        self.assertEqual(comparison['physical_feasibility'],'unknown')
+        self.assertFalse(comparison['release_authority'])
+        self.assertEqual(len(comparison['seed_comparison_rows']),4)
+        self.assertEqual(set(comparison['seed_finite_interval_ranking']['feasible_ids']),
+                         {p['candidate_id'] for p in expected['packages']})
+        self.assertEqual(len(expected['robust_comparison']['ranking']['unresolved_ids']),792)
         for p in expected['packages']:
             self.assertTrue(all(p['geometry']['source_geometry_matches'].values()))
-            for file in p['cad_files'].values():
+            clearance=p['sampled_clearance']
+            self.assertEqual(clearance['pose_count'],99)
+            self.assertIsNone(clearance['actual_collision_free'])
+            self.assertEqual(clearance['pair_count'],len(clearance['pairs']))
+            self.assertTrue(all(sum(x[k] for k in ('separated_samples','contact_possible_samples','overlap_possible_samples'))==99 for x in clearance['pairs']))
+            ready=p['manufacturing_readiness']
+            self.assertTrue(ready['source_ledger_coverage_verified'])
+            self.assertTrue(all(v['complete_cost_JPY'] is None for v in ready['lot_requirements'].values()))
+            self.assertEqual(len(ready['physical_tests']),14)
+            self.assertTrue(all(g['status']=='OPEN' for g in ready['physical_tests']))
+            self.assertEqual(set(p['folded_mesh_validation']),set(p['mesh_validation']))
+            for file in [*p['cad_files'].values(),*p['folded_cad_files'].values()]:
                 data=(ROOT/'results/cad_assembly_packages'/file['path']).read_bytes()
                 self.assertEqual(hashlib.sha256(data).hexdigest(),file['sha256'])
 

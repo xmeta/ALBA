@@ -6,6 +6,7 @@ The mesh is a collection of closed component surfaces, not a boolean union.
 import json
 import math
 import re
+import tomllib
 from collections import Counter
 from pathlib import Path
 
@@ -13,6 +14,49 @@ ROOT = Path(__file__).resolve().parents[1]
 N = 64
 DESIGNS = {'balanced': (16., 52., 33.), 'light': (16., 52., 33.),
            'section': (16., 53., 33.)}
+
+def joint_limits():
+    with (ROOT/'config/nominal.toml').open('rb') as f:
+        j=tomllib.load(f)['joint']
+    return dict(q1_deg=[-120.,120.],q2_deg=[j['q2_min_deg'],j['q2_max_deg']],
+                q1_basis='cad/envelope.py provisional screen',q2_basis='config/nominal.toml')
+
+
+def attachment(c):
+    """Owner of the geometric envelope, not a resolved bearing/drive installation."""
+    n,r=c['id'],c['role']
+    if n in ('J1_lower_bearing','J1_nested_bearing','J2_lower_bearing','J2_upper_bearing'):
+        return 'base','coaxial catalogue envelope only; race attachment and relative rotation unresolved'
+    if n in ('direct_motor_kit','elbow_bearing','load_retention','elbow_guard'):
+        return 'upper','provisional joint envelope; moving internal parts unresolved'
+    if n.startswith(('spur_wheel_','cable_cable_','elbow_outer_','elbow_rotor_','elbow_flange_')) or n in ('direct_rotor','remote_pulley_elbow','elbow_web','elbow_output_adapter','cable_drum_elbow') or r in ('fore_link','tool'):
+        return 'fore','source fore ownership or provisional tool/output attachment'
+    if n.startswith(('spur_motor','spur_pinion','elbow_steel','elbow_inner','remote_belt_span','cable_span','direct_stator')) or r=='upper_link' or n in ('upper_guard','harness','shoulder_shaft','shoulder_pulley_output'):
+        return 'upper','source upper ownership or provisional upper attachment'
+    return 'base','base-fixed envelope; coaxial spin or flexible motion unresolved'
+
+
+def pose_assembly(assembly,q1_deg,q2_deg):
+    limits=joint_limits()
+    for key,value in [('q1_deg',q1_deg),('q2_deg',q2_deg)]:
+        if not math.isfinite(value) or not limits[key][0]<=value<=limits[key][1]:
+            raise ValueError('pose outside screening range: '+key)
+    def rot(x,y,deg):
+        t=math.radians(deg); return x*math.cos(t)-y*math.sin(t),x*math.sin(t)+y*math.cos(t)
+    elbow=rot(240.,0.,q1_deg)
+    parts=[]
+    for c in assembly['components']:
+        group,basis=attachment(c)
+        group=c.get('attachment_group',group); basis=c.get('attachment_basis',basis)
+        x,y,z=c.get('reference_center_mm',c['center_mm'])
+        angle=0. if group=='base' else q1_deg if group=='upper' else q1_deg+q2_deg
+        if group=='fore':
+            u,v=rot(x-240.,y,angle); center=[elbow[0]+u,elbow[1]+v,z]
+        else:
+            u,v=rot(x,y,angle); center=[u,v,z]
+        parts.append(dict(c,reference_center_mm=[x,y,z],center_mm=center,rotation_z_deg=angle,
+                          attachment_group=group,attachment_basis=basis))
+    return dict(assembly,components=parts,pose=dict(q1_deg=q1_deg,q2_deg=q2_deg,axes='x link, y vertical, z joint'),joint_limits=limits)
 
 
 def _source_case(source_data, name, key):
@@ -60,6 +104,7 @@ def build(candidate, source_data=None):
         stations = integrated['geometry']['revised_elbow_annular_stations']
         hub = next(s['ri'] for s in stations if s['name']=='web')
     components = []
+    shoulder = None
 
     def add(name, role, shape, center, dims, source, missing, axis='z', status='PROVISIONAL_ENVELOPE'):
         if any(not math.isfinite(x) for x in center+dims) or any(x <= 0 for x in (dims if shape=='box' else dims[:2])):
@@ -98,6 +143,33 @@ def build(candidate, source_data=None):
     box('base_frame', 'base', (0., -50., -100.), (110., 80., 100.))
     ring('shoulder_support', 'shoulder', (0., 0., -45.), 40., 90., 15.)
     ring('shoulder_shaft', 'shoulder', (0., 0., -35.), 15., 110.)
+    if integrated:
+        # integrated_link_allocations.STOCK fixes this support configuration.
+        # The sleeve section and bearing stations are modeled stock references.
+        components[:] = [c for c in components if c['id'] not in ('shoulder_support','shoulder_shaft')]
+        if source_data and 'shoulder' in source_data:
+            rows=source_data['shoulder']['stocks']
+            matches=[r for r in rows if r['stock_key']==[-125.,26.,'61908-2RS1',-94.,7.,17.]]
+            if len(matches)!=1:
+                raise ValueError('shoulder stock identity')
+            shoulder=matches[0]
+        if shoulder:
+            rows=[r for r in shoulder['rows'] if r['name']!='J2_sleeve']+shoulder['material_sections']
+        else:
+            rows=[dict(name='J1_shaft',ri=7.,ro=8.5,z0=-154.5,z1=25.),
+                  dict(name='sleeve_long',ri=17.,ro=20.,z0=-101.,z1=4.),
+                  dict(name='sleeve_terminal',ri=15.,ro=20.,z0=4.,z1=19.)]
+            for name,sku,z in [('J1_lower_bearing','61903-2RS1',-151.),('J1_nested_bearing','61903-2RS1',12.),('J2_lower_bearing','61908-2RS1',-94.),('J2_upper_bearing','61908-2RS1',-36.75)]:
+                file='shoulder_bearing_leads.json' if sku=='61903-2RS1' else 'nested_bearing_leads.json'
+                b=next(r for r in json.loads((ROOT/'bom'/file).read_text(encoding='utf-8'))['bearings'] if r['sku']==sku)
+                rows.append(dict(name=name,sku=sku,ri=b['d']/2,ro=b['D']/2,z0=z-b['B']/2,z1=z+b['B']/2))
+        for r in rows:
+            name='shoulder_shaft' if r['name']=='J1_shaft' else r['name'] if 'sku' in r else 'shoulder_'+r['name']
+            stock(name,'shoulder',(0.,0.,(r['z0']+r['z1'])/2),r['ro'],r['z1']-r['z0'],r['ri'],
+                  source='cad/coupled_support_lanes.py stock / integrated_link_allocations.STOCK'+(' / '+r['sku'] if 'sku' in r else ''),
+                  missing='catalogue bearing or stock envelope; actual fits, races, fasteners and installation')
+            if 'sku' in r:
+                components[-1]['catalogue_sku']=r['sku']
     ring('shoulder_motor', 'shoulder_drive', (-100., 0., -125.), 54.15, 28.,
          source='cad/envelope.py nominal motor body; mounting position provisional')
     for name, x, r in [('input', -100., 30*5/(2*math.pi)), ('output', 0., 90*5/(2*math.pi))]:
@@ -116,6 +188,9 @@ def build(candidate, source_data=None):
     for sign, side in [(-1, 'lower'), (1, 'upper')]:
         add('upper_web_'+side, 'upper_link', 'box', (120., 0., sign*9.75),
             (240.-2*trim, 2*chord, .5), 'cad/integrated_link_allocations.py revise; axial placement hypothesis',
+            'laminate, joints and axial placement')
+        add('fore_web_'+side, 'fore_link', 'box', (358.,0.,fore_z+sign*8.75),
+            (140.,30.,.5),'cad/mass_budget.py fore shear web proxy; axial placement hypothesis',
             'laminate, joints and axial placement')
     if integrated:
         for r in integrated['mass_ledger']:
@@ -223,14 +298,14 @@ def build(candidate, source_data=None):
             ring('spur_wheel_'+name, 'remote_drive', (240., 0., 0.), ro, t, ri,
                  source='candidate spur wheel_stock annuli' if drive else 'cad/webbed_spur_reference.py wheel_stock; bore provisional unless integrated source supplied',
                  missing='actual teeth, fillets and fits',status='SOURCE_MODEL_STOCK' if drive else 'PROVISIONAL_ENVELOPE')
-    return dict(candidate_id=cid, architecture=a, source_identity=list(k),
+    return pose_assembly(dict(candidate_id=cid, architecture=a, source_identity=list(k),
                 modeled_link_mass_com_inertia=candidate['modeled_link_mass_com_inertia'],
-                components=components, source_geometry_matches=dict(integrated=bool(integrated),drive=bool(drive),tip=bool(tip)),
+                components=components, source_geometry_matches=dict(integrated=bool(integrated),drive=bool(drive),tip=bool(tip),shoulder=bool(shoulder)),
                 pose=dict(q1_deg=0., q2_deg=0., axes='x link, y vertical, z joint'),
                 physical_gates='OPEN', hardware_motion_authorized=False,
                 actual_complete_CAD=None, actual_collision_free=None,
                 limitations=['Single extended pose; overlapping envelopes and intended contacts not resolved.',
-                             'No manufactured geometry, inferred mass, swept clearance or hardware approval.'])
+                             'No manufactured geometry, inferred mass, swept clearance or hardware approval.']),0.,0.)
 
 
 def _motor(mid):
@@ -269,7 +344,9 @@ def _mesh(c):
     def transform(p):
         x,y,z = p
         q = (z,y,-x) if c['axis']=='x' else (x,z,-y) if c['axis']=='y' else p
-        return tuple(t+s for t,s in zip(q,center))
+        t=math.radians(c.get('rotation_z_deg',0.))
+        u,v,w=q
+        return (u*math.cos(t)-v*math.sin(t)+center[0],u*math.sin(t)+v*math.cos(t)+center[1],w+center[2])
     return [transform(p) for p in v], faces
 
 
@@ -289,7 +366,7 @@ def scad_text(assembly):
     lines = ['// ALBA research envelopes, mm; candidate '+assembly['candidate_id'], '$fn=64;']
     for c in assembly['components']:
         d = c['dimensions_mm']
-        prefix = 'translate('+str(c['center_mm'])+') '
+        prefix = 'translate('+str(c['center_mm'])+') rotate([0,0,'+str(c.get('rotation_z_deg',0.))+']) '
         lines.append('// '+c['id']+' '+c['geometry_status'])
         if c['shape']=='box':
             lines.append(prefix+'cube('+str(d)+', center=true);')

@@ -11,11 +11,14 @@ import json
 from pathlib import Path
 import sys
 
-from assembly_geometry import build, write_cad, validate_mesh, _source_case
+from assembly_geometry import build, write_cad, validate_mesh, _source_case, pose_assembly
+from assembly_clearance import sweep
+from assembly_readiness import readiness
 from assembly_assessment import assess
 from integrated_design_intake import COUNTS, OBJECTIVES, VERSION
 from transmission_evidence_ledger import read_json, ROOT
 from tcp_compliance_reference import geometry as compliance_geometry, evaluate as compliance_evaluate, LOAD
+from assembly_comparison import scenarios as compare_assumptions
 sys.path.insert(0, str(ROOT / 'optimization'))
 from evidence_contract import digest
 from robust_pareto import rank as robust_rank
@@ -77,7 +80,33 @@ def bind_sources(intake, front, harmonized, sources, motors):
             raise ValueError('source lineage: '+key)
     if digest(sources['cable']) != harmonized['cable_sha256'] or digest(motors) != front['observation_sha256']:
         raise ValueError('cable or motor lineage')
+    if 'shoulder' in sources:
+        if digest(sources['shoulder']) != sources['integrated']['coupled_sha256']:
+            raise ValueError('shoulder stock lineage')
+    if 'procurement' in sources:
+        procurement = sources['procurement']
+        if digest(procurement) != intake['procurement_sha256'] or procurement['front_sha256'] != digest(harmonized):
+            raise ValueError('procurement lineage')
+        if 'shoulder' not in sources or procurement['coupled_sha256'] != digest(sources['shoulder']):
+            raise ValueError('procurement stock lineage')
     return sources
+
+
+def load_sources(intake, evidence_dir):
+    load = lambda n: read_json(Path(evidence_dir)/n)
+    shoulder = load('cad_coupled_support_lanes.json')
+    harmonized = load('cad_harmonized_mechanical_front.json')
+    return bind_sources(intake, load('cad_four_architecture_front.json'),
+                        harmonized,
+                        dict(integrated=load('cad_integrated_link_allocations.json'),
+                             belt=load('cad_evidence_mass_tip.json'),
+                             cable=load('cad_tendon_drive_concept.json'),
+                             direct=load('cad_direct_drive_reference.json'),
+                             catalogue=load('cad_motor_catalogue_reference.json'),
+                             spur=load('cad_webbed_spur_reference.json'),
+                             shoulder=shoulder, coupled=shoulder, harmonized=harmonized,
+                             procurement=load('cad_integrated_procurement.json')),
+                        read_json(ROOT/'bom/motor_catalogue_observations.json'))
 
 
 def references(c, sources):
@@ -134,34 +163,50 @@ def references(c, sources):
                              'Common compliance scenarios use identical assumed relative joint stiffness and material modulus; not measured deflection or dynamic tracking.'])
 
 
-def generate(intake, market, directory, source_data=None):
+def generate(intake, market, directory, source_data=None, procurement_observations=None):
     if market['schema'] != 'alba-market-context-v1' or any(p['task_comparable'] is not False for p in market['products']):
         raise ValueError('market reference scope')
     directory = Path(directory)
     packages = []
+    if (source_data is None) != (procurement_observations is None):
+        raise ValueError('source geometry and procurement evidence must be supplied together')
+    if source_data is not None:
+        if digest(source_data['coupled'])!=digest(source_data['shoulder']) or digest(procurement_observations)!=source_data['procurement']['price_sha256']:
+            raise ValueError('procurement evidence lineage')
     for c, ties in select(intake):
         a = c['architecture']
         geometry = build(c, source_data)
         paths = write_cad(geometry, directory / a)
         mesh = validate_mesh(paths['obj'].read_text(encoding='utf-8'))
         assessment = assess(c, geometry)
-        packages.append(dict(candidate_id=c['id'], architecture=a, source_identity=c['source_identity'],
+        package=dict(candidate_id=c['id'], architecture=a, source_identity=c['source_identity'],
                              source_sha256=c['source_sha256'], selection='minimum moving-allocation mass on architecture front; lexical ID tie break',
                              tied_ids=ties, modeled_metrics=c['modeled_metrics'],
                              modeled_link_mass_com_inertia=c['modeled_link_mass_com_inertia'],
                              geometry=geometry, mesh_validation=mesh, assessment=assessment,
                              engineering_references=references(c,source_data),
                              cad_files={k: dict(path=f'{a}/{v.name}', sha256=hashlib.sha256(v.read_bytes()).hexdigest())
-                                        for k, v in paths.items()}))
+                                        for k, v in paths.items()})
+        if source_data is not None:
+            package['manufacturing_readiness']=readiness(package,procurement_observations,source_data)
+            package['sampled_clearance']=sweep(geometry)
+            folded=pose_assembly(geometry,30.,-150.)
+            folded_paths=write_cad(folded,directory/a/'folded')
+            package['folded_mesh_validation']=validate_mesh(folded_paths['obj'].read_text(encoding='utf-8'))
+            package['folded_cad_files']={k:dict(path=f'{a}/folded/{v.name}',sha256=hashlib.sha256(v.read_bytes()).hexdigest())
+                                         for k,v in folded_paths.items()}
+        packages.append(package)
     return dict(study_version='alba-assembly-packages-v1', intake_sha256=digest(intake),
                 market_sha256=digest(market),
-                source_geometry_sha256=None if source_data is None else {k:digest(v) for k,v in source_data.items()},
+                source_geometry_sha256=None if source_data is None else {k:digest(source_data[k]) for k in ('integrated','belt','cable','direct','catalogue','spur','shoulder')},
+                procurement_observations_sha256=None if procurement_observations is None else digest(procurement_observations),
                 task=intake['task'], candidate_count=intake['candidate_count'],
                 packages=packages, robust_comparison=compare_robust(intake), market=market,
+                assumption_comparison=None if source_data is None else compare_assumptions(intake,source_data['integrated'],packages),
                 physical_gates='OPEN', hardware_motion_authorized=False,
                 completed_manufacturing_CAD_count=0, complete_BOM_count=0, full_cost_front_ids=[],
                 limitations=['Four research seeds, not design or manufacture approval.',
-                             'CAD files are provisional 3D stock/envelopes at one pose; no full swept collision or assembled mass proof.',
+                             'CAD files are provisional 3D stock/envelopes at extended and folded poses; sampled envelope diagnostics are not continuous collision proof or assembled mass evidence.',
                              'No candidate is removed from future full-cost comparison.'])
 
 
@@ -173,15 +218,7 @@ if __name__ == '__main__':
     a = p.parse_args()
     load = lambda n: read_json(a.evidence_dir/n)
     intake = load('cad_integrated_design_intake.json')
-    sources = bind_sources(intake, load('cad_four_architecture_front.json'),
-                           load('cad_harmonized_mechanical_front.json'),
-                           dict(integrated=load('cad_integrated_link_allocations.json'),
-                                belt=load('cad_evidence_mass_tip.json'),
-                                cable=load('cad_tendon_drive_concept.json'),
-                                direct=load('cad_direct_drive_reference.json'),
-                                catalogue=load('cad_motor_catalogue_reference.json'),
-                                spur=load('cad_webbed_spur_reference.json')),
-                           read_json(ROOT/'bom/motor_catalogue_observations.json'))
+    sources = load_sources(intake,a.evidence_dir)
     result = generate(intake, read_json(ROOT/'cad/assembly_market_observations.json'),
-                      a.cad_dir, sources)
+                      a.cad_dir, sources, read_json(ROOT/'bom/integrated_procurement_observations.json'))
     a.report.write_text(json.dumps(result, separators=(',', ':'), allow_nan=False)+'\n', encoding='utf-8')

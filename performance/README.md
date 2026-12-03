@@ -606,3 +606,61 @@ dependency tests, independent semantic acceptance without a fresh
 oracle, controlled alternating >=3 trials, full-CI wall/runner-minutes,
 native runtime closure and actual production skip remain pending.
 Do not mark the four common-envelope acceptance boxes complete yet.
+
+## Phase 1: repeated common-envelope shadow trials (v2)
+
+PR #114 was accepted and merged at afcd4ee after both CI successes.
+Packaging job 144147301853 (run 47076008043) reported independent
+regeneration wall 18.352816933 s, no undeclared observed repository
+paths, and a same-run candidate hit. That was a single observational
+trial, not a cross-revision cache or production speedup.
+
+V2 repeats the original CLI in three separate subprocesses and
+measures three warm CAS restores, paired in R/W, W/R, R/W order.
+The mandatory full workflow still executes first. The first fresh
+regeneration seeds the temporary cache; cold publication is measured
+separately. Each regeneration must match both independently published
+report/manifest bytes and the existing population, digest and OPEN
+gate checks. Every restore checks those same independent fresh bytes.
+No physical numerical calculation or existing test is removed.
+
+Each worker records its own environment fingerprint before computation;
+compare it to the controller's, and check controller input/environment
+identity after every trial. On Linux, hash file-backed absolute paths
+observed in /proc/self/maps after the CLI (including loaded native
+libraries). Missing/deleted mapped files, unsupported inventory,
+worker environment mismatches, changing native inventories, or
+undeclared observed repository dependencies block the reuse candidate.
+The native observations are compared across workers and recorded as
+evidence; they are NOT a complete transitive native identity in the
+input key. Python audit starts after worker environment inspection;
+startup and native reads remain incompletely observed. There is no
+hostile-process sandbox or proof of environment completeness.
+
+Record each original CLI wall time (with read observation), entire
+instrumented subprocess wall including environment/native inventory,
+and warm cache-operation wall including full byte/semantic validation.
+Report count/min/median/max/range for each class. The R/W pairs share
+an execution environment and fixed inputs, but OS caches are not
+flushed or randomized. The warm timings depend on the independently
+generated oracle already existing; do not extrapolate them to
+production reuse speedup. Cold publication and missing/corrupt
+recovery timings are distinct events, not warm trial samples.
+If any later worker is disqualified, no earlier hit is promoted
+to a verified reuse candidate. No cross-run cache or reuse authority.
+
+Unit tests inject unknown repository observations, environment mismatch,
+and unavailable native inventory; this is classifier regression, not
+proof that every actual filesystem read is intercepted. Actual missing
+and corrupt temporary cache blobs are regenerated from the independent
+fresh bytes. CI's existing full step profiler separately records wall
+time of this entire experiment. GitHub event SHA is recorded from
+GITHUB_SHA, not asserted to be a separately verified checkout HEAD;
+the existing paired DAG inventory records actual checkout identity.
+
+Remaining: execute and verify latest CI, real different-revision
+equivalence/invalidation, complete native/external input identity,
+cheap independent semantic validation without a newly generated oracle,
+and controlled full-CI/runner-minute comparisons before any production
+step skip. The current experiment deliberately keeps all full checks
+and does not close the composite common-envelope acceptance criteria.

@@ -1,0 +1,131 @@
+"""Conservative report dependency planner (no execution or cache acceptance).
+
+Only the declared subgraph is analysed. All other workflow stages remain
+mandatory; unknown changes invalidate the whole subgraph and require the
+full workflow. The supplied change set must include additions, deletions,
+and both names of renames. No source-import closure proof is implied.
+"""
+import argparse
+from datetime import date,datetime,timezone
+import json
+from pathlib import Path,PurePosixPath
+import re
+from content_cache import file_sha256,strict_json
+
+ROOT=Path(__file__).resolve().parents[1]
+GRAPH=Path(__file__).with_name('report_dag.json')
+SCHEMA='alba-report-dag-v1'
+
+def path_value(p):
+    if type(p) is not str or not p or '\\' in p or '\0' in p:raise ValueError('invalid repository path')
+    q=PurePosixPath(p)
+    if q.is_absolute() or str(q)!=p or any(x in ('.','..') for x in q.parts):raise ValueError('invalid repository path')
+    return p
+
+def day(value):
+    if type(value) is not str or date.fromisoformat(value).isoformat()!=value:raise ValueError('invalid UTC date')
+    return value
+
+def string_list(value):
+    if type(value) is not list or any(type(x) is not str or not x for x in value) or len(set(value))!=len(value):raise ValueError('invalid or duplicate list')
+    return value
+
+class ReportDAG:
+    def __init__(self,spec):
+        if type(spec) is not dict or set(spec)!={'schema','scope','nodes'} or spec['schema']!=SCHEMA or type(spec['scope']) is not str or type(spec['nodes']) is not list or not spec['nodes']:
+            raise ValueError('graph schema')
+        self.nodes={};self.outputs={};self.scripts=set()
+        for n in spec['nodes']:
+            if type(n) is not dict or set(n)!={'id','script','output','depends_on','inputs','date_sensitive'}:raise ValueError('node schema')
+            i=n['id']
+            if type(i) is not str or not re.fullmatch(r'[a-z][a-z0-9_]*',i) or i in self.nodes:raise ValueError('node identity')
+            script=path_value(n['script']);out=path_value(n['output'])
+            if script!=f'cad/{i}.py' or script in self.scripts or not out.startswith('results/cad_') or not out.endswith('.json') or out in self.outputs:raise ValueError('node path ownership')
+            deps=string_list(n['depends_on']);inputs=string_list(n['inputs'])
+            for p in inputs:path_value(p)
+            if type(n['date_sensitive']) is not bool:raise ValueError('date sensitivity')
+            self.nodes[i]=dict(n,depends_on=tuple(deps),inputs=tuple(inputs))
+            self.outputs[out]=i;self.scripts.add(script)
+        for i,n in self.nodes.items():
+            if any(d not in self.nodes for d in n['depends_on']):raise ValueError('unknown dependency')
+            if any(p in self.outputs for p in n['inputs']):raise ValueError('generated input must be a dependency edge')
+        self.order=self._sort()
+        self.consumers={i:set() for i in self.nodes}
+        self.input_consumers={}
+        for i,n in self.nodes.items():
+            for d in n['depends_on']:self.consumers[d].add(i)
+            for p in n['inputs']:self.input_consumers.setdefault(p,set()).add(i)
+
+    def _sort(self):
+        remaining=set(self.nodes);done=set();order=[]
+        while remaining:
+            ready=sorted(i for i in remaining if set(self.nodes[i]['depends_on'])<=done)
+            if not ready:raise ValueError('cyclic graph')
+            order.extend(ready);done.update(ready);remaining.difference_update(ready)
+        return tuple(order)
+
+    def plan(self,changed,as_of,previous_date=None,*,complete=False):
+        day(as_of)
+        if previous_date is not None:day(previous_date)
+        if type(complete) is not bool:raise ValueError('complete must be boolean')
+        changed=sorted(set(path_value(p) for p in changed))
+        reasons={i:set() for i in self.nodes}
+        unknown=[]
+        for p in changed:
+            # All code/config outside declared direct inputs, workflows,
+            # graph definitions, artifact attachments, etc. are unknown.
+            # Even known scripts can import each other, so code changes
+            # deliberately invalidate everything until closure is proven.
+            direct=set(self.input_consumers.get(p,()))
+            if p in self.outputs:direct.add(self.outputs[p])
+            if not direct:unknown.append(p)
+            for i in direct:reasons[i].add('changed:'+p)
+        if previous_date is None or previous_date!=as_of:
+            for i,n in self.nodes.items():
+                if n['date_sensitive']:reasons[i].add('utc_date_changed_or_unknown')
+        if not complete or unknown:
+            for i in self.nodes:reasons[i].add('full_fallback')
+        for i in self.order:
+            if reasons[i]:
+                for j in self.consumers[i]:reasons[j].add('upstream:'+i)
+        return dict(schema='alba-report-plan-v1',as_of_utc=as_of,previous_date_utc=previous_date,
+            supplied_change_set_complete=complete,changed_paths=changed,unknown_paths=unknown,
+            full_fallback=not complete or bool(unknown),
+            affected=[i for i in self.order if reasons[i]],unaffected=[i for i in self.order if not reasons[i]],
+            reasons={i:sorted(reasons[i]) for i in self.order},
+            execution_authorized=False,full_workflow_required=True,
+            scope='declared subgraph only; no report or test may be skipped using this plan')
+
+    def inventory(self,root):
+        # Only inspect fresh workflow files. No trust or freshness proof
+        # from these hashes alone, no cache identity or execution authority.
+        root=Path(root).resolve()
+        paths=sorted(self.scripts|set(self.outputs)|set(self.input_consumers))
+        hashes={}
+        for name in paths:
+            p=root/name
+            if not p.is_file() or not p.resolve().is_relative_to(root):raise ValueError('missing or external graph file: '+name)
+            hashes[name]=file_sha256(p)
+        return dict(schema='alba-report-dag-inventory-v1',topological_order=list(self.order),
+            files_sha256=hashes,graph_nodes=len(self.nodes),
+            report_edges=sum(len(n['depends_on']) for n in self.nodes.values()),
+            external_inputs=sorted(self.input_consumers),
+            dependency_closure_proven=False,cache_acceptance_authorized=False)
+
+def main():
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument('--graph',type=Path,default=GRAPH)
+    p.add_argument('--report',type=Path,required=True)
+    p.add_argument('--changed',nargs='*',default=[])
+    p.add_argument('--complete-change-set',action='store_true')
+    p.add_argument('--as-of',default=datetime.now(timezone.utc).date().isoformat())
+    p.add_argument('--previous-date')
+    p.add_argument('--inventory',action='store_true')
+    a=p.parse_args();g=ReportDAG(strict_json(a.graph.read_bytes()))
+    result=g.plan(a.changed,a.as_of,a.previous_date,complete=a.complete_change_set)
+    if a.inventory:result['inventory']=g.inventory(ROOT)
+    a.report.parent.mkdir(parents=True,exist_ok=True)
+    a.report.write_text(json.dumps(result,indent=2,allow_nan=False)+'\n')
+    print('Report DAG plan:',json.dumps(dict(nodes=len(g.nodes),affected=len(result['affected']),full_fallback=result['full_fallback'],execution_authorized=False)))
+
+if __name__=='__main__':main()

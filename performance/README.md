@@ -28,19 +28,36 @@ Different runner image revisions/hosts; no controlled repetition,
 CPU/RSS, hardware or OS-cache metadata in the old logs.
 Step-start intervals include runner overhead; the last successful
 interval is intentionally null, and the cancelled final interval is
-truncated. Do not subtract these job spans as a controlled speedup.
+truncated at the recorded cancellation timestamp. Do not subtract these job spans as a controlled speedup.
+The stored intervals use exact integer nanosecond subtraction before conversion
+into seconds; the table rounds to milliseconds.
+
+Reproduce the committed snapshot using the original job logs (GitHub CLI
+requires authenticated access to the private repository):
+
+```sh
+gh api repos/xmeta/ALBA/actions/jobs/143975094830/logs > /tmp/alba-cancelled.log
+gh api repos/xmeta/ALBA/actions/jobs/143986484464/logs > /tmp/alba-successful.log
+python performance/regenerate_baseline.py /tmp/alba-cancelled.log /tmp/alba-successful.log --check
+python performance/test_historical_baseline.py
+```
+
+Omit `--check` to regenerate the snapshot. Tests independently verify every
+stored interval, terminal/cancellation convention, log span and README totals.
+The first cancelled-run interval is 0.7518389 s, from the exact recorded
+UTC timestamps (not a rounded timestamp or a truncated date string).
 
 Top successful-run bottlenecks (seconds between step starts):
 
 - supported_spur_allocation 146.118
 - verify_evidence --publish-derived 113.676
-- evidence_mass_tip 46.650
-- shoulder_ownership 42.711
+- evidence_mass_tip 46.649
+- shoulder_ownership 42.710
 - pocket_section_trade 40.481
 - positive_offset_spur 39.816
 - distal_stock_lightening 38.108
 - test_drive_intake_traces 36.686
-- lightweight_subset 35.207
+- lightweight_subset 35.206
 
 ## Step instrumentation
 

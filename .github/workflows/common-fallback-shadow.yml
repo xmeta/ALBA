@@ -3,6 +3,7 @@ on:
   pull_request:
     paths:
       - 'performance/common_fallback_shadow.py'
+      - 'performance/common_semantic_screen.py'
       - 'performance/test_common_fallback_shadow.py'
       - 'performance/common_revision*'
       - 'performance/common_envelope_shadow.py'

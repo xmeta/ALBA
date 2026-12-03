@@ -1,160 +1,129 @@
 {
   "schema": "alba-report-dag-v1",
-  "scope": "planning-only; external upstream reports and non-declared workflow stages always run; unknown changes require full workflow",
+  "scope": "planning-only; explicit single-output CLI subgraph; unresolved external generated reports, non-declared workflow stages and unknown dependencies require full workflow",
   "nodes": [
     {
-      "id": "spur_elbow_reference",
-      "script": "cad/spur_elbow_reference.py",
-      "output": "results/cad_spur_elbow_reference.json",
-      "depends_on": [],
+      "id": "bearing_architecture_handoff",
+      "script": "cad/bearing_architecture_handoff.py",
+      "output": "results/cad_bearing_architecture_handoff.json",
+      "depends_on": [
+        "common_bearing_tension",
+        "lightweight_subset",
+        "fore_insert_trade"
+      ],
       "inputs": [
-        "results/cad_evidence_mass_tip.json",
-        "results/cad_integrated_link_allocations.json",
+        "results/cad_cross_roller_handoff.json",
         "config/nominal.toml",
-        "bom/motor_catalogue_observations.json"
+        "bom/price_observations.json",
+        "bom/focus_procurement_observations.json",
+        "bom/cross_roller_price_leads.json"
       ],
       "date_sensitive": false
     },
     {
-      "id": "webbed_spur_reference",
-      "script": "cad/webbed_spur_reference.py",
-      "output": "results/cad_webbed_spur_reference.json",
+      "id": "bracketed_shoulder",
+      "script": "cad/bracketed_shoulder.py",
+      "output": "results/cad_bracketed_shoulder.json",
       "depends_on": [
-        "spur_elbow_reference"
+        "coaxial_shoulder_screen",
+        "shoulder_root_lightweight"
       ],
       "inputs": [
-        "results/cad_evidence_mass_tip.json",
-        "results/cad_integrated_link_allocations.json",
+        "results/cad_domestic_axial_trade.json",
         "config/nominal.toml",
-        "bom/motor_catalogue_observations.json"
+        "bom/shoulder_bearing_leads.json"
       ],
       "date_sensitive": false
     },
     {
-      "id": "four_architecture_front",
-      "script": "cad/four_architecture_front.py",
-      "output": "results/cad_four_architecture_front.json",
+      "id": "coaxial_shoulder_screen",
+      "script": "cad/coaxial_shoulder_screen.py",
+      "output": "results/cad_coaxial_shoulder_screen.json",
       "depends_on": [
-        "spur_elbow_reference",
-        "webbed_spur_reference"
+        "shoulder_root_lightweight"
       ],
       "inputs": [
-        "results/cad_harmonized_mechanical_front.json",
-        "results/cad_evidence_mass_tip.json",
-        "results/cad_integrated_link_allocations.json",
-        "results/cad_direct_drive_reference.json",
-        "results/cad_motor_catalogue_reference.json",
+        "results/cad_domestic_axial_trade.json",
         "config/nominal.toml",
-        "bom/motor_catalogue_observations.json"
+        "bom/shoulder_bearing_leads.json"
       ],
       "date_sensitive": false
     },
     {
-      "id": "spur_supported_packaging",
-      "script": "cad/spur_supported_packaging.py",
-      "output": "results/cad_spur_supported_packaging.json",
+      "id": "common_bearing_tension",
+      "script": "cad/common_bearing_tension.py",
+      "output": "results/cad_common_bearing_tension.json",
       "depends_on": [
-        "webbed_spur_reference",
-        "four_architecture_front"
+        "lightweight_subset"
       ],
       "inputs": [
-        "results/cad_integrated_link_allocations.json"
-      ],
-      "date_sensitive": false
-    },
-    {
-      "id": "positive_offset_spur",
-      "script": "cad/positive_offset_spur.py",
-      "output": "results/cad_positive_offset_spur.json",
-      "depends_on": [
-        "webbed_spur_reference",
-        "spur_supported_packaging"
-      ],
-      "inputs": [
-        "results/cad_integrated_link_allocations.json",
-        "results/cad_evidence_mass_tip.json",
+        "results/cad_cross_roller_handoff.json",
         "config/nominal.toml",
-        "bom/motor_catalogue_observations.json"
+        "bom/price_observations.json",
+        "bom/focus_procurement_observations.json"
       ],
       "date_sensitive": false
     },
     {
-      "id": "spur_support_evidence",
-      "script": "cad/spur_support_evidence.py",
-      "output": "results/cad_spur_support_evidence.json",
+      "id": "compact_nested_shoulder",
+      "script": "cad/compact_nested_shoulder.py",
+      "output": "results/cad_compact_nested_shoulder.json",
       "depends_on": [
-        "positive_offset_spur"
+        "nested_shoulder",
+        "bracketed_shoulder",
+        "coaxial_shoulder_screen",
+        "shoulder_root_lightweight"
       ],
       "inputs": [
-        "results/cad_integrated_link_allocations.json",
-        "results/cad_evidence_mass_tip.json",
-        "bom/spur_support_catalogue.json"
-      ],
-      "date_sensitive": false
-    },
-    {
-      "id": "supported_spur_allocation",
-      "script": "cad/supported_spur_allocation.py",
-      "output": "results/cad_supported_spur_allocation.json",
-      "depends_on": [
-        "positive_offset_spur",
-        "spur_support_evidence",
-        "webbed_spur_reference"
-      ],
-      "inputs": [
-        "results/cad_evidence_mass_tip.json",
+        "results/cad_domestic_axial_trade.json",
         "config/nominal.toml",
-        "bom/spur_support_catalogue.json",
-        "bom/motor_catalogue_observations.json"
+        "bom/shoulder_bearing_leads.json",
+        "bom/nested_bearing_leads.json"
       ],
       "date_sensitive": false
     },
     {
-      "id": "monolithic_output_reference",
-      "script": "cad/monolithic_output_reference.py",
-      "output": "results/cad_monolithic_output_reference.json",
+      "id": "coupled_support_lanes",
+      "script": "cad/coupled_support_lanes.py",
+      "output": "results/cad_coupled_support_lanes.json",
       "depends_on": [
-        "webbed_spur_reference",
-        "positive_offset_spur",
-        "supported_spur_allocation"
+        "shoulder_support_relief",
+        "shoulder_root_lightweight"
       ],
       "inputs": [
-        "results/cad_integrated_link_allocations.json",
-        "results/cad_evidence_mass_tip.json",
+        "results/cad_domestic_axial_trade.json",
+        "config/nominal.toml",
+        "bom/shoulder_bearing_leads.json",
+        "bom/nested_bearing_leads.json"
+      ],
+      "date_sensitive": false
+    },
+    {
+      "id": "direct_drive_reference",
+      "script": "cad/direct_drive_reference.py",
+      "output": "results/cad_direct_drive_reference.json",
+      "depends_on": [
+        "evidence_mass_tip",
+        "integrated_link_allocations"
+      ],
+      "inputs": [
         "config/nominal.toml"
       ],
       "date_sensitive": false
     },
     {
-      "id": "hybrid_split_dowel",
-      "script": "cad/hybrid_split_dowel.py",
-      "output": "results/cad_hybrid_split_dowel.json",
+      "id": "distal_stock_lightening",
+      "script": "cad/distal_stock_lightening.py",
+      "output": "results/cad_distal_stock_lightening.json",
       "depends_on": [
-        "webbed_spur_reference",
-        "positive_offset_spur",
-        "supported_spur_allocation",
-        "monolithic_output_reference"
+        "integrated_link_allocations",
+        "shoulder_ownership",
+        "coupled_support_lanes"
       ],
       "inputs": [
-        "results/cad_integrated_link_allocations.json",
-        "results/cad_evidence_mass_tip.json",
-        "config/nominal.toml"
-      ],
-      "date_sensitive": false
-    },
-    {
-      "id": "integrated_procurement",
-      "script": "cad/integrated_procurement.py",
-      "output": "results/cad_integrated_procurement.json",
-      "depends_on": [],
-      "inputs": [
-        "results/cad_harmonized_mechanical_front.json",
-        "results/cad_evidence_mass_tip.json",
-        "results/cad_tendon_drive_concept.json",
-        "results/cad_direct_drive_reference.json",
-        "results/cad_integrated_link_allocations.json",
-        "results/cad_coupled_support_lanes.json",
-        "bom/integrated_procurement_observations.json"
+        "config/nominal.toml",
+        "bom/shoulder_bearing_leads.json",
+        "bom/nested_bearing_leads.json"
       ],
       "date_sensitive": false
     },
@@ -169,6 +138,610 @@
       "date_sensitive": true
     },
     {
+      "id": "domestic_stock_handoff",
+      "script": "cad/domestic_stock_handoff.py",
+      "output": "results/cad_domestic_stock_handoff.json",
+      "depends_on": [],
+      "inputs": [
+        "results/cad_domestic_axial_trade.json",
+        "results/cad_elbow_bearing_reactions.json",
+        "results/cad_elbow_distal_loads.json",
+        "results/cad_elbow_web_relocation.json",
+        "results/cad_integrated_elbow.json",
+        "config/nominal.toml"
+      ],
+      "date_sensitive": false
+    },
+    {
+      "id": "evidence_mass_tip",
+      "script": "cad/evidence_mass_tip.py",
+      "output": "results/cad_evidence_mass_tip.json",
+      "depends_on": [
+        "integrated_link_allocations",
+        "pocket_section_trade",
+        "shoulder_ownership",
+        "coupled_support_lanes"
+      ],
+      "inputs": [
+        "config/nominal.toml",
+        "bom/belt_mass_reference.json",
+        "config/domestic_belt_candidates.json",
+        "bom/focus_procurement_observations.json",
+        "bom/shoulder_bearing_leads.json",
+        "bom/nested_bearing_leads.json"
+      ],
+      "date_sensitive": false
+    },
+    {
+      "id": "focus_equal_task",
+      "script": "cad/focus_equal_task.py",
+      "output": "results/cad_focus_equal_task.json",
+      "depends_on": [
+        "fore_motor_cycle",
+        "fore_remote_envelope",
+        "fore_insert_trade",
+        "uncertain_smooth_stop"
+      ],
+      "inputs": [
+        "config/nominal.toml",
+        "bom/price_observations.json",
+        "bom/focus_procurement_observations.json"
+      ],
+      "date_sensitive": false
+    },
+    {
+      "id": "focus_mass_audit",
+      "script": "cad/focus_mass_audit.py",
+      "output": "results/cad_focus_mass_audit.json",
+      "depends_on": [
+        "focus_equal_task",
+        "fore_motor_cycle",
+        "fore_remote_envelope",
+        "fore_insert_trade",
+        "uncertain_smooth_stop",
+        "domestic_stock_handoff"
+      ],
+      "inputs": [
+        "results/cad_elbow_distal_loads.json",
+        "results/cad_integrated_elbow.json",
+        "config/nominal.toml",
+        "bom/price_observations.json",
+        "bom/focus_procurement_observations.json"
+      ],
+      "date_sensitive": false
+    },
+    {
+      "id": "focus_stop_trade",
+      "script": "cad/focus_stop_trade.py",
+      "output": "results/cad_focus_stop_trade.json",
+      "depends_on": [
+        "fore_motor_cycle",
+        "fore_remote_envelope",
+        "fore_insert_trade",
+        "low_overhang_interfaces",
+        "domestic_stock_handoff"
+      ],
+      "inputs": [
+        "results/cad_domestic_axial_trade.json",
+        "results/cad_elbow_web_relocation.json",
+        "results/cad_integrated_elbow.json",
+        "results/cad_elbow_distal_loads.json",
+        "config/nominal.toml"
+      ],
+      "date_sensitive": false
+    },
+    {
+      "id": "fore_insert_trade",
+      "script": "cad/fore_insert_trade.py",
+      "output": "results/cad_fore_insert_trade.json",
+      "depends_on": [
+        "low_overhang_interfaces",
+        "domestic_stock_handoff"
+      ],
+      "inputs": [
+        "results/cad_domestic_axial_trade.json",
+        "results/cad_elbow_web_relocation.json",
+        "results/cad_integrated_elbow.json",
+        "config/nominal.toml"
+      ],
+      "date_sensitive": false
+    },
+    {
+      "id": "fore_motor_cycle",
+      "script": "cad/fore_motor_cycle.py",
+      "output": "results/cad_fore_motor_cycle.json",
+      "depends_on": [
+        "fore_insert_trade",
+        "low_overhang_interfaces",
+        "domestic_stock_handoff"
+      ],
+      "inputs": [
+        "results/cad_domestic_axial_trade.json",
+        "results/cad_elbow_web_relocation.json",
+        "results/cad_integrated_elbow.json",
+        "results/cad_elbow_distal_loads.json",
+        "config/nominal.toml"
+      ],
+      "date_sensitive": false
+    },
+    {
+      "id": "fore_remote_envelope",
+      "script": "cad/fore_remote_envelope.py",
+      "output": "results/cad_fore_remote_envelope.json",
+      "depends_on": [
+        "fore_insert_trade",
+        "low_overhang_interfaces",
+        "domestic_stock_handoff"
+      ],
+      "inputs": [
+        "results/cad_domestic_axial_trade.json",
+        "results/cad_elbow_web_relocation.json",
+        "results/cad_integrated_elbow.json",
+        "config/nominal.toml"
+      ],
+      "date_sensitive": false
+    },
+    {
+      "id": "four_architecture_front",
+      "script": "cad/four_architecture_front.py",
+      "output": "results/cad_four_architecture_front.json",
+      "depends_on": [
+        "spur_elbow_reference",
+        "webbed_spur_reference",
+        "harmonized_mechanical_front",
+        "evidence_mass_tip",
+        "integrated_link_allocations",
+        "direct_drive_reference",
+        "motor_catalogue_reference"
+      ],
+      "inputs": [
+        "config/nominal.toml",
+        "bom/motor_catalogue_observations.json"
+      ],
+      "date_sensitive": false
+    },
+    {
+      "id": "harmonized_mechanical_front",
+      "script": "cad/harmonized_mechanical_front.py",
+      "output": "results/cad_harmonized_mechanical_front.json",
+      "depends_on": [
+        "evidence_mass_tip",
+        "tendon_drive_concept",
+        "direct_drive_reference",
+        "integrated_link_allocations"
+      ],
+      "inputs": [
+        "config/nominal.toml"
+      ],
+      "date_sensitive": false
+    },
+    {
+      "id": "hybrid_split_dowel",
+      "script": "cad/hybrid_split_dowel.py",
+      "output": "results/cad_hybrid_split_dowel.json",
+      "depends_on": [
+        "webbed_spur_reference",
+        "positive_offset_spur",
+        "supported_spur_allocation",
+        "monolithic_output_reference",
+        "integrated_link_allocations",
+        "evidence_mass_tip"
+      ],
+      "inputs": [
+        "config/nominal.toml"
+      ],
+      "date_sensitive": false
+    },
+    {
+      "id": "integrated_link_allocations",
+      "script": "cad/integrated_link_allocations.py",
+      "output": "results/cad_integrated_link_allocations.json",
+      "depends_on": [
+        "shoulder_root_lightweight",
+        "root_post_clearance",
+        "coupled_support_lanes",
+        "lightweight_subset",
+        "fore_insert_trade",
+        "low_overhang_interfaces"
+      ],
+      "inputs": [
+        "results/cad_cross_roller_handoff.json",
+        "config/nominal.toml",
+        "bom/shoulder_bearing_leads.json",
+        "bom/nested_bearing_leads.json"
+      ],
+      "date_sensitive": false
+    },
+    {
+      "id": "integrated_pareto",
+      "script": "cad/integrated_pareto.py",
+      "output": "results/cad_integrated_pareto.json",
+      "depends_on": [
+        "evidence_mass_tip",
+        "tendon_drive_concept"
+      ],
+      "inputs": [
+        "config/nominal.toml"
+      ],
+      "date_sensitive": false
+    },
+    {
+      "id": "integrated_procurement",
+      "script": "cad/integrated_procurement.py",
+      "output": "results/cad_integrated_procurement.json",
+      "depends_on": [
+        "harmonized_mechanical_front",
+        "evidence_mass_tip",
+        "tendon_drive_concept",
+        "direct_drive_reference",
+        "integrated_link_allocations",
+        "coupled_support_lanes"
+      ],
+      "inputs": [
+        "bom/integrated_procurement_observations.json"
+      ],
+      "date_sensitive": false
+    },
+    {
+      "id": "lightweight_subset",
+      "script": "cad/lightweight_subset.py",
+      "output": "results/cad_lightweight_subset.json",
+      "depends_on": [
+        "focus_mass_audit",
+        "focus_equal_task",
+        "low_overhang_interfaces",
+        "fore_insert_trade",
+        "fore_motor_cycle",
+        "domestic_stock_handoff"
+      ],
+      "inputs": [
+        "results/cad_domestic_axial_trade.json",
+        "results/cad_elbow_web_relocation.json",
+        "results/cad_integrated_elbow.json",
+        "config/nominal.toml"
+      ],
+      "date_sensitive": false
+    },
+    {
+      "id": "linear_stop_region",
+      "script": "cad/linear_stop_region.py",
+      "output": "results/cad_linear_stop_region.json",
+      "depends_on": [
+        "fore_motor_cycle",
+        "fore_remote_envelope",
+        "fore_insert_trade",
+        "low_overhang_interfaces",
+        "focus_stop_trade"
+      ],
+      "inputs": [
+        "config/nominal.toml"
+      ],
+      "date_sensitive": false
+    },
+    {
+      "id": "low_overhang_interfaces",
+      "script": "cad/low_overhang_interfaces.py",
+      "output": "results/cad_low_overhang_interfaces.json",
+      "depends_on": [
+        "domestic_stock_handoff"
+      ],
+      "inputs": [
+        "results/cad_domestic_axial_trade.json",
+        "results/cad_elbow_web_relocation.json",
+        "results/cad_integrated_elbow.json",
+        "results/cad_elbow_bearing_reactions.json",
+        "results/cad_elbow_distal_loads.json",
+        "config/nominal.toml"
+      ],
+      "date_sensitive": false
+    },
+    {
+      "id": "monolithic_output_reference",
+      "script": "cad/monolithic_output_reference.py",
+      "output": "results/cad_monolithic_output_reference.json",
+      "depends_on": [
+        "webbed_spur_reference",
+        "positive_offset_spur",
+        "supported_spur_allocation",
+        "integrated_link_allocations",
+        "evidence_mass_tip"
+      ],
+      "inputs": [
+        "config/nominal.toml"
+      ],
+      "date_sensitive": false
+    },
+    {
+      "id": "motor_catalogue_reference",
+      "script": "cad/motor_catalogue_reference.py",
+      "output": "results/cad_motor_catalogue_reference.json",
+      "depends_on": [
+        "evidence_mass_tip",
+        "direct_drive_reference"
+      ],
+      "inputs": [
+        "config/nominal.toml",
+        "bom/motor_catalogue_observations.json"
+      ],
+      "date_sensitive": false
+    },
+    {
+      "id": "nested_shoulder",
+      "script": "cad/nested_shoulder.py",
+      "output": "results/cad_nested_shoulder.json",
+      "depends_on": [
+        "bracketed_shoulder",
+        "coaxial_shoulder_screen",
+        "shoulder_root_lightweight"
+      ],
+      "inputs": [
+        "results/cad_domestic_axial_trade.json",
+        "config/nominal.toml",
+        "bom/shoulder_bearing_leads.json",
+        "bom/nested_bearing_leads.json"
+      ],
+      "date_sensitive": false
+    },
+    {
+      "id": "pocket_section_trade",
+      "script": "cad/pocket_section_trade.py",
+      "output": "results/cad_pocket_section_trade.json",
+      "depends_on": [
+        "integrated_link_allocations",
+        "shoulder_ownership",
+        "distal_stock_lightening",
+        "coupled_support_lanes"
+      ],
+      "inputs": [
+        "config/nominal.toml",
+        "bom/shoulder_bearing_leads.json",
+        "bom/nested_bearing_leads.json"
+      ],
+      "date_sensitive": false
+    },
+    {
+      "id": "positive_offset_spur",
+      "script": "cad/positive_offset_spur.py",
+      "output": "results/cad_positive_offset_spur.json",
+      "depends_on": [
+        "webbed_spur_reference",
+        "spur_supported_packaging",
+        "integrated_link_allocations",
+        "evidence_mass_tip"
+      ],
+      "inputs": [
+        "config/nominal.toml",
+        "bom/motor_catalogue_observations.json"
+      ],
+      "date_sensitive": false
+    },
+    {
+      "id": "root_post_clearance",
+      "script": "cad/root_post_clearance.py",
+      "output": "results/cad_root_post_clearance.json",
+      "depends_on": [
+        "trim_root_interface",
+        "coupled_support_lanes"
+      ],
+      "inputs": [
+        "results/cad_domestic_axial_trade.json",
+        "config/nominal.toml"
+      ],
+      "date_sensitive": false
+    },
+    {
+      "id": "shoulder_ownership",
+      "script": "cad/shoulder_ownership.py",
+      "output": "results/cad_shoulder_ownership.json",
+      "depends_on": [
+        "integrated_link_allocations",
+        "coupled_support_lanes"
+      ],
+      "inputs": [
+        "config/nominal.toml",
+        "bom/shoulder_bearing_leads.json",
+        "bom/nested_bearing_leads.json"
+      ],
+      "date_sensitive": false
+    },
+    {
+      "id": "shoulder_preform_trade",
+      "script": "cad/shoulder_preform_trade.py",
+      "output": "results/cad_shoulder_preform_trade.json",
+      "depends_on": [
+        "stock_elastic_handoff",
+        "lightweight_subset"
+      ],
+      "inputs": [
+        "results/cad_cross_roller_handoff.json",
+        "results/cad_domestic_axial_trade.json",
+        "config/nominal.toml"
+      ],
+      "date_sensitive": false
+    },
+    {
+      "id": "shoulder_relocation",
+      "script": "cad/shoulder_relocation.py",
+      "output": "results/cad_shoulder_relocation.json",
+      "depends_on": [
+        "compact_nested_shoulder",
+        "nested_shoulder",
+        "bracketed_shoulder",
+        "coaxial_shoulder_screen",
+        "shoulder_root_lightweight"
+      ],
+      "inputs": [
+        "results/cad_domestic_axial_trade.json",
+        "config/nominal.toml",
+        "bom/shoulder_bearing_leads.json",
+        "bom/nested_bearing_leads.json",
+        "config/domestic_belt_candidates.json"
+      ],
+      "date_sensitive": false
+    },
+    {
+      "id": "shoulder_root_lightweight",
+      "script": "cad/shoulder_root_lightweight.py",
+      "output": "results/cad_shoulder_root_lightweight.json",
+      "depends_on": [
+        "shoulder_preform_trade",
+        "stock_elastic_handoff",
+        "lightweight_subset",
+        "fore_insert_trade"
+      ],
+      "inputs": [
+        "results/cad_cross_roller_handoff.json",
+        "results/cad_domestic_axial_trade.json",
+        "config/nominal.toml"
+      ],
+      "date_sensitive": false
+    },
+    {
+      "id": "shoulder_support_relief",
+      "script": "cad/shoulder_support_relief.py",
+      "output": "results/cad_shoulder_support_relief.json",
+      "depends_on": [
+        "shoulder_relocation",
+        "compact_nested_shoulder",
+        "shoulder_root_lightweight"
+      ],
+      "inputs": [
+        "results/cad_domestic_axial_trade.json",
+        "config/nominal.toml",
+        "bom/shoulder_bearing_leads.json",
+        "bom/nested_bearing_leads.json"
+      ],
+      "date_sensitive": false
+    },
+    {
+      "id": "spur_elbow_reference",
+      "script": "cad/spur_elbow_reference.py",
+      "output": "results/cad_spur_elbow_reference.json",
+      "depends_on": [
+        "evidence_mass_tip",
+        "integrated_link_allocations"
+      ],
+      "inputs": [
+        "config/nominal.toml",
+        "bom/motor_catalogue_observations.json"
+      ],
+      "date_sensitive": false
+    },
+    {
+      "id": "spur_support_evidence",
+      "script": "cad/spur_support_evidence.py",
+      "output": "results/cad_spur_support_evidence.json",
+      "depends_on": [
+        "positive_offset_spur",
+        "integrated_link_allocations",
+        "evidence_mass_tip"
+      ],
+      "inputs": [
+        "bom/spur_support_catalogue.json"
+      ],
+      "date_sensitive": false
+    },
+    {
+      "id": "spur_supported_packaging",
+      "script": "cad/spur_supported_packaging.py",
+      "output": "results/cad_spur_supported_packaging.json",
+      "depends_on": [
+        "webbed_spur_reference",
+        "four_architecture_front",
+        "integrated_link_allocations"
+      ],
+      "inputs": [],
+      "date_sensitive": false
+    },
+    {
+      "id": "stock_elastic_handoff",
+      "script": "cad/stock_elastic_handoff.py",
+      "output": "results/cad_stock_elastic_handoff.json",
+      "depends_on": [
+        "bearing_architecture_handoff",
+        "common_bearing_tension",
+        "lightweight_subset",
+        "fore_insert_trade",
+        "fore_motor_cycle"
+      ],
+      "inputs": [
+        "results/cad_cross_roller_handoff.json",
+        "config/nominal.toml",
+        "bom/price_observations.json",
+        "bom/focus_procurement_observations.json",
+        "bom/cross_roller_price_leads.json"
+      ],
+      "date_sensitive": false
+    },
+    {
+      "id": "supported_spur_allocation",
+      "script": "cad/supported_spur_allocation.py",
+      "output": "results/cad_supported_spur_allocation.json",
+      "depends_on": [
+        "positive_offset_spur",
+        "spur_support_evidence",
+        "webbed_spur_reference",
+        "evidence_mass_tip"
+      ],
+      "inputs": [
+        "config/nominal.toml",
+        "bom/spur_support_catalogue.json",
+        "bom/motor_catalogue_observations.json"
+      ],
+      "date_sensitive": false
+    },
+    {
+      "id": "tcp_compliance_reference",
+      "script": "cad/tcp_compliance_reference.py",
+      "output": "results/cad_tcp_compliance_reference.json",
+      "depends_on": [
+        "harmonized_mechanical_front",
+        "integrated_link_allocations",
+        "tendon_drive_concept"
+      ],
+      "inputs": [],
+      "date_sensitive": false
+    },
+    {
+      "id": "tendon_drive_concept",
+      "script": "cad/tendon_drive_concept.py",
+      "output": "results/cad_tendon_drive_concept.json",
+      "depends_on": [
+        "evidence_mass_tip",
+        "integrated_link_allocations",
+        "topology_mass_budget"
+      ],
+      "inputs": [
+        "config/nominal.toml"
+      ],
+      "date_sensitive": false
+    },
+    {
+      "id": "tip_local_load",
+      "script": "cad/tip_local_load.py",
+      "output": "results/cad_tip_local_load.json",
+      "depends_on": [
+        "evidence_mass_tip"
+      ],
+      "inputs": [
+        "config/nominal.toml"
+      ],
+      "date_sensitive": false
+    },
+    {
+      "id": "topology_mass_budget",
+      "script": "cad/topology_mass_budget.py",
+      "output": "results/cad_topology_mass_budget.json",
+      "depends_on": [
+        "evidence_mass_tip",
+        "tip_local_load"
+      ],
+      "inputs": [
+        "config/nominal.toml"
+      ],
+      "date_sensitive": false
+    },
+    {
       "id": "transmission_evidence_ledger",
       "script": "cad/transmission_evidence_ledger.py",
       "output": "results/cad_transmission_evidence_intake.json",
@@ -177,6 +750,66 @@
         "config/transmission_evidence_ledger.json"
       ],
       "date_sensitive": true
+    },
+    {
+      "id": "trim_root_interface",
+      "script": "cad/trim_root_interface.py",
+      "output": "results/cad_trim_root_interface.json",
+      "depends_on": [
+        "coupled_support_lanes",
+        "upper_chord_clearance",
+        "shoulder_root_lightweight"
+      ],
+      "inputs": [
+        "results/cad_domestic_axial_trade.json",
+        "config/nominal.toml"
+      ],
+      "date_sensitive": false
+    },
+    {
+      "id": "uncertain_smooth_stop",
+      "script": "cad/uncertain_smooth_stop.py",
+      "output": "results/cad_uncertain_smooth_stop.json",
+      "depends_on": [
+        "fore_motor_cycle",
+        "fore_remote_envelope",
+        "fore_insert_trade",
+        "low_overhang_interfaces",
+        "linear_stop_region",
+        "focus_stop_trade"
+      ],
+      "inputs": [
+        "config/nominal.toml"
+      ],
+      "date_sensitive": false
+    },
+    {
+      "id": "upper_chord_clearance",
+      "script": "cad/upper_chord_clearance.py",
+      "output": "results/cad_upper_chord_clearance.json",
+      "depends_on": [
+        "coupled_support_lanes"
+      ],
+      "inputs": [
+        "results/cad_domestic_axial_trade.json",
+        "config/nominal.toml"
+      ],
+      "date_sensitive": false
+    },
+    {
+      "id": "webbed_spur_reference",
+      "script": "cad/webbed_spur_reference.py",
+      "output": "results/cad_webbed_spur_reference.json",
+      "depends_on": [
+        "spur_elbow_reference",
+        "evidence_mass_tip",
+        "integrated_link_allocations"
+      ],
+      "inputs": [
+        "config/nominal.toml",
+        "bom/motor_catalogue_observations.json"
+      ],
+      "date_sensitive": false
     }
   ]
 }

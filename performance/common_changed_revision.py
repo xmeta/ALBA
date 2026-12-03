@@ -18,7 +18,8 @@ from common_envelope_shadow import (
 )
 from common_revision_shadow import FIXTURE, blob_sha, verify_snapshot
 from common_semantic_screen import partial_valid
-from content_cache import ContentCache, atomic_bytes, cache_key, digest_bytes, strict_json
+from common_fallback_shadow import publish_report
+from content_cache import ContentCache, cache_key, digest_bytes, strict_json
 
 SOURCE = 'performance/common_envelope_shadow.py'
 SIDES = {
@@ -66,7 +67,7 @@ def historical_context(root):
         [sys.executable, '-B', '-c', code], cwd=root/'performance'))
 
 
-def run(base, head):
+def run(base, head, report_path=None):
     roots = {'base': base.resolve(), 'head': head.resolve()}
     a, b = roots.values()
     if a == b or a.is_relative_to(b) or b.is_relative_to(a):
@@ -81,7 +82,7 @@ def run(base, head):
     snapshots = {}
     contexts = {}
     harness_paths = ('performance/common_changed_revision.py', SOURCE,
-                     'performance/common_revision_shadow.py',
+                     'performance/common_revision_shadow.py', 'performance/common_fallback_shadow.py',
                      'performance/common_semantic_screen.py', 'performance/content_cache.py')
     harness = {p: blob_sha(ROOT/p) for p in harness_paths}
     for s, root in roots.items():
@@ -188,6 +189,8 @@ def run(base, head):
                       production_step_skipped=False, cache_acceptance_authorized=False,
                       dependency_closure_proven=False, physical_gates='OPEN')
         guard()
+        if report_path is not None:
+            publish_report(report_path, result, lambda phase: guard())
         return result
 
 
@@ -197,8 +200,7 @@ def main():
     p.add_argument('--head-root', type=Path, required=True)
     p.add_argument('--report', type=Path, required=True)
     args = p.parse_args()
-    result = run(args.base_root, args.head_root)
-    atomic_bytes(args.report, json.dumps(result, indent=2, allow_nan=False).encode('utf-8')+b'\n')
+    result = run(args.base_root, args.head_root, args.report)
     print('Changed revision trial:', json.dumps(dict(
         heads=result['observed_checkout_heads'], keys=result['keys'],
         head_miss=result['head_miss'], head_generation_calls=result['head_generation_calls'],

@@ -3,9 +3,10 @@ import hashlib
 import json
 import tempfile
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
-from assembly_packages import generate, select, compare_robust, load_sources, ROOT
+from assembly_packages import generate, select, compare_robust, load_sources, publish, ROOT
 from integrated_design_intake import report
 from test_integrated_design_intake import fixture
 from transmission_evidence_ledger import read_json
@@ -32,6 +33,45 @@ class AssemblyPackageTests(unittest.TestCase):
         broken['profiles']['belt']['axis_extreme_ids']['moving_allocation_kg'] = ['missing']
         with self.assertRaises(ValueError):
             select(broken)
+
+    def test_publication_ownership_and_rollback(self):
+        import os
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp); cad=root/'cad'; report_path=root/'report.json'
+            cad.mkdir(); sentinel=cad/'keep.txt'; sentinel.write_text('unrelated')
+            with self.assertRaises(ValueError):
+                publish(None,None,cad,report_path,None,None)
+            self.assertEqual(sentinel.read_text(),'unrelated')
+            with self.assertRaises(ValueError):
+                publish(None,None,ROOT,report_path,None,None)
+            with self.assertRaises(ValueError):
+                publish(None,None,cad,cad/'report.json',None,None)
+            with self.assertRaises(ValueError):
+                publish(None,None,cad,root,None,None)
+            # Establish a manifest-bound previous tree, then inject a
+            # report publication error after the new CAD rename.
+            sentinel.unlink()
+            old=cad/'assembly.obj'; old.write_bytes(b'old')
+            prior=dict(study_version='alba-assembly-packages-v1',packages=[],
+                cad_file_manifest=[dict(path='assembly.obj',bytes=3,sha256=hashlib.sha256(b'old').hexdigest())])
+            report_path.write_text(json.dumps(prior),encoding='utf-8')
+            before=report_path.read_bytes()
+            def fake_generate(i,m,d,s,o):
+                d.mkdir(); (d/'assembly.obj').write_bytes(b'new')
+                return dict(prior,cad_file_manifest=[dict(path='assembly.obj',bytes=3,sha256=hashlib.sha256(b'new').hexdigest())])
+            real_replace=os.replace
+            def fail_report(src,dst):
+                if Path(dst)==report_path: raise OSError('injected report publication failure')
+                return real_replace(src,dst)
+            with patch('assembly_packages.generate',side_effect=fake_generate):
+                with patch('assembly_packages.os.replace',side_effect=fail_report):
+                    with self.assertRaises(OSError):
+                        publish(None,None,cad,report_path,None,None)
+                self.assertEqual(old.read_bytes(),b'old')
+                self.assertEqual(report_path.read_bytes(),before)
+                publish(None,None,cad,report_path,None,None)
+                self.assertEqual(old.read_bytes(),b'new')
+            self.assertEqual(list(root.glob('.alba-cad-stage-*')),[])
 
     def test_four_assembly_exports(self):
         intake = copy.deepcopy(self.intake)

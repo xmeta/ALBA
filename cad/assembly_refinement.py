@@ -1,8 +1,10 @@
 """Source-conditioned local design corrections; never installed qualification."""
 import copy
 import math
+import sys
 from assembly_narrow_phase import primitive_pair, POSITIVE, SEPARATED
-from assembly_geometry import pose_assembly
+from assembly_geometry import pose_assembly, ROOT
+sys.path.insert(0, str(ROOT/'optimization'))
 from robust_pareto import rank, ISSUE_GROUPS
 from evidence_contract import digest
 

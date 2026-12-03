@@ -8,6 +8,9 @@ Unknown installed objectives or safety constraints never become intervals.
 import argparse
 import hashlib
 import json
+import os
+import shutil
+import tempfile
 from pathlib import Path
 import sys
 
@@ -22,6 +25,7 @@ from assembly_improved_comparison import compare as improved_comparison
 from assembly_cable_routing import generate as cable_routing
 from assembly_detail_evidence import detail_evidence
 from assembly_refinement import issues, modeled_front
+from assembly_next_studies import generate as next_studies
 from assembly_assessment import assess
 from integrated_design_intake import COUNTS, OBJECTIVES, VERSION
 from transmission_evidence_ledger import read_json, ROOT
@@ -252,7 +256,92 @@ def generate(intake, market, directory, source_data=None, procurement_observatio
         report['cable_routing']=cable_routing(packages,improvements,directory/'routing')
         report['detail_evidence']=detail_evidence(report,directory)
         report['combined_finite_mechanical_comparison']=modeled_front(intake,improved_ledger)
+        report['next_design_studies']=next_studies(report,source_data,directory/'next_studies',intake)
+    report['cad_file_manifest']=[dict(path=p.relative_to(directory).as_posix(),
+        bytes=p.stat().st_size,sha256=hashlib.sha256(p.read_bytes()).hexdigest())
+        for p in sorted(directory.rglob('*')) if p.is_file()]
     return report
+
+
+def publish(intake, market, directory, report_path, sources, observations):
+    """Stage a complete generation before replacing existing outputs.
+
+    Two-path publication is not crash-atomic. The report manifest must match
+    the CAD tree; a crash or mismatch requires full regeneration, not reuse.
+    """
+    directory=Path(directory); report_path=Path(report_path)
+    if directory.is_symlink() or report_path.is_symlink():
+        raise ValueError('symlink output destination')
+    directory=directory.resolve(); report_path=report_path.resolve()
+    if (report_path==directory or directory in report_path.parents
+            or report_path in directory.parents or not directory.name
+            or directory==ROOT or directory in ROOT.parents
+            or report_path==ROOT or report_path in ROOT.parents):
+        raise ValueError('separate CAD and report destinations required')
+    # The standard result tree is generated output; other existing trees may
+    # only be replaced if their inventory is bound to the previous report.
+    prior=None
+    if report_path.exists():
+        if not report_path.is_file():
+            raise ValueError('invalid report destination')
+        prior=read_json(report_path)
+        if (not isinstance(prior,dict) or prior.get('study_version')!='alba-assembly-packages-v1'
+                or 'packages' not in prior or 'cad_file_manifest' not in prior):
+            raise ValueError('unrecognized or legacy report; choose fresh destinations')
+    if directory.exists():
+        if not directory.is_dir() or directory.is_symlink():
+            raise ValueError('invalid CAD destination')
+        if any(directory.iterdir()):
+            if prior is None:
+                raise ValueError('existing CAD tree has no bound report')
+            manifest=prior.get('cad_file_manifest')
+            if manifest is not None:
+                if any(p.is_symlink() for p in directory.rglob('*')):
+                    raise ValueError('symlink in existing CAD tree')
+                existing={p.relative_to(directory).as_posix():p for p in directory.rglob('*') if p.is_file()}
+                if (len(manifest)!=len(existing) or {r['path'] for r in manifest}!=set(existing)
+                        or any(existing[r['path']].stat().st_size!=r['bytes']
+                               or hashlib.sha256(existing[r['path']].read_bytes()).hexdigest()!=r['sha256']
+                               for r in manifest)):
+                    raise ValueError('CAD inventory mismatch; choose a fresh output directory')
+            else:
+                # Legacy reports have no complete manifest. Do not silently
+                # delete an arbitrary tree, including a stale/partial tree.
+                raise ValueError('legacy CAD tree has no manifest; choose a fresh output directory')
+        elif prior is not None:
+            raise ValueError('prior report has no matching CAD inventory')
+    elif prior is not None:
+        raise ValueError('prior report has no matching CAD directory')
+    directory.parent.mkdir(parents=True,exist_ok=True)
+    report_path.parent.mkdir(parents=True,exist_ok=True)
+    tmp=Path(tempfile.mkdtemp(prefix='.alba-cad-stage-',dir=directory.parent))
+    stage=tmp/'cad'; backup=tmp/'previous'; committed=False
+    try:
+        result=generate(intake,market,stage,sources,observations)
+        with tempfile.NamedTemporaryFile(mode='w',encoding='utf-8',newline='\n',
+                prefix='.alba-report-',dir=report_path.parent,delete=False) as f:
+            staged_report=Path(f.name)
+            try: f.write(json.dumps(result,separators=(',', ':'),allow_nan=False)+'\n')
+            except BaseException:
+                f.close(); staged_report.unlink(missing_ok=True); raise
+        try:
+            if directory.exists(): os.replace(directory,backup)
+            try:
+                os.replace(stage,directory)
+                try: os.replace(staged_report,report_path)
+                except BaseException:
+                    os.replace(directory,stage); raise
+                committed=True
+            except BaseException:
+                if backup.exists(): os.replace(backup,directory)
+                raise
+        finally:
+            staged_report.unlink(missing_ok=True)
+    finally:
+        # If rollback itself fails, preserve the backup rather than deleting
+        # the only previous complete CAD tree.
+        if committed or not backup.exists():
+            shutil.rmtree(tmp)
 
 
 if __name__ == '__main__':
@@ -264,6 +353,5 @@ if __name__ == '__main__':
     load = lambda n: read_json(a.evidence_dir/n)
     intake = load('cad_integrated_design_intake.json')
     sources = load_sources(intake,a.evidence_dir)
-    result = generate(intake, read_json(ROOT/'cad/assembly_market_observations.json'),
-                      a.cad_dir, sources, read_json(ROOT/'bom/integrated_procurement_observations.json'))
-    a.report.write_text(json.dumps(result, separators=(',', ':'), allow_nan=False)+'\n', encoding='utf-8')
+    publish(intake,read_json(ROOT/'cad/assembly_market_observations.json'),
+            a.cad_dir,a.report,sources,read_json(ROOT/'bom/integrated_procurement_observations.json'))

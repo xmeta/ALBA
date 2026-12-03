@@ -69,3 +69,16 @@ BOMはCAD部品IDと未モデル化の機能を網羅する準備台帳。部品
 追加回帰: `python cad/test_assembly_cable_routing.py`、`python cad/test_assembly_detail_evidence.py`、`python cad/test_assembly_refinement.py`。実データ生成と全Assembly回帰、区間支配、Report DAGを再実行する。全14物理ゲートはOPEN。追加stockの質量/COM/慣性・強度・コストを確定するまで、製造・購入・動作・実証frontを許可しない。
 
 49姿勢のモデル正体積重複とUNKNOWNを部品ID・姿勢から優先解消し、メーカー実図面と公差、巻掛け・締結・保持機構を取得後に再生成する。材料/部品の正式仕様、未送信RFQ、治具/設備/計測器/予算は候補別台帳を使い、元Issueの合否基準を優先する。安全ゲート14件はOPENのまま。完成機パレートの確立、製造CAD、全BOM、価格競争力、実機の熱・精度・疲労・安全を達成したとは扱わない。#122の913.05秒基準は異なるHEADの観測中央値であり、本バッチは高速化投資ではない。新規cache/skipやRust全面移行なし。
+
+## 軸方向配索・支持反力・独立保持の取付stock研究
+
+旧HEAD 56e14549 のPackaging CI（47195323510、job 144571750307、step147）は単独テスト時のrobust_pareto import失敗。assembly_refinement自身がoptimizationパスを確立し、個別CLI回帰でも検証する。一括import順に依存しない。
+
+* `next_design_studies.cable`: 選択φ5/R75の旧中心線侵入証人に対し、両端ドラム・ガイド・スパンを軸方向±30/45/60 mm移動した6研究ID。等径巻掛け・全長・符号付き張力は同じ条件付きモデル。各9姿勢で外径・曲線sagitta込みの外包絡と中心線侵入、端末/調整器の仮形状、ロープ対端末の診断を分離する。-30/+60 mmの中心線侵入なしは実物や全域の無干渉ではない。肩側の回転結合、軸方向オーバーハング、支持/端末/疲労、調整ストローク・締結・実質量はUNKNOWN。診断CADは研究候補であって施工図ではない。
+* `next_design_studies.ilm`: ILMの既存割当は1シナリオ20 g（上下10 gずつ）であり、3シナリオ合算60 gではない。図面に基づく別環状stock形状から2700 kg/m³の仮定で質量・重心・極慣性を計算し、2行を置換。20%/25%について24 matched cycle / 192 stop、トルク/電気熱、停止条件の遠位支持力三角上界、重力・保持エネルギーを再計算する。15%は除外。実質量配分・熱容量・支持強度・締結は未知。別設計IDは1件のみ。
+* `next_design_studies.attachment.support`: 4支持配置にカートリッジカラー、2本の反力ストラット、4締結包絡を提案。穴・ねじ・材料強度は未設計。反力カラー/ストラットstockの仮質量、COM、慣性を元2軸受spinシナリオに追加して共通動力学・駆動/メッシュ/支持反力・保持要求を再計算。gross曲げ応力は単一経路の名目参考で強度の合否ではない。各4案について独立保持stockを組み合わせた別研究IDを生成し、取付干渉診断・追加stock質量・保持要求を残す。未確定のロックや締結を質量ゼロと仮定しない。
+* `next_design_studies.attachment.retention`: 4方式の旧仮包絡を、肩負荷側の固定/可動環状stockと、肘上腕/前腕の独立環状stock・反力ポスト・根元耳に置換する。独立受動ロックそのものはUNRESOLVED。実際の保持容量・停止距離/時間・取付強度は未確定。既存の14試験・治具・校正・故障経路を継承し、stock追加だけの保持感度を保存。実停止試験の承認なし。
+* 既存822設計827観測は変更しない。追加19研究ID（配索6、ILM1、反力支持4、支持+保持4、代表保持4）のうち、ILM2と支持8の有限機械観測のみ比較可能。合計841 ID・837観測、全実機区間unknown。未閉鎖の質量/支持/保持は有限機械比較でもunknownとし、未知を排除しない。仮定シナリオは設計数に加えない。価格・実剛性・精度・熱・安全は未確定のまま。追加BOMは親台帳digest・1/10/100台の未送信RFQと結合する。
+* CLIは新しい生成treeをstageに書き出してから公開し、全CADファイルの相対パス、bytes、SHA-256をreport manifestに保存する。既存出力の置換には対応するmanifestとの完全一致を要する。旧manifestなし・混在/破損出力は別の新規CAD/JSONパスを指定する。プロジェクト/祖先や無関係な既存treeを置換しない。通常例外でrollbackするが2パス同時のクラッシュ原子性は未保証。破損時は全再生成、cache/skipなし。
+
+追加回帰（各々単独実行）: `python cad/test_assembly_ilm_mount_dynamics.py`、`python cad/test_assembly_attachment_study.py`、`python cad/test_assembly_next_studies.py`。旧結果との比較・全ゲートOPEN・manifest・異常入力・出版rollbackを検査する。完成機CAD・BOM・完成原価・実機frontは未達。

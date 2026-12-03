@@ -108,6 +108,7 @@ def report(m,integrated,web,pack,parent,src):
     layouts={};out=[];ranking=[]
     for k,c in sorted(base.items()):
         g=c['geometry'];o=obs[k[2]];N=g['ratio'];struct=gs[k[:2]]
+        _compare(g,pk[k[:-1]]['geometry'],'each web geometry vs support parent')
         for gap in GAPS:
             lk=(*k[:-1],gap)
             if lk not in layouts:

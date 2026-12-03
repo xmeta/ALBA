@@ -16,7 +16,7 @@ from transmission_evidence_ledger import read_json
 from coupled_support_lanes import unique_map
 from positive_offset_spur import refined_inventory
 from spur_supported_packaging import annular,pair,pair_box
-from integrated_pareto import candidate,profile_result
+from harmonized_mechanical_front import canonical_boxes
 
 OUTER_DIAMETERS=(32.,36.)
 MU=(.1,.2,.3)
@@ -97,14 +97,17 @@ def procurement(o,r):
             actual_orderable_quote_JPY=None,actual_shipping_JPY=None,actual_landed_cost_JPY=None))
     return out
 
-def report(integrated,offset,src):
+def report(integrated,offset,parent,src):
     ih=digest(integrated);oh=digest(offset);sh=digest(src)
-    if offset['study_version']!='alba-positive-offset-spur-v1' or offset['integrated_sha256']!=ih:raise ValueError('lineage')
+    if offset['study_version']!='alba-positive-offset-spur-v1' or offset['integrated_sha256']!=ih or offset['parent_sha256']!=digest(parent):raise ValueError('lineage')
     o,r=observations(src)
     gs=unique_map([x for x in integrated['cases'] if x['architecture']=='cross' and x['design_id']!='control'],lambda x:(x['case_id'],x['design_id']),12)
     ls=unique_map(offset['layouts'],lambda x:tuple(x['source_identity']),288)
     cs=unique_map(offset['cases'],lambda x:tuple(x['source_identity']),864)
     if {tuple(x['layout_identity']) for x in cs.values()}!=set(ls) or {k[:2] for k in ls}!=set(gs):raise ValueError('population')
+    pp=unique_map([x for x in parent['cases'] if x['scenario']=='G_tip_compact'],lambda x:(x['case_id'],x['design_id']),12)
+    if set(pp)!=set(gs):raise ValueError('motion population')
+    speed_boxes={k:max((b for b in canonical_boxes(v) if b['kind']=='stop'),key=lambda b:sum(b['V'])) for k,v in pp.items()}
     inv={k:refined_inventory(v) for k,v in gs.items()}
     layouts={};out=[]
     for k,l in sorted(ls.items()):
@@ -115,10 +118,8 @@ def report(integrated,offset,src):
         lk=tuple(x['layout_identity']);l=ls[lk];p=l['placement']
         v=x['support_reference'];T=x['mesh_reference']['output_torque_triangle_Nm']
         N=k[3]
-        # Canonical prior maximum relative speed bound 8.10 rad/s, from
-        # 5kg/3kg stop boxes; compute actual maximum from retained parent
-        # inputs in the caller instead of substituting rated motor speed.
-        speed=N*8.1*30/math.pi
+        witness=speed_boxes[k[:2]]
+        speed=N*sum(witness['V'])*30/math.pi
         near=radial_reference(v['near_signed_reaction_N'],o,speed)
         far=radial_reference(abs(v['far_signed_reaction_N']),o,speed)
         face=face_reference(l['extension'],T)
@@ -126,12 +127,12 @@ def report(integrated,offset,src):
             row=layouts[(*lk,OD)]
             M=row['cartridge']['represented_new_stock_mass_kg']
             out.append(dict(source_identity=list((*k,OD)),parent_candidate_id=x['id'],layout_identity=row['source_identity'],
-                parent_scalar_reference_met=x['scalar_reference_met'],bearing_references=dict(near=near,far=far),face_reference=face,
+                parent_scalar_reference_met=x['scalar_reference_met'],stop_speed_witness=witness,bearing_references=dict(near=near,far=far),face_reference=face,
                 added_support_stock_reference_kg=M,parent_moving_allocation_kg=x['metrics']['moving_allocation_kg'],
                 arithmetic_partial_mass_kg=x['metrics']['moving_allocation_kg']+M,
                 actual_mass_ownership_reconciled=False,actual_installed_mass_kg=None,actual_complete_BOM=None,
                 actual_complete_cost_JPY=None,actual_qualified=False))
-    return dict(study_version='alba-spur-support-evidence-v1',integrated_sha256=ih,offset_sha256=oh,observation_sha256=sh,
+    return dict(study_version='alba-spur-support-evidence-v1',integrated_sha256=ih,offset_sha256=oh,observation_sha256=sh,parent_sha256=digest(parent),
         observations=src,geometry_count=len(layouts),case_count=len(out),
         nonnegative_local_geometry_count=sum(x['screen']['nonnegative_represented_envelopes'] for x in layouts.values()),
         purchase_references=procurement(o,r),layouts=[layouts[k] for k in sorted(layouts)],cases=out,
@@ -144,5 +145,5 @@ def report(integrated,offset,src):
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('--evidence-dir',type=Path,default=ROOT/'results');p.add_argument('--report',type=Path,required=True);a=p.parse_args()
     load=lambda n:read_json(a.evidence_dir/n)
-    r=report(load('cad_integrated_link_allocations.json'),load('cad_positive_offset_spur.json'),read_json(ROOT/'bom/spur_support_catalogue.json'))
+    r=report(load('cad_integrated_link_allocations.json'),load('cad_positive_offset_spur.json'),load('cad_evidence_mass_tip.json'),read_json(ROOT/'bom/spur_support_catalogue.json'))
     a.report.write_text(json.dumps(r,separators=(',',':'),allow_nan=False)+'\n')

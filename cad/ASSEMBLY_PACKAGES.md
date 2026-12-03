@@ -94,3 +94,16 @@ BOMはCAD部品IDと未モデル化の機能を網羅する準備台帳。部品
 * 合計853 ID/841有限観測。ILMの4新観測だけを条件付き機械比較に追加。ベルト/歯車stock-only観測は別に保持し、ロープ・ロック・締結など未閉鎖の設計を未知のまま残す。全853実機unknown、保証frontなし。元33,247円は共通5購入品のみの部分掲載参考額。追加stockの実数量、見積、加工/組立/検査/物流・実性能はnull。候補別1/10/100台未送信RFQと親の価格出典・サービスRFQ/試験設備を追跡。安全制約緩和なし。
 
 再現: 既存の上流生成を完了後、上記と同じ `assembly_packages.py` CLIを実行する。追加の単独回帰は `python cad/test_assembly_route_refinement.py`、`python cad/test_assembly_followup_studies.py`。全CAD manifest、旧回帰と厳密比較、DAG、常時実行を維持する。新しい寸法・材料特性は研究仮定であり製造・購入・外部RFQ送信・実機運転許可ではない。
+
+## 端末・反力・保持機構の仮説設計（#125–#128）
+
+`mechanism_studies` は853設計/841有限観測を引き継ぐ。追加設計は cable 1、belt 1、spur 8、ILM 2。姿勢、ロータ分配、軸受spin分配は別scenarioであって設計IDに重複計上しない。
+
+* Cable: -30mm/6:1:0.25 socket親からウェッジ用 annular stock、調整ねじ、ロックナット、アンカー橋、ガイド支持を各端末に追加。各9姿勢で nominal wrap meshをq1回転し、4挿入尾部と端末24部品を同じSCAD/OBJに出力、直線代替spanを除去。自由長0.671969m/本に端末挿入12mm/本を加える。実端末の把持/テーパ、ねじ、ロック、調整stroke、ドラム結合、疲労/実容量は未確定。親の仮定EAと張力から弾性伸び感度を計算するが、必要調整量ではない。4端末のstock質量/COMは実寸・材質・固定座未確認のためnull、追加ロープ長と質量は計算参考。
+* Belt: ±42mm親の負荷側保持stockにfore延長、2摩擦面、固定反力板と可動圧力板、外側反力フレーム、spring/release包絡を追加。閉状態の幾何仮説。均一圧力環状面、仮定摩擦係数0.1/0.2/0.3による静的締付力、動的エネルギー参考を保存。ばね定格/押付力/制動容量/解放/engagement・実締結は不明。肩側の未実装ロックも未達。可動部stock-onlyの共通24/192評価を保存。
+* Spur: 4支持配置の各々に上腕座標x85/105mmの柱2案、16×20mm上反力梁と30×6mm下反力梁、ベース上面より上の下梁、短い根元立上り、縮径カラー、上方保持面を追加。初回薄梁・base重複案は改良した。全8案のstock-only質量/COM/inertia、24/192と軸受/歯車負荷、梁の面内曲げ/面外同荷重感度を保存。荷重分配・実締結/強度/疲労・実保持未確定。
+* ILM: R65/R70各親に座金形状、反力standoff、負荷側保持リング/出力カラー。20/25%ロータ分配のみでgross stockの24/192、銅損、力、保持需要を再計算。15%不成立を維持。独立した仮定の接触ねじり/径方向剛性、巻線→housing/ambientの銅損のみ熱抵抗感度。実熱・接触・ばね/actuator・締結の保証ではない。
+* Belt/spur/ILM の before/after を各形状の適応sampleの和集合で同じ姿勢・同じ部品対として比較。意図界面は両側フラグを保持しunionで未分類を定義、追加/除去対と意図界面変更数は別集計。移動したspur柱/締結の旧直接界面を除去し新反力梁への界面を明示。正体積、UNKNOWN、意図界面を物理干渉または連続可動域保証に変換しない。pose-specific cableは親子同一自由経路socket-only集計、尾部込みsocket集計、全端末機構集計を分離し、挿入尾部対既存部品の診断も保持する。
+* 865 ID/841有限観測。12新IDは全て未閉鎖の機構・保持質量を含むため有限順位の区間はnull、stock-only観測は候補ごとに保存。既存の有限機械仮説と全865実機unknownを厳密に分離する。完成機比較の再判定に必要な各目的の区間不等式、両候補実行可能、全14物理ゲートPASS、1軸以上厳密優越を機械可読に保存する。条件はペア十分条件のみで、将来は全候補再順位付けが必要。部品/親出典/未送信1/10/100 RFQ、治具、故障経路、測定・予算・承認blockersを保持。33,247円の共通5購入品部分参考を完成原価としない。
+
+再現: 上流実データを固定し `python cad/assembly_packages.py --report results/cad_assembly_packages.json --cad-dir results/cad_assembly_packages`。追加回帰は `python cad/test_assembly_terminal_mechanism.py`、`python cad/test_assembly_ilm_interface.py`、`python cad/test_assembly_mechanism_studies.py`。全manifest、旧回帰とDAG維持。物理14ゲートOPEN、購入・外部RFQ送信・実機運動・製造未承認。

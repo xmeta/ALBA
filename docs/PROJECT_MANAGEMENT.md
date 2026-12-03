@@ -156,3 +156,17 @@ PM-01〜10の反映先は本書、試験準備表、#122–#128。Issue登録・
 | M5 | 完成機CAD/BOM/原価/保証front 0。33,247円は共通5購入品部分参考 | 正式見積と実証可能な同一条件比較 |
 
 #133 実装 `b421b0a45ca1ad9c73fda0fe832646b4b3bd1d7f`。ローカル最終生成179.250731 s、SHA256 `f1930e562d9eb3491a9778a019c7132a6dedbec63748195457c84852851a8eaf`、25,330,169 bytes、CAD260 files/123,587,490 bytes。単独CLI CAD67/67、Pareto12/12、DAG7/7、合計86/86 exit0。実データ再生成一致・manifest照合・異常入力検査。検証環境とリモート9コード/workflow blobs一致。独立事前確認260/260 digest・追加7/7（全86独立再実行ではない）。P2: spurの旧pair dedupで意図界面分類差があり、before/after追加部品数も異なる。ソケットCADはpose-specificの直線span previewと別巻掛け診断、adjuster/支持は未知。ILM ideal-series annuliはパッド/締結を含む実組立剛性ではない。次回改善課題として保持。既存Issue受入要件変更なし、#122–128 OPEN、購入・RFQ送信・実機運動未承認。
+
+
+## 15. 2026-12-04 独立保持・荷重経路・端末機構研究（JST）
+
+| レーン | 到達点・証拠 | 未達・退出条件 |
+|---|---|---|
+| M0 | #133 HEAD a890cbdf11e253e6138f2c9cb8953f68ee76eea0、[metasquare-jp 正式APPROVED](https://github.com/xmeta/ALBA/pull/133#pullrequestreview-6178960339)、Numerical 47207486521 / Packaging 47207486387 成功。main整合後 xmeta がマージ 0645da824c0ed7bf293f21e5e97dfebdd3d73c2d、main同一確認 | 後続PRの最新HEAD独立承認と全必須CI前はマージ禁止 |
+| M1 | #133 Packaging job144615648682ログspan1488.676s。基準913.050s、#132 1132.640sは異HEAD、統制比較でない。後続ローカル生成235.694s | 全CI300s未達、固定cold/warm各3回・課金runner-minutes未取得。12-11投資再評価、追加高速化PR0、skip/cache No-Go、全面Rust保留 |
+| M2 | 12派生ID（cable1/belt1/spur8/ILM2）、336 CAD。端末4/巻掛け2/尾部4同時CAD9姿勢、同一自由経路socket診断36分離/36UNKNOWN。belt25姿勢同一未分類0→0、spur25姿勢OD32 87→30/OD36 112→30、追加未分類0・意図変更8対、ILM31姿勢追加未分類186/案 | 実把持・調整・疲労・保持・公差/連続領域未達。spur折畳残留、ILM追加干渉を解消。CAD stockは実部品保証でない |
+| M3 | 853+12=865 ID、有限観測841維持、有限確実支配827/未判定38/非劣証明0、実機全865 unknown。機械stock-only前後値・支配再判定十分条件を保存 | 保証原価/性能区間、実機実行可能性、全域安全証拠不足。探索終了しない |
+| M4 | belt両面摩擦・ばね/解除包絡、spur独立保持・反力梁、ILM締結座/保持リング。親BOM/RFQ未送信、14試験要求/治具/故障経路。別資料 bom/retention_brake_catalogue_leads.json で実カタログ3品種と参考掲載価格1/10/100算術を追跡（モデル非入力） | 実保持定格/取付/制動寿命/動作時間/担当/予算/設備/校正未確認。全14ゲートOPEN |
+| M5 | 完成製造CAD/BOM/実原価/保証front 0、公開価格は部品参考のみ | 見積、物理証拠と同条件市場比較 |
+
+実装コミット `155144521b20ebfca54f68eba251233578f9f083`。最終ローカル生成235.6941954s exit0、SHA256 `c2aeda37b5e93e83301040cb7e1f4fa1b570a246887d31a947bed416b06e6515`、40,437,930 bytes、336 CAD/172,896,021 bytes、検証snapshotの10コード/workflow blobs一致。旧版の再生成テストは意図界面分類根拠修正で中止し最終版に切替。全回帰の最終結果は後続PRの証拠コメントで記録。実機適格性・正式価格はnull、実機運動/購入/RFQ送信未承認。既存Issue受入条件・チェックを維持。#122–128 OPEN。

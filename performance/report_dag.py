@@ -81,6 +81,10 @@ class ReportDAG:
             if p in self.outputs:direct.add(self.outputs[p])
             if not direct:unknown.append(p)
             for i in direct:reasons[i].add('changed:'+p)
+        # These two intake CLIs resolve artifact paths from input records.
+        # Direct CLI paths alone cannot establish their complete closure.
+        for i,n in self.nodes.items():
+            if n['date_sensitive']:reasons[i].add('dynamic_artifact_dependencies_unresolved')
         if previous_date is None or previous_date!=as_of:
             for i,n in self.nodes.items():
                 if n['date_sensitive']:reasons[i].add('utc_date_changed_or_unknown')

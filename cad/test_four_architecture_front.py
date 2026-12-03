@@ -98,6 +98,19 @@ class FourArchitectureFrontTests(unittest.TestCase):
             self.assertAlmostEqual(z['max_stop_moving_force_triangle_N'],max(F),places=10)
             self.assertAlmostEqual(z['max_stop_whole_moment_triangle_Nm'],max(Q),places=10)
             for k in ('matched_cycles_sha256','stop_results_sha256'):self.assertRegex(d[k],r'^[0-9a-f]{64}$')
+        # Independent #99 review extrema, ordered by the five common objectives.
+        fixed={
+            'belt':((.744776976810,.800799577300),(10.469838676815,10.553955110960),(45.793619035203,46.372844426552),(100.888226197905,101.653518594439),(40.722869503495,40.905687679622)),
+            'cable':((.661608167673,.781689564369),(10.391364914573,10.502071906299),(45.203402050820,46.036262348183),(99.803876833202,101.343765611447),(40.535314441594,40.799917594966)),
+            'direct':((.751771164867,1.349865474320),(10.529486399399,11.415491729182),(46.198163848955,52.386434586928),(101.100606135319,109.513976922524),(40.848658526507,42.789165853846)),
+            'spur':((.974034827910,2.535921696394),(10.726975465662,12.843249522941),(47.739774541864,62.124156767543),(103.984742327466,125.280262220194),(41.352095147301,45.921142928071)),
+        }
+        for architecture,extrema in fixed.items():
+            cohort=[x for x in by.values() if x['architecture']==architecture]
+            for metric,(lo,hi) in zip(objectives,extrema):
+                vals=[x['metrics'][metric] for x in cohort]
+                self.assertAlmostEqual(min(vals),lo,places=7)
+                self.assertAlmostEqual(max(vals),hi,places=7)
         expected=[('four_architecture_modeled_mechanics',792),('belt_modeled_mechanics',72),('cable_modeled_mechanics',96),('direct_modeled_mechanics',192),('spur_modeled_mechanics',432),('complete_system_evidence',792)]
         self.assertEqual([(p['profile']['id'],p['ranking']['candidate_count']) for p in r['profiles']],expected)
         for p,(pid,n) in zip(r['profiles'][:-1],expected):

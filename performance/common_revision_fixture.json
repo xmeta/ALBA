@@ -1,0 +1,53 @@
+{
+  "schema": "alba-common-revision-fixture-v1",
+  "repository": "xmeta/ALBA",
+  "base": {
+    "commit": "5670b330864be6bc1c18a8d59b42694ee1701580",
+    "readme_blob": "8fce69a8e4f2ef5550d8b35a57f0314ab8e302ac"
+  },
+  "head": {
+    "commit": "3161b69cdd2ceaf964c8c33426889020494041a2",
+    "readme_blob": "28caac2f19d843a935164769ebc56cb65913891c"
+  },
+  "comparison": {
+    "status": "ahead",
+    "ahead_by": 1,
+    "changed_paths": [
+      "performance/README.md"
+    ]
+  },
+  "shared_dependency_git_blob_sha1": {
+    "cad/remote_common_envelope.py": "ca61554af16c7d725d5517ccb55f5aae6958925c",
+    "cad/remote_inertia_drag.py": "dc5ba92fa35b99da9e2beae66d32333f9b58facf",
+    "cad/elbow_bearing_reactions.py": "a5439278c7ca5bcdcacb655c5b0f52dd55fa1ffc",
+    "cad/elbow_distal_loads.py": "b0c6632fb3333bf1dcb50b91d032afb4af559bdb",
+    "cad/elbow_tension_sensitivity.py": "de63944f040ae803f1d29b639d7063ebb6f69677",
+    "cad/elbow_web_relocation.py": "6e0ab02334205158e036d80fb02de1aeb9152fc6",
+    "cad/elbow_torque_interfaces.py": "18b05f03957c2593fce6083e5ef5a07289f2f2e5",
+    "cad/elbow_adapter_relief.py": "621a00e19c240b4a46b65c7275d875780d5f8de2",
+    "cad/elbow_drive_interfaces.py": "66bb658195aed1fbcd790ef26d397824cc7925c1",
+    "cad/elbow_external.py": "c320332912616f0629f528e8dd0193631172938a",
+    "cad/elbow_abutment.py": "be15425b9045e23d135f2b6ca6e69eda569d6000",
+    "cad/elbow_retention.py": "2da77992a9ce4060185588801b6998b843b7a38c",
+    "cad/drive_intake_traces.py": "faac31e53f8416a118b620d317d80e8fa637de84",
+    "cad/integrated_elbow.py": "c9505cdc6f84f6a47e2bdd28b35a748f391739e5",
+    "cad/system_trade.py": "bfba093a2f098be85af7b45bf2907a0ebd03217f",
+    "cad/envelope.py": "7bdd60ca4c92b11dd8e61fb58a8b43624184f38b",
+    "cad/refine_layout.py": "92592ad3b2ba1726a2e1a742855efa19755d8e5e",
+    "cad/mass_budget.py": "e28cc131cb973f241bc7fcb519a2bbd335fa7b20",
+    "cad/adaptive_gap.py": "abaabcc3e039d7d67bf76b730649a97407cb57da",
+    "cad/scope.py": "b3fcd643f68a7d63b0348767e087ebc6e096542f",
+    "simulation/alba2_model.py": "594e30d9ff169f28c429e31da1c8a4c980f38e1d",
+    "optimization/evidence_contract.py": "d4f118366536d67c6c41884d03159a4ec14de5a4",
+    "performance/common_envelope_shadow.py": "8daeaf080c50ac03cb2de9658e86008482698dca",
+    "performance/content_cache.py": "552ee54eb85877fbe7b7a5c65cb8983fdd08e331",
+    "config/nominal.toml": "de2475cf075390e3188c68d0a09c7c068124b644",
+    "config/belt_catalogue_evidence.json": "7212b0d1510d3080d627a3b72c92685a6e906789",
+    "results/cad_system_trade.json": "e91a091dfe8f39f7ef94ac402fc5f3b2fc52d949",
+    "results/cad_lightweight_elbow.json": "3e1cba3457c4b32eba626b355a741e00509523b3",
+    "results/cad_fork_elbow.json": "8a2670118561f27ccc4c0d5c426c42695afb9028",
+    "results/cad_moment_elbow.json": "4323c7a14d1c3986bef5665cdbda4764a732784a",
+    "results/cad_integrated_elbow.json": "1055a80393c3330bd90a670ff1f249daf3ebf72a",
+    "simulation/requirements.txt": "88dd02af0500f946dc08e4599bfd9f369efd3079"
+  }
+}

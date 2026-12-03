@@ -94,6 +94,25 @@ class SupportedSpurAllocationTests(unittest.TestCase):
             self.assertAlmostEqual(a['metrics']['moving_allocation_kg'],b['metrics']['moving_allocation_kg'],places=12)
             self.assertAlmostEqual(b['spin_polar_inertia_kgm2']-a['spin_polar_inertia_kgm2'],.044*.5*116e-6,places=12)
             self.assertGreater(b['metrics']['max_stop_whole_moment_triangle_Nm'],a['metrics']['max_stop_whole_moment_triangle_Nm'])
+        for frac,ext in ((.25,((41.583987047735,46.174558398426),(3.350765450528,8.384734109992),(.588677537438,1.477031045052),(4.007676858733,9.980263623185))),(.75,((41.584142719735,46.174947578426),(3.350728934832,8.384697594296),(.588652475747,1.477005979960),(4.008104956733,9.980458213185)))):
+            cohort=[x for k,x in by.items() if k[-1]==frac]
+            self.assertEqual([sum(x['metrics'][f]<=1 for x in cohort) for f in ('motor_peak_utilization','matched_motor_rms_utilization','motor_stop_triangle_utilization')],[1152,1440,864])
+            self.assertEqual(sum(x['scalar_reference_met'] for x in cohort),864)
+            vals=([x['metrics']['max_stop_whole_moment_triangle_Nm'] for x in cohort],
+                  [x['normal_peak_witness']['motor_peak_shaft_Nm'] for x in cohort],
+                  [x['matched_rms_witness']['motor_rms_shaft_Nm'] for x in cohort],
+                  [x['stop_motor_witness']['motor_shaft_triangle_Nm'] for x in cohort])
+            for v,(lo,hi) in zip(vals,ext):
+                self.assertAlmostEqual(min(v),lo,places=7)
+                self.assertAlmostEqual(max(v),hi,places=7)
+        for name,lo,hi in (
+            ('moving_allocation_kg',1.063917541215,2.664721956837),
+            ('max_matched_positive_net_mechanical_work_J',10.824964212186,12.957591691973),
+            ('max_matched_net_mechanical_power_W',48.469648647185,62.925295823743),
+            ('max_stop_moving_force_triangle_N',105.187781071930,126.910521457507)):
+            v=[x['metrics'][name] for x in by.values()]
+            self.assertAlmostEqual(min(v),lo,places=7)
+            self.assertAlmostEqual(max(v),hi,places=7)
         import numpy as np
         for frac,p in zip((.25,.75),r['profiles']):
             group={x['id']:x for k,x in by.items() if k[-1]==frac}

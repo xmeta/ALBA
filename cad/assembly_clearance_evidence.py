@@ -31,6 +31,13 @@ def inventory(row):
     return p
 
 
+def validate_cad_identity(path, data, candidate_id):
+    prefix={'.obj':'# ALBA research envelopes; mm; candidate ',
+            '.scad':'// ALBA research envelopes, mm; candidate '}.get(path.suffix)
+    require(prefix is not None and bool(data),'CAD identity format')
+    require(data.splitlines()[0]==(prefix+candidate_id).encode('utf8'),'CAD candidate identity mismatch')
+
+
 def transition_audit(parent,row):
     """Audit changed-pair completeness and disclose every intended positive.
 
@@ -113,6 +120,7 @@ def record(row,parent,folder,directory,kind,ancestor):
         require(not p.is_absolute() and '..' not in p.parts,'CAD path')
         b=(directory/p).read_bytes()
         require(hashlib.sha256(b).hexdigest()==sha,'CAD digest mismatch')
+        validate_cad_identity(p,b,cid)
         bound.append(dict(path=p.as_posix(),sha256=sha,bytes=len(b)))
     require(bound and len({b['path'] for b in bound})==len(bound),'CAD coverage')
     leads=row['parent_procurement_leads']

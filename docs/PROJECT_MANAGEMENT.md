@@ -183,3 +183,7 @@ PM-01〜10の反映先は本書、試験準備表、#122–#128。Issue登録・
 | M5 | 完成製造CAD/BOM/実原価/保証front 0。33,247円は共通5購入品参考。Kendrion公称保持・非常停止仕事は別診断 | 正式図面/見積、物理証拠、同条件市場比較 |
 
 正規生成（隔離ローカル検証）exit0、316.6841206 s、SHA256 `078016d51371bf90a76c6ab4c82d0c856173b15501618949c3689d62df90b1cd`（62,468,549 bytes）、450 CAD / 257,688,439 bytes、既存336 manifest項目とmechanism_studies完全一致。再現方法・証拠契約は [CLEARANCE_STUDIES.md](../cad/CLEARANCE_STUDIES.md)。全関連回帰の確定結果は後続PRの証拠コメントで記録する。既存受入条件・チェック変更なし、#122–128 OPEN。実機運動/購入/製造/RFQ送信未承認。550gは一律の棄却条件としない。
+
+## 17. 2026-12-04 #135 独立査読P2修正（JST）
+
+#135 初回HEAD `2aeb7683438fbc0b024a2378f511f978397a2ee2` は [metasquare-jp REQUEST_CHANGES](https://github.com/xmeta/ALBA/pull/135#pullrequestreview-6180359870) によりマージ不可。ケーブル±8mmの36 CADヘッダー候補IDと同一端末内部の部品対漏れを修正。各案9姿勢12,258変更部品対評価（8,028共通・4,230追加・削除0）、共通新規正体積重複0、追加正体積36（anchor bridge/reaction plate、全9姿勢×4端末、意図界面未確定）、after UNKNOWN -8=447/+8=444。診断のまま、実機保証なし。新規正規生成294.2494507s exit0、SHA256 `e2c4eba96375dedb89e51722233d4d68fd66c9f655c0894f7e84476e9f542be6`（69,235,877 bytes）、CAD450/257,690,833 bytes全manifest一致、36ヘッダー修正・他414不変、追加114 CAD候補ID一致。関連回帰25/25（support2/2、clearance4/4、DAG7/7、Pareto12/12）。旧104/104は旧HEADの実績。877 ID/841有限観測、827確実支配/50未判定、全877実機UNKNOWN、全14ゲートOPENを維持。#122–128 OPEN、12-11投資期限、cache/skip No-Go・全面Rust保留・全CI300s目標を維持。固定条件性能改善を主張しない。購入、外部RFQ、製造、実機運動なし。最新HEADの必須CIと正式再査読が揃うまでマージ禁止。詳細 [CLEARANCE_STUDIES.md](../cad/CLEARANCE_STUDIES.md)。

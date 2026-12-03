@@ -2,12 +2,14 @@
 import copy
 import math
 from collections import Counter
+from itertools import combinations
 from pathlib import Path
 
 from assembly_next_studies import shifted_cable
 from assembly_cable_routing import centerlines, _points
 from assembly_terminal_mechanism import mechanism, inspect, combined_cad
 from assembly_cable_catalogue_envelope import require, screen, stock_screen, prior_groups
+from assembly_narrow_phase import primitive_pair, POSITIVE
 from evidence_contract import digest
 
 
@@ -43,6 +45,44 @@ def relocate(parts, radial_offset):
     return out
 
 
+def changed_pair_audit(body, old, new, q1, q2):
+    """Exact primitive pairs, including intra-terminal contacts hidden by group maxima.
+
+    Absent stock is not separation. No nominal contact is waived and no
+    positive result proves physical interference or capacity.
+    """
+    def inventory(parts):
+        by={p['id']:p for p in parts}
+        require(len(by)==len(parts),'duplicate primitive ID')
+        return by
+    b=inventory(body+old); a=inventory(body+new)
+    changed={k for k in set(a)|set(b) if a.get(k)!=b.get(k)}
+    require(changed and not changed.intersection(p['id'] for p in body),'terminal-only change')
+    def keys(parts):
+        return {tuple(sorted(p)) for p in combinations(parts,2) if changed.intersection(p)}
+    bk,ak=keys(b),keys(a); rows=[]
+    for i,j in sorted(bk|ak):
+        k=(i,j)
+        before=primitive_pair(b[i],b[j]) if k in bk else None
+        after=primitive_pair(a[i],a[j]) if k in ak else None
+        rows.append(dict(pair=[i,j],before=before,after=after,
+            before_owners=[b[i]['attachment_group'],b[j]['attachment_group']] if k in bk else None,
+            after_owners=[a[i]['attachment_group'],a[j]['attachment_group']] if k in ak else None,
+            classification='matched' if k in bk and k in ak else 'added' if k in ak else 'removed',
+            contact_classification='UNRESOLVED_INTERFACE',actual_interference=None))
+    matched=[r for r in rows if r['classification']=='matched']
+    added=[r for r in rows if r['classification']=='added']
+    removed=[r for r in rows if r['classification']=='removed']
+    return dict(pose_deg=[q1,q2],body_digest=digest(body),changed_component_ids=sorted(changed),
+        pair_count=len(rows),matched_pair_count=len(matched),added_pair_count=len(added),removed_pair_count=len(removed),
+        matched_before_counts=dict(Counter(r['before'] for r in matched)),
+        matched_after_counts=dict(Counter(r['after'] for r in matched)),
+        added_counts=dict(Counter(r['after'] for r in added)),removed_counts=dict(Counter(r['before'] for r in removed)),
+        new_matched_positive_count=sum(r['after']==POSITIVE and r['before']!=POSITIVE for r in matched),
+        pairs=rows,actual_collision_free=None,
+        scope='All primitive pairs involving changed terminal stock at this sampled pose, including same-endpoint pairs; no inferred intent or physical clearance.')
+
+
 def generate(report, directory):
     m = report['mechanism_studies']
     require(m['comparison']['candidate_count']==865, 'baseline population mismatch')
@@ -70,6 +110,9 @@ def generate(report, directory):
             body=[p for p in posed['components'] if p not in old]
             new=relocate(old,offset)
             posed['components']=body+new
+            # Identity belongs to the diagnostic overlay, not the source route.
+            posed['candidate_id']=cid
+            exact=changed_pair_audit(body,old,new,q1,q2)
             oldgroups=prior_groups(s)
             groups={k:[p for p in new if p['id'].startswith(k+'_')] for k in oldgroups}
             rows=[]; pairs=[]
@@ -97,7 +140,7 @@ def generate(report, directory):
             cad=combined_cad(v,posed,folder/sub,q1,q2)
             cases.append(dict(scenario_id=cid+f'|pose:{q1:g}:{q2:g}',q1_deg=q1,q2_deg=q2,parent_scenario_digest=digest(s),terminal_geometry=new,
                 matched_free_route_endpoint_pairs=rows,matched_terminal_body_endpoint_pairs=pairs,
-                rope_terminal_pairs=rope,tail_body_pairs=tail,CAD=cad,CAD_relative_folder=sub))
+                changed_primitive_pairs=exact,rope_terminal_pairs=rope,tail_body_pairs=tail,CAD=cad,CAD_relative_folder=sub))
             free.extend(rows); stock.extend(pairs); tails.extend(tail)
         counts=lambda rows,key: dict(Counter(r[key]['status'] for r in rows))
         require(len(free)==72 and counts(free,'before_socket')==parent['matched_free_route_socket_counts'],'matched key coverage')

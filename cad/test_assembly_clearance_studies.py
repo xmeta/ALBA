@@ -7,6 +7,7 @@ from pathlib import Path
 import unittest
 
 from assembly_clearance_studies import compare
+from assembly_clearance_evidence import validate_cad_identity
 from evidence_contract import digest
 from assembly_geometry import ROOT
 
@@ -64,6 +65,17 @@ class ClearancePopulationTest(unittest.TestCase):
             self.assertEqual(row['finite_mechanical_observations'],[])
             self.assertEqual(row['matched_free_route_pair_count'],72)
             self.assertEqual(row['after_full_mechanism_counts'].get('MODEL_CENTERLINE_INSIDE_STOCK',0),0)
+            self.assertEqual(sum(s['changed_primitive_pairs']['pair_count'] for s in row['scenarios']),12258)
+            self.assertEqual(sum(s['changed_primitive_pairs']['added_counts'].get('MODEL_POSITIVE_VOLUME',0) for s in row['scenarios']),36)
+            self.assertEqual(sum(s['changed_primitive_pairs']['new_matched_positive_count'] for s in row['scenarios']),0)
+            for s in row['scenarios']:
+                a=s['changed_primitive_pairs']
+                positive=[p for p in a['pairs'] if p['classification']=='added' and p['after']=='MODEL_POSITIVE_VOLUME']
+                self.assertEqual(len(positive),4)
+                for p in positive:
+                    self.assertTrue(p['pair'][0].endswith('_anchor_bridge'))
+                    self.assertEqual(p['pair'][1],p['pair'][0].removesuffix('_anchor_bridge')+'_reaction_plate')
+                    self.assertIsNone(p['actual_interference'])
         self.assertFalse(self.study['belt_catalogue_diagnostic']['release_authority'])
         wide,=[r for r in self.study['spur']['layouts'] if r['candidate_id'].endswith(':lower24x6-outboard')]
         w=wide['matched_clearance'];self.assertEqual(w['common_unclassified_positive_after'],0)
@@ -100,12 +112,21 @@ class ClearancePopulationTest(unittest.TestCase):
             self.assertEqual(len({x['component_id'] for x in r['component_inventory']}),len(r['component_inventory']))
             self.assertTrue(all(q['actual_mass_kg'] is None and set(q['lots'])=={'1','10','100'} for q in r['component_inventory']))
             self.assertTrue(all(s['scenario_id'].startswith(cid+'|') for s in r['scenario_refs']))
+            for m in r['CAD']:
+                validate_cad_identity(Path(m['path']),(self.cad/m['path']).read_bytes(),cid)
             if cid in c['studies']: self.assertEqual(r['source_digest'],c['studies'][cid]['source_digest'])
             audit=r['transition_audit']
             if audit is not None:
                 self.assertTrue(audit['changed_pair_coverage_verified'])
                 self.assertGreaterEqual(audit['evaluated_pair_count'],audit['required_affected_pair_count'])
                 self.assertIsNone(audit['actual_collision_free'])
+
+    def test_reject_wrong_cad_candidate(self):
+        for path, data in ((Path('assembly.obj'),b'# ALBA research envelopes; mm; candidate parent\n'),
+                           (Path('assembly.scad'),b'// ALBA research envelopes, mm; candidate parent\n')):
+            validate_cad_identity(path,data,'parent')
+            with self.assertRaises(ValueError):
+                validate_cad_identity(path,data,'child')
 
     def test_reject_broken_lineage(self):
         studies={k:copy.deepcopy(self.study[k]) for k in ('spur','ilm')}

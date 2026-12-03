@@ -1,0 +1,80 @@
+{
+  "schema": "alba-retention-brake-catalogue-leads-v1",
+  "observed_date_JST": "2026-12-04",
+  "scope": "External catalogue leads only; not selected, installed, safety-rated for ALBA or included in mechanism model/ranking. No procurement or RFQ authorization.",
+  "manufacturer_url": "https://www.mikipulley.co.jp/jp/electromagnetic-clutches-brakes/offbrakes/holding/bxr",
+  "items": [
+    {
+      "catalogue_model": "BXR-08-10-012",
+      "listing_sku": "BXR-08-10-012-24V-20DIN",
+      "nominal_static_torque_Nm": 12,
+      "catalogue_mass_kg": 1.2,
+      "nominal_voltage_V": 24,
+      "coil_power_W": 19.4,
+      "catalogue_permissible_braking_work_J": 800,
+      "listing_url": "https://www.monotaro.com/p/3343/1686/",
+      "listing_tax_included_JPY": 21978,
+      "listing_evidence_scope": "Search-indexed public retail price; not confirmed current stock, lead time or quotation.",
+      "one_brake_per_robot_listing_arithmetic_JPY": {
+        "1": 21978,
+        "10": 219780,
+        "100": 2197800
+      },
+      "actual_quote_JPY": null,
+      "actual_installation": null,
+      "actual_capacity": null,
+      "procurement_authorized": false
+    },
+    {
+      "catalogue_model": "BXR-12-10-030",
+      "listing_sku": "BXR-12-10-030-24V-24DIN",
+      "nominal_static_torque_Nm": 30,
+      "catalogue_mass_kg": 2.3,
+      "nominal_voltage_V": 24,
+      "coil_power_W": 23.7,
+      "catalogue_permissible_braking_work_J": 1500,
+      "listing_url": "https://www.monotaro.com/p/3343/1704/",
+      "listing_tax_included_JPY": 35178,
+      "listing_evidence_scope": "Search-indexed public retail price; not confirmed current stock, lead time or quotation.",
+      "one_brake_per_robot_listing_arithmetic_JPY": {
+        "1": 35178,
+        "10": 351780,
+        "100": 3517800
+      },
+      "actual_quote_JPY": null,
+      "actual_installation": null,
+      "actual_capacity": null,
+      "procurement_authorized": false
+    },
+    {
+      "catalogue_model": "BXR-14-10-038",
+      "listing_sku": "BXR-14-10-038-24V-28DIN",
+      "nominal_static_torque_Nm": 38,
+      "catalogue_mass_kg": 3,
+      "nominal_voltage_V": 24,
+      "coil_power_W": 31,
+      "catalogue_permissible_braking_work_J": 1800,
+      "listing_url": "https://www.monotaro.com/p/3343/1713/",
+      "listing_tax_included_JPY": 47278,
+      "listing_evidence_scope": "Search-indexed public retail price; not confirmed current stock, lead time or quotation.",
+      "one_brake_per_robot_listing_arithmetic_JPY": {
+        "1": 47278,
+        "10": 472780,
+        "100": 4727800
+      },
+      "actual_quote_JPY": null,
+      "actual_installation": null,
+      "actual_capacity": null,
+      "procurement_authorized": false
+    }
+  ],
+  "required_evidence": [
+    "Exact assembly drawing, hub and fastener interfaces, rotor/stator mass ownership and inertia",
+    "Torque tolerance versus temperature/wear/contamination; emergency-stop energy and repeated duty; engagement/release time with actual circuit",
+    "Independent failure containment, measured load-side capacity, fixture and all applicable physical gates",
+    "Formal 1/10/100 quote, stock and delivery, labor, machining, inspection, logistics"
+  ],
+  "actual_complete_BOM": null,
+  "actual_complete_cost_JPY": null,
+  "release_authority": false
+}

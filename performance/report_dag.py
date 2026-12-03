@@ -58,6 +58,10 @@ class ReportDAG:
             for d in n['depends_on']:self.consumers[d].add(i)
             for p in n['inputs']:self.input_consumers.setdefault(p,set()).add(i)
 
+    def unresolved_boundaries(self):
+        return {p:sorted(consumers) for p,consumers in sorted(self.input_consumers.items())
+                if p.startswith('results/')}
+
     def _sort(self):
         remaining=set(self.nodes);done=set();order=[]
         while remaining:
@@ -106,6 +110,7 @@ class ReportDAG:
             supplied_change_set_complete=complete,changed_paths=changed,unknown_paths=unknown,
             full_fallback=not complete or bool(unknown),
             affected=[i for i in self.order if reasons[i]],unaffected=[i for i in self.order if not reasons[i]],
+            unresolved_generated_inputs=self.unresolved_boundaries(),
             reasons={i:sorted(reasons[i]) for i in self.order},
             execution_authorized=False,full_workflow_required=True,
             scope='declared subgraph only; no report or test may be skipped using this plan')
@@ -124,6 +129,7 @@ class ReportDAG:
             files_sha256=hashes,graph_nodes=len(self.nodes),
             report_edges=sum(len(n['depends_on']) for n in self.nodes.values()),
             external_inputs=sorted(self.input_consumers),
+            unresolved_generated_inputs=self.unresolved_boundaries(),
             dependency_closure_proven=False,cache_acceptance_authorized=False)
 
 def git_changes(root,base):

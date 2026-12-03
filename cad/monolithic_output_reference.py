@@ -27,14 +27,14 @@ PARTS={'rotor_extension':2810.,'additional_fore_adapter_extension':2810.,
 
 def replace_stock(rows,material):
     rho,E,nu=MATERIALS[material]
-    by=unique_map(rows,lambda x:(x['owner'],x['name']),len(rows))
+    unique_map(rows,lambda x:(x['owner'],x['name']),len(rows))
     changed=[];out=[]
     for r in rows:
         if r['owner']=='fore' and r['name'] in PARTS:
             scale=rho/PARTS[r['name']]
             n=dict(r,mass_kg=r['mass_kg']*scale,I_com_kgm2=r['I_com_kgm2']*scale)
             changed.append(dict(name=r['name'],old_density_kg_m3=PARTS[r['name']],old_mass_kg=r['mass_kg'],
-                new_mass_kg=n['mass_kg'],old_polar_inertia_kgm2=r['I_com_kgm2'],new_polar_inertia_kgm2=n['I_com_kgm2']))
+                new_mass_kg=n['mass_kg'],old_I_com_kgm2=r['I_com_kgm2'],new_I_com_kgm2=n['I_com_kgm2']))
             out.append(n)
         else:out.append(dict(r))
     if {x['name'] for x in changed}!=set(PARTS):raise ValueError('material scope')
@@ -97,7 +97,7 @@ def report(m,integrated,parent,web,offset,supported):
     sc=unique_map(supported['candidates'],lambda x:tuple(x['source_identity']),3456)
     if set(gs)!=set(pp) or set(oc)!={(*k,gap) for k in wc for gap in (22.,30.)} or set(sc)!={(*k,OD,f) for k in oc for OD in (32.,36.) for f in (.25,.75)}:raise ValueError('population')
     motions={k:[b for b in canonical_boxes(x) if b['kind']=='stop'] for k,x in pp.items()}
-    out=[];rank_rows=[]
+    out=[]
     for k,w in sorted(wc.items()):
         x=oc[(*k,22.)];layout=ls[tuple(x['layout_identity'])];g=w['geometry']
         if x['parent_candidate_id']!=w['id'] or tuple(x['layout_identity'])!=(*k[:-1],22.):raise ValueError('offset identity')
@@ -126,7 +126,6 @@ def report(m,integrated,parent,web,offset,supported):
                 tube_segments_only_torsional_stiffness_Nm_rad=section['tube_segments_only_torsional_stiffness_Nm_rad'],
                 mixed_material_pitch_point_hertz_pressure_MPa=section['mixed_material_pitch_point_hertz_pressure_MPa'])
             q=candidate('monolithic-output',(*k,material),metrics,dict(actual_qualified=None),oh)
-            rank_rows.append(q)
             out.append(dict(q,baseline_offset_id=x['id'],parent_web_id=w['id'],material=material,geometry=geo,
                 changed_rows=changes,net_material_mass_change_kg=delta,fore_mass_com_I=list(f),upper_mass_com_I=list(u),
                 stop_count=len(ss),stop_mesh_witness=wmax,stop_results_sha256=digest(ss),

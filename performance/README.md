@@ -347,3 +347,82 @@ cold/warm/full-regeneration equivalence. Only after these are verified
 enable incremental report execution. Rust and 100k front-only remain
 pending; all #106 targets remain open. No fixed mass cutoff or physical
 gate change.
+
+## Phase 1: declared report dependency planning (shadow mode)
+
+PR #110 accepted after the three cache review corrections and both
+CI successes. In job 144073528115, the fresh monolithic report
+transport pilot exercised a 9,425,659-byte payload: generated, hit,
+generated (corruption), generated (disabled), three generation calls.
+No calculation was skipped.
+
+`report_dag.json` declares 12 report nodes, 18 internal report
+edges and 13 distinct external inputs. The graph covers the spur
+branch from spur_elbow_reference through hybrid_split_dowel,
+integrated procurement and two date-sensitive intake nodes.
+Earlier upstream reports remain external boundary inputs; their
+generation and all other workflows/tests remain mandatory.
+The test compares direct CLI file inputs with the actual Python AST
+and each declared report command/output and dependency order with
+cad-screen.yml. This detects stale direct CLI declarations, NOT
+transitive imports or dynamically resolved artifact references.
+
+`report_dag.py` validates unique IDs/outputs, path safety, explicit
+generated-input edges, known dependencies, acyclicity, strict date
+flags and deterministic topological order. Known input changes or
+changes to a declared output mark its consumers (and owner for
+output changes), then propagate through all downstream edges.
+Any code change (including declared script paths), unknown path,
+missing/incomplete Git history or dirty worktree falls back to all
+nodes. No claimed source closure. Git committed delta uses full base
+SHA and --no-renames so both paths of renames are represented.
+The checkout depth is two for shadow planning; unavailable bases
+remain a safe full fallback. All consumers of unresolved external generated reports (any external
+results/ input) are always affected, and this reason propagates to
+downstream nodes. A known input change is not enough to prove the
+boundary's generator unaffected. In particular nominal.toml changes
+must affect integrated_procurement through its external evidence_mass_tip
+and direct_drive_reference inputs. The current partial graph therefore
+marks all twelve nodes affected even with an empty complete change set.
+Selective impact in a closed synthetic fixture remains regression-tested;
+no claim of complete real dependency closure. Both date-sensitive intake nodes are
+always affected until their dynamically referenced artifacts are
+enumerated; changed or unknown UTC date also explicitly invalidates
+them. Current date in a plan is a planning reference, not proof of
+the exact as-of date used in generated reports.
+
+Run from a clean repository:
+```sh
+python performance/test_report_dag.py
+python performance/report_dag.py --base "$(git rev-parse HEAD^)" --report results/performance/dag-plan.json
+python performance/report_dag.py --changed bom/spur_support_catalogue.json --complete-change-set --as-of 2026-12-03 --previous-date 2026-12-03 --report /tmp/alba-impact-example.json
+```
+Manual --complete-change-set is an assertion by the caller, not
+proof that all changes were captured. The example records the direct support-catalogue change and downstream
+propagation, but all twelve nodes remain affected because the external
+boundaries/dynamic intake dependencies are unresolved. Unknown paths
+also force full fallback. After full analysis:
+```sh
+python performance/report_dag.py --base "$(git rev-parse HEAD^)" --inventory --prior-plan results/performance/dag-plan.json --report results/performance/dag-inventory.json
+```
+The inventory hashes each declared script, external input and
+generated report from disk; it is a record of observed bytes, not a
+freshness/authentication proof or a complete cache key. Missing
+or escaping paths fail inventory. The start plan records the exact graph byte SHA-256, actual checkout HEAD,
+requested base SHA (not necessarily available), GitHub run ID/attempt/job
+and PR head if present. The ending inventory checks this context against
+the saved plan and records its exact SHA-256. Mismatched graph, commit,
+base or execution metadata reject the binding. Inventory's UTC timestamp
+is observational, not a report as-of date. Standalone --inventory without
+--prior-plan is unbound and must not be confused with paired CI evidence.
+This provides correlation, not cryptographic provenance or freshness.
+CI publishes plan before report generation and bound inventory after full tests. Both are shadow evidence:
+execution_authorized=false and full_workflow_required=true.
+No test or calculation is skipped based on an unaffected label.
+
+Next: enumerate the remaining workflow and source/import/runtime
+dependencies, resolve dynamic artifacts and date inputs, add trusted
+provenance and independent semantic validators, atomic generation
+manifests, and verify full/cold/warm equivalence before enabling any
+incremental execution. Continue Rust/100k and measured CI work.
+#106 remains OPEN, as do all physical gates.

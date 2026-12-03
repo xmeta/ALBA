@@ -32,7 +32,7 @@ def spin_power(w,a,N,J):
     acc=(1+N)*a[:,0]-N*a[:,1]
     return J*(spin*acc-w[:,0]*a[:,0])
 
-def evaluate(m,rows,ref,prepared,motion,spin=None):
+def evaluate(m,rows,ref,prepared,motion,spin=None,*,signed_fn=signed):
     unique_map(rows,lambda r:(r['owner'],r['name']),len(rows))
     alt,u,f=model_from_rows(m,rows)
     _compare(list(u),ref['upper_mass_com_I'],'upper mass properties')
@@ -41,7 +41,7 @@ def evaluate(m,rows,ref,prepared,motion,spin=None):
     for p,move,delta,t,q,w,a in prepared:
         correction=0. if spin is None else spin_power(w,a,*spin)
         for D in (0.,.25,1.):
-            tau=signed(alt,p,p,D,q,w,a)
+            tau=signed_fn(alt,p,p,D,q,w,a)
             power=np.sum(tau*w,axis=1)+correction
             plus,minus,net=integrate_power(t,power)
             drag=2*D*abs(math.radians(delta[1]-delta[0]))

@@ -87,12 +87,12 @@ def torques(tau,w,a,N,J,eta):
     if np.min(loss)<-1e-10:raise ValueError('negative transmission dissipation')
     return q1,shaft,wm,ideal_power,loss,err
 
-def normal(m,N,J,prepared):
+def normal(m,N,J,prepared,*,signed_fn=signed):
     out=[]
     for p,move,delta,t,q,w,a in prepared:
         dt=np.diff(t)
         for setting,D in itertools.product((0.,3.,5.),(0.,.25,1.)):
-            tau=signed(m,p,setting,D,q,w,a)
+            tau=signed_fn(m,p,setting,D,q,w,a)
             q1,shaft,wm,power,loss,err=torques(tau,w,a,N,J,ETA)
             rms=lambda z:float(np.sqrt(np.sum(dt*(z[:-1]**2+z[1:]**2)/2)/t[-1]))
             Wplus,_,net=integrate_power(t,power+loss)

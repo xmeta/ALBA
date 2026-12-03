@@ -10,6 +10,7 @@ from datetime import date,datetime,timezone
 import json
 from pathlib import Path,PurePosixPath
 import re
+import subprocess
 from content_cache import file_sha256,strict_json
 
 ROOT=Path(__file__).resolve().parents[1]
@@ -112,17 +113,42 @@ class ReportDAG:
             external_inputs=sorted(self.input_consumers),
             dependency_closure_proven=False,cache_acceptance_authorized=False)
 
+def git_changes(root,base):
+    """Committed delta, only from a clean checkout and known full base SHA.
+
+    Missing shallow-history base, dirty worktree, or Git error all make
+    the change set incomplete. Do not treat a rename as a single path.
+    """
+    if type(base) is not str or not re.fullmatch(r'[0-9a-f]{40}',base):
+        return [],False,'invalid_or_missing_base'
+    def git(*args):
+        return subprocess.check_output(['git',*args],cwd=root,stderr=subprocess.DEVNULL)
+    try:
+        git('cat-file','-e',base+'^{commit}')
+        if git('status','--porcelain','--untracked-files=normal'):
+            return [],False,'dirty_worktree'
+        raw=git('diff','--no-renames','--name-only','-z',base,'HEAD')
+        return [path_value(x) for x in raw.decode('utf-8').split('\0') if x],True,'committed_delta'
+    except (OSError,subprocess.CalledProcessError,ValueError):
+        return [],False,'unavailable_git_delta'
+
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--graph',type=Path,default=GRAPH)
     p.add_argument('--report',type=Path,required=True)
     p.add_argument('--changed',nargs='*',default=[])
     p.add_argument('--complete-change-set',action='store_true')
+    p.add_argument('--base',help='Full Git base commit SHA; incomplete delta falls back to all nodes')
     p.add_argument('--as-of',default=datetime.now(timezone.utc).date().isoformat())
     p.add_argument('--previous-date')
     p.add_argument('--inventory',action='store_true')
     a=p.parse_args();g=ReportDAG(strict_json(a.graph.read_bytes()))
-    result=g.plan(a.changed,a.as_of,a.previous_date,complete=a.complete_change_set)
+    if a.base is not None:
+        if a.changed or a.complete_change_set:p.error('--base cannot be combined with manual change set')
+        changed,complete,origin=git_changes(ROOT,a.base)
+    else:changed,complete,origin=a.changed,a.complete_change_set,'manual'
+    result=g.plan(changed,a.as_of,a.previous_date,complete=complete)
+    result['change_set_origin']=origin
     if a.inventory:result['inventory']=g.inventory(ROOT)
     a.report.parent.mkdir(parents=True,exist_ok=True)
     a.report.write_text(json.dumps(result,indent=2,allow_nan=False)+'\n')

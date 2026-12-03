@@ -32,6 +32,7 @@ jobs:
       - run: python performance/profile_step.py environment
       - run: python performance/test_profile_step.py
       - run: python performance/test_historical_baseline.py
+      - run: python performance/test_content_cache.py
       - run: python performance/benchmark_pareto.py --sizes 32 --dimensions 6 --repetitions 1 --report results/performance/pareto-smoke.json
       - name: Smoke test coupled support CLI imports
         run: |
@@ -197,6 +198,7 @@ jobs:
       - run: python cad/test_spur_stop_reuse.py
       - run: python cad/monolithic_output_reference.py --report results/cad_monolithic_output_reference.json --verify-stop-reuse --stop-profile results/performance/monolithic_output_reference-stop.json
       - run: python cad/test_monolithic_output_reference.py
+      - run: python performance/cache_transport_pilot.py --report results/performance/cache-transport-pilot.json
       - run: python cad/hybrid_split_dowel.py --report results/cad_hybrid_split_dowel.json --verify-stop-reuse --stop-profile results/performance/hybrid_split_dowel-stop.json
       - run: python cad/test_hybrid_split_dowel.py
       - run: python performance/test_stop_profiles.py

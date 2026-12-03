@@ -29,9 +29,11 @@ def observations(src):
     expected=dict(name='NSK',sku='6001DDU',dimensions_mm=[12,28,8],mass_kg=.022,basic_dynamic_radial_rating_N=5600,
         basic_static_radial_rating_N=2370,grease_limiting_speed_rpm=18000,shaft_abutment_diameter_min_mm=14,
         shaft_abutment_diameter_max_mm=15.5,housing_abutment_diameter_max_mm=26,abutment_fillet_max_mm=.3,
-        bearing_chamfer_min_mm=.3,standard_price_JPY_ex_tax=900,radial_clearance='CN',seal='DDU',actual_stock=None)
+        bearing_chamfer_min_mm=.3,radial_clearance='CN',seal='DDU',actual_stock=None)
     for k,v in expected.items():_compare(v,o[k],'manufacturer '+k)
     if r['sku']!=o['sku'] or r['package_units']!=1 or r['minimum_order_units']!=3 or r['unit_price_JPY_tax_included']!=419 or r['actual_quote'] is not None or r['availability']!='UNAVAILABLE_TEXT_PRESENT_CHECKOUT_UNVERIFIED' or src['actual_installed_capacity'] is not None or src['actual_landed_cost_JPY'] is not None:raise ValueError('retail scope')
+    if r['reported_manufacturer_suggested_price_JPY_ex_tax']!=900 or r['suggested_price_source_kind']!='retailer_reported_manufacturer_suggested_price' or 'standard_price_JPY_ex_tax' in o or r['business_only'] is not True or (r['listed_dynamic_radial_rating_N'],r['listed_static_radial_rating_N'])!=(5100,2390):raise ValueError('price and rating provenance')
+    if tuple(x.get('source_kind') for x in (o,))!=('manufacturer_product_page',) or o['url']!='https://www.nsk.com/jp-ja/engineering/products/bearings/ball-bearings/deep-groove-ball-bearings/single-row-deep-groove-ball-bearings/6001ddu-apn.html' or r['url']!='https://www.kaunet.com/kaunet/goods/A0N30586/':raise ValueError('source URL')
     return o,r
 
 def stock(a,rho):
@@ -92,7 +94,7 @@ def procurement(o,r):
     out=[]
     for lot in (1,10):
         need=2*lot;qty=max(need,r['minimum_order_units'])
-        out.append(dict(robot_lot=lot,required_bearings=need,manufacturer_standard_subtotal_JPY_ex_tax=need*o['standard_price_JPY_ex_tax'],
+        out.append(dict(robot_lot=lot,required_bearings=need,retailer_reported_suggested_subtotal_JPY_ex_tax=need*r['reported_manufacturer_suggested_price_JPY_ex_tax'],
             unavailable_retail_hypothetical_quantity=qty,unavailable_retail_hypothetical_subtotal_JPY_tax_included=qty*r['unit_price_JPY_tax_included'],
             actual_orderable_quote_JPY=None,actual_shipping_JPY=None,actual_landed_cost_JPY=None))
     return out
@@ -116,6 +118,7 @@ def report(integrated,offset,parent,src):
             layouts[(*k,OD)]=dict(source_identity=list((*k,OD)),cartridge=c,screen=local_check(inv[k[:2]],l,c))
     for k,x in sorted(cs.items()):
         lk=tuple(x['layout_identity']);l=ls[lk];p=l['placement']
+        if lk!=(*k[:-2],k[-1]):raise ValueError('layout identity')
         v=x['support_reference'];T=x['mesh_reference']['output_torque_triangle_Nm']
         N=k[3]
         witness=speed_boxes[k[:2]]

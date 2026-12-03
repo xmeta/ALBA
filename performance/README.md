@@ -481,3 +481,61 @@ Next, model the six unresolved producer boundaries and their manifest/
 multi-output lineage, then enforce complete source/runtime closure and
 independent cached-output validation. Rust work and controlled
 production benchmark targets remain open. All physical gates OPEN.
+
+## Phase 1: multi-output evidence verification gate (DAG v2)
+
+PR #112 accepted after latest independent review and both CI successes.
+This revision connects the six formerly unresolved generated-input
+boundaries to actual producers or a tracked-evidence verification gate.
+
+| Measure | Previous | Current |
+|---|---:|---:|
+| Declared execution nodes | 51 | 54 |
+| Internal dependency edges | 163 | 201 |
+| Generated output paths | 51 | 77 |
+| Tracked inputs with an explicit verification gate | 0 | 15 |
+| Unresolved external generated-input paths in this declared graph | 6 | 0 |
+
+The `verify_evidence --publish-derived` node owns the 24 published
+report/manifest paths from DERIVED_OUTPUTS. It also verifies the 15
+tracked files in FILES against fresh regeneration, but does **not**
+own those tracked files as generated outputs: it verifies their use
+by consumers. In particular cad_integrated_elbow.json remains a
+tracked input, not a newly published report. Both the generated path
+owner and tracked verification gate are unique, nonoverlapping maps.
+Consumers of a multi-output or tracked verification gate must declare
+the exact dependency-input paths; a dependency edge alone is
+insufficient. All registered generated inputs must have a matching
+provider edge. Changes to any verified input or generated output
+invalidate the associated gate/producer and downstream nodes.
+
+The other new nodes are domestic_axial_trade (which consumes bearing
+report and manifest and regenerates bearing evidence) and
+cross_roller_handoff (which loads pinned evidence through its directory
+argument). They have explicit known indirect input paths and always-run
+reasons. The verification gate also always runs: its complete source,
+implicit input and runtime closure is not yet established. The two
+date-sensitive intake nodes remain always affected. Thus all 54 nodes
+remain affected even with an empty committed delta. Zero unresolved
+*declared generated path* boundaries is not a complete dependency
+closure proof. The group is a planning unit only; it is not an atomic
+multi-output cache publication transaction.
+
+Tests check all 54 node positions and 201 edges against the actual
+workflow, the published and tracked-verified file populations against
+the actual verify_evidence.py literals, multi-output ownership, exact
+consumer paths, tracked-input versus output separation, missing output
+inventory and transitive invalidation. Direct CLI AST checks remain
+for ordinary nodes, with explicit exceptions for the three special
+nodes and their indirect inputs. The existing workflow-coverage check
+still has limited syntax support; a full command/output coverage
+ledger using a structured workflow parser is a separate remaining task.
+All existing commands and validation steps remain mandatory. No
+changes to physical models, reports, tolerances or qualification gates.
+
+Next: establish full command coverage, complete implicit source/runtime
+closure, semantic cached-output validation and atomic multi-output
+publication. Only then qualify actual incremental execution using
+full/cold/warm equivalence. Rust and controlled performance targets
+remain OPEN. Both plan and inventory continue to deny execution/cache
+acceptance authority.

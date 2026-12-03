@@ -143,3 +143,16 @@ PM-01〜10の反映先は本書、試験準備表、#122–#128。Issue登録・
 | M5 | 完成機CAD/BOM/原価/実機保証front 0 | 同条件の物理・市場比較、正式見積未達 |
 
 実装コミット `0b5ac9792bf3a33d4336c2813ed926aa93acae7a`。最終ローカル生成 SHA256 `19a9c361c16e5f4fa9c0380cabf20e3b0f3019d3ccf273a9be86bd855dbd9089`（21,173,284 bytes）、172 CAD files / 74,718,976 bytes、個別CLI CAD回帰60/60、robust Pareto12/12、Report DAG7/7、合計79/79、exit0。実データ再生成一致、全ファイルmanifest、公開所有権・rollback負例を検証。独立事前確認でも同一report・全172 CAD digestと追加9回帰を照合済み（正式承認の代用ではない）。二パス同時クラッシュ原子性・並行出版は未保証、CAD DAG always-run維持。既存受入条件変更なし、#122–128 OPEN、購入・RFQ送信・実機運動未承認。
+
+## 14. 2026-12-04 #132マージと後続荷重経路研究（JST）
+
+| レーン | 到達点・証拠 | 未達・退出条件 |
+|---|---|---|
+| M0 | #132 HEAD 2b3ded74、metasquare-jp [独立承認](https://github.com/xmeta/ALBA/pull/132#pullrequestreview-6178437475)、Numerical 47201550615 / Packaging 47201550788 全成功、main 整合後 xmeta がマージ 970c0ad43b498129782b76463fc046343d0d0d19。#129–131 マージ記録維持。後続 [#133](https://github.com/xmeta/ALBA/pull/133) | #133 最新HEAD独立承認・必須CI成功・main整合前はマージしない |
+| M1 | #132 成功Packaging job144594280761のログspan 1132.640 s、assembly生成74.578 s / user71.59 / sys3.21 / peak1460176 KiB、再生成回帰74.446 s。基準913.050 sは異HEAD中央値。#133 ローカル生成179.251 s（追加12研究、別環境） | 全CI300 s未達、固定cold/warm各3回・queue/runner-minutes未完、12-11投資再評価、追加高速化PR0、cache/skip No-Go、Rust全面移行保留 |
+| M2 | 4方式後続12 ID、260 CAD manifest。−30mm cable中空端末4案中心線36/144→0/72（部品数変更）、belt保持ポスト33→18/0、spur支持/保持4案変更・追加部品重複評価180/162→39/48、名目曲げ379→101 MPa、ILM65/70mm flange/出力bridge 3.237/3.271 kg | 同一部品対の意図接触分類/母集団差を精査、実端末/調整/巻掛け一体CAD・支持、公差、歯車保持/カラー・前腕干渉、ILM締結/接触熱/剛性。名目stockは完成形状ではない |
+| M3 | 841既存ID+12=853、837+4=841有限観測、条件付き機械支配827/未判定26/非劣証明0、全853実機unknown。belt/spur stock-only感度を別保存 | 完成機原価/性能/安全区間と物理証拠不足。未判定候補を除外しない、探索終了なし |
+| M4 | 12派生設計の親BOM出典・部品ID・組立・荷重・未送信1/10/100 RFQ、14試験要求・治具・故障経路。独立保持stockを具体化 | 実ロック、端末・支持・締結強度、独立 containment、熱・精度、設備/校正/担当/予算/所有者承認。14ゲートOPEN |
+| M5 | 完成機CAD/BOM/原価/保証front 0。33,247円は共通5購入品部分参考 | 正式見積と実証可能な同一条件比較 |
+
+#133 実装 `b421b0a45ca1ad9c73fda0fe832646b4b3bd1d7f`。ローカル最終生成179.250731 s、SHA256 `f1930e562d9eb3491a9778a019c7132a6dedbec63748195457c84852851a8eaf`、25,330,169 bytes、CAD260 files/123,587,490 bytes。単独CLI CAD67/67、Pareto12/12、DAG7/7、合計86/86 exit0。実データ再生成一致・manifest照合・異常入力検査。検証環境とリモート9コード/workflow blobs一致。独立事前確認260/260 digest・追加7/7（全86独立再実行ではない）。P2: spurの旧pair dedupで意図界面分類差があり、before/after追加部品数も異なる。ソケットCADはpose-specificの直線span previewと別巻掛け診断、adjuster/支持は未知。ILM ideal-series annuliはパッド/締結を含む実組立剛性ではない。次回改善課題として保持。既存Issue受入要件変更なし、#122–128 OPEN、購入・RFQ送信・実機運動未承認。

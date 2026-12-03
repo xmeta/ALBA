@@ -8,6 +8,10 @@ Design source for a 440-mm vertical-planar 2R absolute-link-balanced arm. The de
 
 ALBA now uses constrained multi-objective Pareto exploration rather than a universal 550 g cutoff. The nominal 2R benchmark remains a reference; no hardware requirements or proof loads are relaxed. See link:optimization/POLICY.md[design exploration policy] and https://github.com/xmeta/ALBA/issues/17[Issue #17]. Initial conditional fronts compare local models and matched-motion scenarios only; no verified complete-machine or cost/performance front exists.
 
+== Project management
+
+See link:docs/PROJECT_MANAGEMENT.md[PM roadmap, work allocation, acceptance and independent review rules] and link:docs/PHYSICAL_VALIDATION_PLAN.md[physical verification preparation and budget register]. Planning does not authorize fabrication, purchases or operation. Track the existing physical gates and Epics #17 and #106.
+
 == Key engineering parameters
 
 * Absolute-link coordinates phi1=q1, phi2=q1+q2.

@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
-from common_envelope_shadow import SOURCES,INPUTS,ROOT,context,pack,unpack,payload_valid,REPORT,MANIFEST
+from common_envelope_shadow import SOURCES,INPUTS,ROOT,context,pack,unpack,payload_valid,REPORT,MANIFEST,observations,timing_summary
 from content_cache import cache_key,digest_bytes
 
 class CommonShadowTests(unittest.TestCase):
@@ -48,6 +48,20 @@ class CommonShadowTests(unittest.TestCase):
             self.assertNotEqual(cache_key(**context(root,env,dict(base['numerical_settings'],fast_math=True))),k)
             (root/INPUTS[0]).unlink()
             with self.assertRaises(FileNotFoundError):context(root,env)
+
+    def test_observation_blockers_and_timing(self):
+        env={'python':'fixture','threads':1}
+        native=dict(supported=True,files_sha256={'/lib/example.so':'a'*64},unresolved=[])
+        obs=dict(opened=[INPUTS[0]],modules=[SOURCES[0]],environment=env,native=native)
+        self.assertEqual(observations(obs,env),([],[]))
+        self.assertEqual(observations(dict(obs,opened=['config/unexpected.json']),env),
+            (['config/unexpected.json'],['undeclared_repository_dependency']))
+        self.assertEqual(observations(dict(obs,environment=dict(env,threads=2)),env)[1],
+            ['worker_environment_mismatch'])
+        for broken in (dict(native,supported=False),dict(native,unresolved=['/lib/missing.so'])):
+            self.assertEqual(observations(dict(obs,native=broken),env)[1],['unresolved_native_inventory'])
+        self.assertEqual(timing_summary([3.,1.,2.]),dict(count=3,seconds=[3.,1.,2.],
+            minimum_seconds=1.,median_seconds=2.,maximum_seconds=3.,range_seconds=2.))
 
     def test_packed_pair(self):
         self.assertEqual(unpack(pack(b'report',b'manifest')),(b'report',b'manifest'))

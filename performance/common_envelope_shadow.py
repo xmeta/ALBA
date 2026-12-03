@@ -7,6 +7,7 @@ observed dependency inventory, not a proof of complete runtime closure.
 import argparse
 import contextlib
 import importlib.metadata
+import hashlib
 import io
 import json
 import os
@@ -14,6 +15,7 @@ from pathlib import Path
 import platform
 import runpy
 import struct
+import stat
 import statistics
 import subprocess
 import sys
@@ -22,7 +24,7 @@ import time
 from content_cache import ContentCache,cache_key,canonical,digest_bytes,file_sha256,strict_json
 
 ROOT=Path(__file__).resolve().parents[1]
-VERSION='alba-common-envelope-shadow-v2'
+VERSION='alba-common-envelope-shadow-v3'
 REPORT='results/cad_remote_common_envelope.json'
 MANIFEST='results/cad_remote_common_envelope_manifest.json'
 SOURCES=tuple('cad/'+x+'.py' for x in (
@@ -93,25 +95,67 @@ def payload_valid(payload,reference):
         and all(manifest[k+'_report_sha256']==report[k+'_manifest']['canonical_report_sha256']
                 for k in ('drag','bearing','distal')))
 
-def native_inventory():
-    """Observed Linux loaded file mappings, not complete native read closure."""
-    maps=Path('/proc/self/maps')
-    if not maps.is_file():return dict(supported=False,files_sha256={},unresolved=[])
-    paths=set();unresolved=set()
-    for line in maps.read_text().splitlines():
+def mapped_identity(st):
+    return (os.major(st.st_dev),os.minor(st.st_dev),st.st_ino)
+
+def stat_snapshot(st):
+    return (st.st_dev,st.st_ino,st.st_mode,st.st_size,st.st_mtime_ns,st.st_ctime_ns)
+
+def mapped_file_hash(name,identity):
+    """Hash the opened mapped inode, rejecting observed path/content races."""
+    p=Path(name)
+    if mapped_identity(p.stat())!=identity:raise ValueError('mapping path identity mismatch')
+    h=hashlib.sha256()
+    with p.open('rb') as f:
+        before=os.fstat(f.fileno())
+        if not stat.S_ISREG(before.st_mode) or mapped_identity(before)!=identity:
+            raise ValueError('mapping descriptor identity mismatch')
+        for block in iter(lambda:f.read(1024*1024),b''):h.update(block)
+        after=os.fstat(f.fileno())
+    if stat_snapshot(before)!=stat_snapshot(after) or stat_snapshot(after)!=stat_snapshot(p.stat()):
+        raise ValueError('mapping changed while hashing')
+    return h.hexdigest()
+
+def native_inventory_from_maps(raw):
+    paths={};unresolved=set()
+    for line in raw.splitlines():
         parts=line.split(maxsplit=5)
         if len(parts)!=6 or not parts[5].startswith('/'):continue
         name=parts[5]
-        if name.endswith(' (deleted)'):unresolved.add(name);continue
-        paths.add(name)
-    hashes={}
-    for name in sorted(paths):
+        if name.endswith(' (deleted)'):
+            unresolved.add(name);continue
         try:
-            p=Path(name)
-            if not p.is_file():raise OSError('not a regular file')
-            hashes[str(p.resolve())]=file_sha256(p)
-        except OSError:unresolved.add(name)
-    return dict(supported=True,files_sha256=hashes,unresolved=sorted(unresolved))
+            major,minor=map(lambda x:int(x,16),parts[3].split(':'))
+            inode=int(parts[4])
+            if inode<=0 or min(major,minor)<0:raise ValueError('invalid mapped inode')
+            paths.setdefault(name,set()).add((major,minor,inode))
+        except ValueError:unresolved.add(name)
+    hashes={};identities={}
+    for name,values in sorted(paths.items()):
+        if len(values)!=1 or name in unresolved:
+            unresolved.add(name);continue
+        identity=next(iter(values))
+        try:
+            sha=mapped_file_hash(name,identity)
+            # Preserve the exact path observed in maps; do not merge aliases.
+            hashes[name]=sha;identities[name]=list(identity)
+        except (OSError,ValueError):unresolved.add(name)
+    return dict(supported=True,files_sha256=hashes,mapped_identities=identities,
+                unresolved=sorted(unresolved))
+
+def native_inventory():
+    """Observed Linux loaded file mappings, not complete native read closure."""
+    maps=Path('/proc/self/maps')
+    if not maps.is_file():return dict(supported=False,files_sha256={},mapped_identities={},unresolved=[])
+    try:return native_inventory_from_maps(maps.read_text())
+    except (OSError,UnicodeError):return dict(supported=False,files_sha256={},mapped_identities={},unresolved=['/proc/self/maps'])
+
+def require_unchanged(root,before,reference,phase,environment_fn=environment):
+    """Check declared input and reference identity outside measured operations."""
+    if context(root,environment_fn())!=before:
+        raise ValueError('input/environment changed during '+phase)
+    if pack((root/REPORT).read_bytes(),(root/MANIFEST).read_bytes())!=reference:
+        raise ValueError('published comparison reference changed during '+phase)
 
 def observations(observed,expected_env):
     unknown=sorted((set(observed['opened'])|set(observed['modules']))-set(SOURCES)-set(INPUTS))
@@ -163,6 +207,7 @@ def main():
     env=environment();before=context(ROOT,env);key=cache_key(**before)
     reference=pack((ROOT/REPORT).read_bytes(),(ROOT/MANIFEST).read_bytes())
     if not payload_valid(reference,reference):raise ValueError('fresh verified reference invalid')
+    require_unchanged(ROOT,before,reference,'initial reference')
     with tempfile.TemporaryDirectory(prefix='alba-common-shadow-') as tmp:
         directory=Path(tmp);cache=ContentCache(directory/'cas')
         trials=[];events=[];all_observed=[];blocked=set();unknown=set()
@@ -171,6 +216,7 @@ def main():
         def fresh(phase):
             nonlocal native_reference,seed
             target=directory/phase;target.mkdir()
+            require_unchanged(ROOT,before,reference,phase+' before')
             start=time.perf_counter()
             subprocess.run([sys.executable,'-B','-X','pycache_prefix='+str(directory/'pycache'),
                 str(Path(__file__).resolve()),'--worker',str(target)],cwd=ROOT,check=True)
@@ -180,7 +226,7 @@ def main():
             u,reasons=observations(observed,env);unknown.update(u);blocked.update(reasons)
             if native_reference is None:native_reference=observed['native']
             elif observed['native']!=native_reference:blocked.add('worker_native_inventory_changed')
-            if context(ROOT,environment())!=before:raise ValueError('input/environment changed during shadow trial')
+            require_unchanged(ROOT,before,reference,phase+' after')
             if not payload_valid(generated,reference):raise ValueError('independent common envelope differs')
             all_observed.append(dict(phase=phase,**observed))
             regenerated.append(elapsed);cli_times.append(observed['cli_seconds'])
@@ -189,9 +235,11 @@ def main():
             return generated
 
         def transport(phase,*,expect_hit):
+            require_unchanged(ROOT,before,reference,phase+' before')
             start=time.perf_counter()
             payload,event=cache.get_or_generate(key,lambda:seed,lambda b:payload_valid(b,reference))
             elapsed=time.perf_counter()-start
+            require_unchanged(ROOT,before,reference,phase+' after')
             if payload!=reference:raise ValueError('shadow restored output mismatch')
             if (event['status']=='hit')!=expect_hit:raise ValueError('unexpected cache status')
             event.update(phase=phase,cache_operation_seconds=elapsed);events.append(event)
@@ -218,6 +266,7 @@ def main():
             if events[-1]['reason']!='invalid_or_unreadable':raise ValueError('corruption not detected')
         # If a later worker disqualifies the candidate, no earlier observed
         # transport timing is promoted to an eligible reuse trial.
+        require_unchanged(ROOT,before,reference,'final eligibility')
         eligible=not blocked and len(reused)==3
         result=dict(schema=VERSION,github_event_sha=os.environ.get('GITHUB_SHA'),
             input_key=key,key_context=before,environment=env,worker_observations=all_observed,
@@ -232,6 +281,7 @@ def main():
             dependency_closure_proven=False,production_step_skipped=False,
             cross_revision_reuse_verified=False,cache_acceptance_authorized=False,physical_gates='OPEN')
     a.report.parent.mkdir(parents=True,exist_ok=True)
+    require_unchanged(ROOT,before,reference,'before result publication')
     a.report.write_text(json.dumps(result,indent=2,allow_nan=False)+'\n')
     print('Common envelope shadow:',json.dumps(dict(input_key=key,unknown=result['undeclared_observations'],blockers=result['reuse_blockers'],
         same_run_candidate_hit=result['same_run_candidate_hit'],regeneration=result['regeneration_summary'],warm_restore=result['warm_restore_summary'])))

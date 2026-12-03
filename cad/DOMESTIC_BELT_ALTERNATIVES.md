@@ -1543,3 +1543,43 @@ all links and dominance regression. No actual machining, heat treatment,
 fillets, tool access, bearing seat or mount validation, assembled stiffness,
 complete cost or physical qualification. Preserve all candidates; no
 fixed mass cutoff or hardware release. All physical gates OPEN.
+
+## Hybrid aluminum carrier and steel wheel with split axial dowels (PR #104 follow-up)
+
+Pin independent #104 per-material stock/load/section/stiffness/Hertz
+extrema. Retain both homogeneous material alternatives. Explore a
+continuous aluminum terminal/bridge/extension hypothesis and separate
+steel toothed wheel; the carrier itself still requires a manufacturable
+solid and assembly route. At their shared cylindrical radius R (20.5/23
+mm), drill nominal axial split holes centered on the interface, with
+flush solid steel dowels spanning the 6/10 mm full wheel width. Diameter
+2/3 mm, count 4/6, equally spaced. All holes lie within the 2.5 mm carrier
+wall and 2 mm full-width wheel hub radial band; no outer envelope change.
+The remaining radial ligaments are only 1.5/1.0 mm on the carrier and
+1.0/0.5 mm on the wheel hub. Positive nominal ligament is not adequate
+edge distance or breakout capacity. No claim that split drilling,
+hole location tolerance, fit, assembly, retention, thermal cycling or
+backlash requirements can be achieved.
+
+Compute the intersection area and origin polar area moment of the
+pin disk with the carrier disk by radial quadrature with endpoint
+transformation, and the complementary steel wheel hole by exact
+disk area/moment subtraction. Subtract both hole volumes and moments,
+then add symmetric full steel dowels. Center remains the elbow axis.
+Independent Cartesian quadrature and analytic circle overlap area tests.
+No mass double count. Recompute fore mass/COM/I and distal stop torque;
+432 web cases x four pin configurations = 1728 candidates, 331776 stop
+boxes, 13824 linked support arithmetic mass references. Full supported
+motion and drive demand have not been recomputed.
+
+Under full transmitted torque T and zero friction credit, ideal
+tangential force per engaged pin is 1000*T/(R*k) N for k=n or k=1.
+Nominal longitudinal shear reference F/(d*b) and projected half-pin
+bearing reference F/(d*b/2) are sensitivities, NOT conventional pin
+double-shear formulas or contact/strength bounds. No actual load
+sharing, fatigue, edge failure, joint stiffness, preload, axial load
+or combined wrench capacity. Steel-steel Hertz diagnostic retained.
+Six objective local profile compares fore stock, distal torque, Hertz,
+equal/single-pin nominal bearing references and minimum ligament;
+no inferred hardware eligibility. Retain all original candidates.
+All actual capacity, fit, full cost, BOM and physical gates OPEN.

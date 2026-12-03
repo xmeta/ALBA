@@ -1,0 +1,98 @@
+# Next-stage clearance studies
+
+Parent: PR #134, the 865-candidate mechanism study (merge
+`587c07d276665a6fbe48ad5c64be9bd98475cbbf`). This stage is integrated into
+`assembly_packages.py` as `clearance_studies`. It is a research output, not a
+release decision. Its own independent review and mandatory CI are required.
+
+Run from the ALBA root with all the upstream report inputs present:
+
+```powershell
+python -X utf8 cad/assembly_packages.py --report results/cad_assembly_packages.json --cad-dir results/cad_assembly_packages
+python -X utf8 cad/test_assembly_clearance_studies.py
+```
+
+For a standalone replay of this stage from a verified parent report:
+
+```powershell
+python -X utf8 cad/assembly_clearance_studies.py --evidence-dir results/.integration-repro/results --output-dir results/.integration-repro/clearance-studies-new
+$env:ALBA_CLEARANCE_STAGE_DIR='results/.integration-repro/clearance-studies-new'
+$env:ALBA_CLEARANCE_EVIDENCE_DIR='results/.integration-repro/results'
+python -X utf8 -m unittest discover -s cad -p test_assembly_clearance_studies.py -v
+```
+
+The output directory must not exist and must be outside the evidence directory.
+`clearance_studies.json` contains parent-bound candidate and scenario records;
+`manifest.json` binds every generated CAD file by relative path, size and SHA-256.
+
+## Research choices
+
+* Spur: retain all four x=105 mm parent support layouts (GAP/OD 22/32,
+  22/36, 30/32, 30/36), both bearing-spin cases, and compare a rear bypass
+  at x=40 mm, y=+/-80 mm with solid and hollow upper beam variants. The
+  narrower rear post is retained to avoid the folded fore-link tip. The
+  original x=85 mm alternatives remain in the population. The 20x20x2 mm
+  hollow beam is only an upper-beam sensitivity, with gross stock joints.
+  For GAP22/OD32 only, a further outboard 24x6 mm lower member preserves the
+  inward edge while increasing section width; the 6 mm eccentricity is a
+  new torsion sensitivity. Actual load distribution, fasteners, fatigue and
+  assembly stiffness are unresolved.
+* ILM: both R65/R70 parent layouts, rotor fractions 20/25% only. Replacement
+  rings retain IDs, with explicit changes to intended interfaces. Both
+  geometries are compared on identical adaptive poses and common pairs.
+* Cable: three diagnostic-only overlays, not new designs.
+  The nominal dimensions come from the supplier's 5 mm/M6 entry. The
+  transition and nut reserves are declared assumptions, not verified actual
+  envelope bounds. Rope compatibility, insertion and installed ownership
+  remain unknown; no dynamics or finite objective interval is imputed.
+  Two +/-8 mm guide/anchor relocation overlays preserve the four nominal
+  rope tails and actual nominal wrap geometry, and add reaction-plate stock.
+  Record the worsened or unchanged endpoint/body diagnostics; do not claim
+  a proven installation or a clearance improvement.
+* Belt: one detailed clamp stock hypothesis with guide pin, hub and lining
+  envelope. Preserve +/-42 mm support; recompute common dynamics and 54
+  spring force/rate/travel sensitivity cases. Spring, lining and release
+  actuator masses are unclosed; actual friction, temperature, engagement,
+  fatigue and containment are unresolved. Kendrion catalogue comparison is
+  separately diagnostic, not a brake selection or safety factor.
+
+## Population and safety contract
+
+865 existing candidates + 9 spur + 2 ILM + 1 belt = 877 research designs. The
+841 prior finite observations are retained exactly; the 23 new stock-only
+scenario comparisons are not finite installed observations. Cable diagnostic
+counts do not add candidate IDs. All 877 installed feasibilities and installed
+objective intervals remain unknown. No completed manufacturing CAD, BOM,
+physical test or cost front is established. All 14 physical gates remain OPEN;
+no procurement, external RFQ, manufacture or hardware motion is authorized.
+
+The common-pair counts are sampled model results, not continuous-range or
+physical interference certificates. Intended stock overlap is not waived.
+Actual fit, strength, thermal limits, friction, stopping capacity and
+load-side independent containment require physical evidence.
+
+## Evidence contract
+
+`clearance_studies.evidence_contract.records` binds each candidate/diagnostic
+to its exact parent and scenario digests, component ownership and nominal
+dimensions, assembly/load paths, CAD paths and hashes, matched pair coverage,
+all intended positive witnesses and unresolved interfaces. Unchanged pairs
+are not called separated; their reference geometry and pose transformation
+remain unchanged. Actual manufactured fit and clearance are null.
+
+Parent public listing arithmetic and candidate-specific ancestor RFQs are
+retained with their source digests, separately from new component and service
+RFQs for machining, assembly, inspection and logistics. All 1/10/100 installed
+lot totals, final quantities and quotes remain null. The 33,247 JPY common
+five-item reference is not a finished-machine cost. No external RFQ is sent.
+
+## Canonical evidence snapshot
+
+Generated locally from the existing upstream evidence: 316.6841206 s, exit 0.
+Report SHA-256 `078016d51371bf90a76c6ab4c82d0c856173b15501618949c3689d62df90b1cd`,
+62,468,549 bytes; all 450 CAD files (257,688,439 bytes) matched their manifest.
+All prior 336 manifest entries and `mechanism_studies` data are unchanged.
+12 new design and 3 diagnostic records bind 1,520 component inventory entries
+and 50 scenario references. Finite ranking: 827 certainly dominated, 50
+unresolved, 0 proven nondominated. Installed ranking: all 877 unresolved.
+These are local research outputs, not CI timing or physical acceptance.

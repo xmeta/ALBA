@@ -1414,12 +1414,12 @@ C0=2370 N, grease limiting speed 18000 rpm, CN) matches the prior
 hypothetical bearing envelope. Manufacturer product page dated
 observation 2026-12-03 in bom/spur_support_catalogue.json: shaft
 abutment diameter 14..15.5 mm, housing abutment opening <=26 mm,
-fillet radius <=0.3 mm, reference standard price 900 JPY ex tax.
+fillet radius <=0.3 mm, technical catalogue price not verified. Kaunet reports manufacturer suggested price 900 JPY ex tax.
 Kaunet A0N3-0586 displays 419 JPY incl tax, minimum 3, conflicting
 5100/2390 N ratings and unavailable/discontinued text alongside
 conditional dispatch/cart controls. Preserve conflicting observation,
 use manufacturer ratings, do not claim stock or actual quotation.
-Lot 1/10 bearing-only cost references: manufacturer 1800/18000 JPY
+Lot 1/10 bearing-only cost references: retailer-reported manufacturer suggested price 1800/18000 JPY
 ex tax; unavailable retailer hypothetical minimum quantity 3/20,
 1257/8380 JPY incl tax. Neither is actual installed cost.
 

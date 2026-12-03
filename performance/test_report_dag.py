@@ -6,7 +6,9 @@ from pathlib import Path
 import subprocess
 import tempfile
 import unittest
-from report_dag import ReportDAG,GRAPH,ROOT,git_changes
+from unittest.mock import patch
+from content_cache import digest_bytes
+from report_dag import ReportDAG,GRAPH,ROOT,git_changes,execution_context,bind_inventory
 
 DATE='2026-12-03'
 def spec():return json.loads(GRAPH.read_text())
@@ -51,16 +53,38 @@ class ReportDAGTests(unittest.TestCase):
             self.assertFalse(set(p['affected'])&set(p['unaffected']))
             return p
         dynamic={'domestic_belt_quote_intake','transmission_evidence_ledger'}
-        self.assertEqual(set(affected([])['affected']),dynamic)
-        self.assertEqual(set(affected(['bom/spur_support_catalogue.json'])['affected']),
-            {'spur_support_evidence','supported_spur_allocation','monolithic_output_reference','hybrid_split_dowel'}|dynamic)
-        self.assertEqual(set(affected(['results/cad_monolithic_output_reference.json'])['affected']),
-            {'monolithic_output_reference','hybrid_split_dowel'}|dynamic)
-        self.assertEqual(set(affected(['bom/integrated_procurement_observations.json'])['affected']),{'integrated_procurement'}|dynamic)
-        self.assertEqual(set(affected([],previous='2026-12-02')['affected']),{'domestic_belt_quote_intake','transmission_evidence_ledger'})
-        self.assertEqual(set(affected([],previous=None)['affected']),dynamic)
+        # All current nodes either consume unresolved external generated
+        # inputs, inherit such a dependency, or resolve dynamic artifacts.
+        # Independently derive the unresolved closure from raw declarations.
+        raw=spec()['nodes']
+        blocked={n['id'] for n in raw if n['date_sensitive'] or any(p.startswith('results/') for p in n['inputs'])}
+        while True:
+            expanded=blocked|{n['id'] for n in raw if set(n['depends_on'])&blocked}
+            if expanded==blocked:break
+            blocked=expanded
+        self.assertEqual(blocked,set(g.nodes))
+        for paths in ([],['config/nominal.toml'],['bom/spur_support_catalogue.json'],
+                      ['results/cad_monolithic_output_reference.json'],
+                      ['bom/integrated_procurement_observations.json']):
+            p=affected(paths)
+            self.assertFalse(p['full_fallback'])
+            self.assertEqual(set(p['affected']),blocked)
+            self.assertEqual(p['unaffected'],[])
+            for n in raw:
+                for name in n['inputs']:
+                    if name.startswith('results/'):
+                        self.assertIn('unresolved_generated_input:'+name,p['reasons'][n['id']])
+        nominal=affected(['config/nominal.toml'])
+        self.assertIn('integrated_procurement',nominal['affected'])
+        self.assertIn('unresolved_generated_input:results/cad_evidence_mass_tip.json',nominal['reasons']['integrated_procurement'])
+        support=affected(['bom/spur_support_catalogue.json'])
+        self.assertIn('changed:bom/spur_support_catalogue.json',support['reasons']['spur_support_evidence'])
+        self.assertIn('upstream:spur_support_evidence',support['reasons']['supported_spur_allocation'])
+        self.assertIn('upstream:supported_spur_allocation',support['reasons']['monolithic_output_reference'])
+        self.assertIn('upstream:monolithic_output_reference',support['reasons']['hybrid_split_dowel'])
         for i in dynamic:
             self.assertIn('utc_date_changed_or_unknown',affected([],previous=None)['reasons'][i])
+            self.assertIn('utc_date_changed_or_unknown',affected([],previous='2026-12-02')['reasons'][i])
             self.assertNotIn('utc_date_changed_or_unknown',affected([])['reasons'][i])
         for paths in (['cad/hybrid_split_dowel.py'],['new_file.py'],['.github/workflows/cad-screen.yml'],['performance/report_dag.json']):
             p=affected(paths);self.assertTrue(p['full_fallback']);self.assertEqual(set(p['affected']),set(g.nodes))
@@ -68,6 +92,54 @@ class ReportDAGTests(unittest.TestCase):
         p=affected([],complete=False);self.assertTrue(p['full_fallback']);self.assertEqual(set(p['affected']),set(g.nodes))
         self.assertEqual(g.plan(['bom/spur_support_catalogue.json','config/nominal.toml'],DATE,DATE,complete=True),
             g.plan(['config/nominal.toml','bom/spur_support_catalogue.json'],DATE,DATE,complete=True))
+
+    def test_closed_fixture_selectivity_and_boundary_propagation(self):
+        def node(i,deps,inputs):
+            return dict(id=i,script=f'cad/{i}.py',output=f'results/cad_{i}.json',
+                depends_on=deps,inputs=inputs,date_sensitive=False)
+        fixture=dict(schema='alba-report-dag-v1',scope='test only',
+            nodes=[node('a',[],['config/a.json']),node('b',['a'],[]),node('c',[],['config/c.json'])])
+        g=ReportDAG(fixture)
+        self.assertEqual(g.plan([],DATE,DATE,complete=True)['affected'],[])
+        self.assertEqual(g.plan(['config/a.json'],DATE,DATE,complete=True)['affected'],['a','b'])
+        self.assertEqual(g.plan(['config/c.json'],DATE,DATE,complete=True)['affected'],['c'])
+        fixture['nodes'][0]['inputs'].append('results/external.json')
+        p=ReportDAG(fixture).plan(['config/c.json'],DATE,DATE,complete=True)
+        self.assertEqual(set(p['affected']),{'a','b','c'})
+        self.assertIn('unresolved_generated_input:results/external.json',p['reasons']['a'])
+        self.assertIn('upstream:a',p['reasons']['b'])
+        p=ReportDAG(fixture).plan([],DATE,DATE,complete=True)
+        self.assertEqual(p['unaffected'],['c'])
+        self.assertFalse(p['execution_authorized'])
+
+    def test_plan_inventory_binding(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            def git(*args):return subprocess.check_output(['git',*args],cwd=root,stderr=subprocess.DEVNULL).decode().strip()
+            git('init');git('config','user.email','fixture@example.invalid');git('config','user.name','Fixture')
+            (root/'file').write_text('one');git('add','.');git('commit','-m','one');head=git('rev-parse','HEAD')
+            raw=GRAPH.read_bytes()
+            with patch.dict('os.environ',{'GITHUB_RUN_ID':'101','GITHUB_RUN_ATTEMPT':'2','GITHUB_JOB':'screen','ALBA_PR_HEAD_SHA':head}):
+                ctx=execution_context(root,raw,head)
+                self.assertEqual(ctx['checkout_head_sha'],head)
+                self.assertEqual(ctx['requested_base_sha'],head)
+                self.assertEqual(ctx['graph_sha256'],digest_bytes(raw))
+                plan=dict(ReportDAG(spec()).plan([],DATE,DATE,complete=True),execution_context=ctx)
+                blob=json.dumps(plan,sort_keys=True).encode()
+                inv=dict(schema='alba-report-dag-inventory-v1')
+                bound=bind_inventory(blob,ctx,inv)
+                self.assertEqual(bound['prior_plan_sha256'],digest_bytes(blob))
+                self.assertEqual(bound['execution_context'],ctx)
+                self.assertFalse(bound['cache_acceptance_authorized'])
+                self.assertFalse(bound['dependency_closure_proven'])
+                for field in ctx:
+                    with self.subTest(field=field),self.assertRaisesRegex(ValueError,'context mismatch'):
+                        bind_inventory(blob,dict(ctx,**{field:'different'}),inv)
+                with self.assertRaises(ValueError):bind_inventory(json.dumps(dict(plan,execution_authorized=True)).encode(),ctx,inv)
+                with self.assertRaises(ValueError):bind_inventory(json.dumps(dict(plan,inventory={})).encode(),ctx,inv)
+                self.assertNotEqual(execution_context(root,raw+b' ',head),ctx)
+                (root/'file').write_text('two');git('commit','-am','two')
+                with self.assertRaises(ValueError):bind_inventory(blob,execution_context(root,raw,head),inv)
 
     def test_graph_and_path_rejections(self):
         base=spec()

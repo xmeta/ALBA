@@ -1,10 +1,12 @@
 """Input-key separation and explicit local import inventory regression."""
 import ast
 import json
+import os
 from pathlib import Path
 import tempfile
 import unittest
-from common_envelope_shadow import SOURCES,INPUTS,ROOT,context,pack,unpack,payload_valid,REPORT,MANIFEST,observations,timing_summary
+from unittest.mock import patch
+from common_envelope_shadow import SOURCES,INPUTS,ROOT,context,pack,unpack,payload_valid,REPORT,MANIFEST,observations,timing_summary,require_unchanged,native_inventory_from_maps,mapped_identity
 from content_cache import cache_key,digest_bytes
 
 class CommonShadowTests(unittest.TestCase):
@@ -62,6 +64,74 @@ class CommonShadowTests(unittest.TestCase):
             self.assertEqual(observations(dict(obs,native=broken),env)[1],['unresolved_native_inventory'])
         self.assertEqual(timing_summary([3.,1.,2.]),dict(count=3,seconds=[3.,1.,2.],
             minimum_seconds=1.,median_seconds=2.,maximum_seconds=3.,range_seconds=2.))
+
+    def test_trial_boundary_identity_guard(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            for name in SOURCES+INPUTS+(REPORT,MANIFEST):
+                p=root/name;p.parent.mkdir(parents=True,exist_ok=True);p.write_text(name)
+            env={'python':'fixture','threads':1}
+            before=context(root,env)
+            reference=pack((root/REPORT).read_bytes(),(root/MANIFEST).read_bytes())
+            def check(phase):
+                require_unchanged(root,before,reference,phase,lambda:env)
+            phases=('warm-1 before','warm-2 after','missing-recovery before',
+                    'corrupt-recovery after','final eligibility','before result publication')
+            for phase in phases:
+                check(phase)
+                for name in (INPUTS[0],SOURCES[0],REPORT,MANIFEST):
+                    p=root/name;old=p.read_bytes()
+                    try:
+                        p.write_bytes(old+b'changed')
+                        with self.subTest(phase=phase,name=name),self.assertRaisesRegex(ValueError,'changed during'):
+                            check(phase)
+                    finally:p.write_bytes(old)
+                with self.assertRaisesRegex(ValueError,'input/environment changed during'):
+                    require_unchanged(root,before,reference,phase,lambda:dict(env,threads=2))
+                check(phase)
+
+    @unittest.skipUnless(hasattr(os,'major') and hasattr(os,'minor'),'POSIX device identity')
+    def test_mapped_file_identity(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp);p=root/'file with space.so';p.write_bytes(b'original')
+            identity=mapped_identity(p.stat())
+            def line(path,ident):
+                a,b,i=ident
+                return f'1000-2000 r-xp 00000000 {a:x}:{b:x} {i} {path}'
+            good=line(p,identity)
+            observed=native_inventory_from_maps(good+'\n'+good)
+            self.assertEqual(observed['files_sha256'],{str(p):digest_bytes(b'original')})
+            self.assertEqual(observed['mapped_identities'],{str(p):list(identity)})
+            self.assertEqual(observed['unresolved'],[])
+            wrong=(identity[0],identity[1],identity[2]+1)
+            for raw in (line(p,wrong),good+'\n'+line(p,wrong),
+                        good+' (deleted)',line(p,(identity[0],identity[1],0)),
+                        '1000-2000 r-xp 00000000 invalid 1 '+str(p)):
+                got=native_inventory_from_maps(raw)
+                self.assertFalse(got['files_sha256'])
+                self.assertEqual(len(got['unresolved']),1)
+            # Keep the original inode alive to guarantee distinct identity.
+            with p.open('rb'):
+                replacement=root/'replacement';replacement.write_bytes(b'original')
+                replacement.replace(p)
+                self.assertNotEqual(mapped_identity(p.stat()),identity)
+                got=native_inventory_from_maps(good)
+                self.assertEqual(got['unresolved'],[str(p)])
+                self.assertFalse(got['files_sha256'])
+            p.unlink()
+            self.assertEqual(native_inventory_from_maps(good)['unresolved'],[str(p)])
+            # Inject replacement between path stat and opening the descriptor.
+            p.write_bytes(b'new original')
+            good=line(p,mapped_identity(p.stat()))
+            replacement=root/'replacement';replacement.write_bytes(b'new original')
+            real_open=Path.open
+            def replace_then_open(path,*args,**kwargs):
+                replacement.replace(p)
+                return real_open(path,*args,**kwargs)
+            with patch.object(Path,'open',replace_then_open):
+                got=native_inventory_from_maps(good)
+            self.assertEqual(got['unresolved'],[str(p)])
+            self.assertFalse(got['files_sha256'])
 
     def test_packed_pair(self):
         self.assertEqual(unpack(pack(b'report',b'manifest')),(b'report',b'manifest'))

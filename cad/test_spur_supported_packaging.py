@@ -120,5 +120,25 @@ class SpurSupportedPackagingTests(unittest.TestCase):
         self.assertEqual(set(ids),{x['id'] for x in old.values()});self.assertEqual(len(ids),432)
         self.assertEqual(r['local_nonnegative_envelope_count'],clean)
         self.assertEqual(r['local_nonnegative_with_hub_overlap_count'],contact)
+        self.assertEqual((clean,contact),(576,0))
+        layouts=[x for row in r['cases'] for x in row['layouts']]
+        clean_rows=[x['placement'] for x in layouts if x['screen']['no_negative_represented_envelope_pairs']]
+        self.assertEqual({(p['gear_center_z_mm'],p['motor_side']) for p in clean_rows},{(-36.,-1),(48.,1)})
+        for z in (-36.,48.):
+            self.assertEqual(sum(p['gear_center_z_mm']==z for p in clean_rows),288)
+        fixed=(
+            ('near_signed_reaction_N',402.710799342,1406.727241091),
+            ('far_signed_reaction_N',-736.857126286,-134.236933114),
+            ('nominal_bending_MPa',14.242980967,43.434982963),
+            ('nominal_torsional_shear_MPa',11.153353427,27.828772483),
+            ('nominal_von_mises_MPa',24.001132991,64.883892290),
+            ('ideal_overhung_deflection_mm',.000644325329,.003665544859),
+        )
+        for k,lo,hi in fixed:
+            values=[x['support_reference'][k] for x in layouts]
+            self.assertAlmostEqual(min(values),lo,places=7)
+            self.assertAlmostEqual(max(values),hi,places=7)
+        self.assertAlmostEqual(min(x['placement']['axial_span_mm'] for x in layouts),45.7)
+        self.assertAlmostEqual(max(x['placement']['axial_span_mm'] for x in layouts),68.)
 
 if __name__=='__main__':unittest.main()

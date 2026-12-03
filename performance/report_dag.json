@@ -1,0 +1,182 @@
+{
+  "schema": "alba-report-dag-v1",
+  "scope": "planning-only; external upstream reports and non-declared workflow stages always run; unknown changes require full workflow",
+  "nodes": [
+    {
+      "id": "spur_elbow_reference",
+      "script": "cad/spur_elbow_reference.py",
+      "output": "results/cad_spur_elbow_reference.json",
+      "depends_on": [],
+      "inputs": [
+        "results/cad_evidence_mass_tip.json",
+        "results/cad_integrated_link_allocations.json",
+        "config/nominal.toml",
+        "bom/motor_catalogue_observations.json"
+      ],
+      "date_sensitive": false
+    },
+    {
+      "id": "webbed_spur_reference",
+      "script": "cad/webbed_spur_reference.py",
+      "output": "results/cad_webbed_spur_reference.json",
+      "depends_on": [
+        "spur_elbow_reference"
+      ],
+      "inputs": [
+        "results/cad_evidence_mass_tip.json",
+        "results/cad_integrated_link_allocations.json",
+        "config/nominal.toml",
+        "bom/motor_catalogue_observations.json"
+      ],
+      "date_sensitive": false
+    },
+    {
+      "id": "four_architecture_front",
+      "script": "cad/four_architecture_front.py",
+      "output": "results/cad_four_architecture_front.json",
+      "depends_on": [
+        "spur_elbow_reference",
+        "webbed_spur_reference"
+      ],
+      "inputs": [
+        "results/cad_harmonized_mechanical_front.json",
+        "results/cad_evidence_mass_tip.json",
+        "results/cad_integrated_link_allocations.json",
+        "results/cad_direct_drive_reference.json",
+        "results/cad_motor_catalogue_reference.json",
+        "config/nominal.toml",
+        "bom/motor_catalogue_observations.json"
+      ],
+      "date_sensitive": false
+    },
+    {
+      "id": "spur_supported_packaging",
+      "script": "cad/spur_supported_packaging.py",
+      "output": "results/cad_spur_supported_packaging.json",
+      "depends_on": [
+        "webbed_spur_reference",
+        "four_architecture_front"
+      ],
+      "inputs": [
+        "results/cad_integrated_link_allocations.json"
+      ],
+      "date_sensitive": false
+    },
+    {
+      "id": "positive_offset_spur",
+      "script": "cad/positive_offset_spur.py",
+      "output": "results/cad_positive_offset_spur.json",
+      "depends_on": [
+        "webbed_spur_reference",
+        "spur_supported_packaging"
+      ],
+      "inputs": [
+        "results/cad_integrated_link_allocations.json",
+        "results/cad_evidence_mass_tip.json",
+        "config/nominal.toml",
+        "bom/motor_catalogue_observations.json"
+      ],
+      "date_sensitive": false
+    },
+    {
+      "id": "spur_support_evidence",
+      "script": "cad/spur_support_evidence.py",
+      "output": "results/cad_spur_support_evidence.json",
+      "depends_on": [
+        "positive_offset_spur"
+      ],
+      "inputs": [
+        "results/cad_integrated_link_allocations.json",
+        "results/cad_evidence_mass_tip.json",
+        "bom/spur_support_catalogue.json"
+      ],
+      "date_sensitive": false
+    },
+    {
+      "id": "supported_spur_allocation",
+      "script": "cad/supported_spur_allocation.py",
+      "output": "results/cad_supported_spur_allocation.json",
+      "depends_on": [
+        "positive_offset_spur",
+        "spur_support_evidence",
+        "webbed_spur_reference"
+      ],
+      "inputs": [
+        "results/cad_evidence_mass_tip.json",
+        "config/nominal.toml",
+        "bom/spur_support_catalogue.json",
+        "bom/motor_catalogue_observations.json"
+      ],
+      "date_sensitive": false
+    },
+    {
+      "id": "monolithic_output_reference",
+      "script": "cad/monolithic_output_reference.py",
+      "output": "results/cad_monolithic_output_reference.json",
+      "depends_on": [
+        "webbed_spur_reference",
+        "positive_offset_spur",
+        "supported_spur_allocation"
+      ],
+      "inputs": [
+        "results/cad_integrated_link_allocations.json",
+        "results/cad_evidence_mass_tip.json",
+        "config/nominal.toml"
+      ],
+      "date_sensitive": false
+    },
+    {
+      "id": "hybrid_split_dowel",
+      "script": "cad/hybrid_split_dowel.py",
+      "output": "results/cad_hybrid_split_dowel.json",
+      "depends_on": [
+        "webbed_spur_reference",
+        "positive_offset_spur",
+        "supported_spur_allocation",
+        "monolithic_output_reference"
+      ],
+      "inputs": [
+        "results/cad_integrated_link_allocations.json",
+        "results/cad_evidence_mass_tip.json",
+        "config/nominal.toml"
+      ],
+      "date_sensitive": false
+    },
+    {
+      "id": "integrated_procurement",
+      "script": "cad/integrated_procurement.py",
+      "output": "results/cad_integrated_procurement.json",
+      "depends_on": [],
+      "inputs": [
+        "results/cad_harmonized_mechanical_front.json",
+        "results/cad_evidence_mass_tip.json",
+        "results/cad_tendon_drive_concept.json",
+        "results/cad_direct_drive_reference.json",
+        "results/cad_integrated_link_allocations.json",
+        "results/cad_coupled_support_lanes.json",
+        "bom/integrated_procurement_observations.json"
+      ],
+      "date_sensitive": false
+    },
+    {
+      "id": "domestic_belt_quote_intake",
+      "script": "cad/domestic_belt_quote_intake.py",
+      "output": "results/cad_domestic_belt_quote_intake.json",
+      "depends_on": [],
+      "inputs": [
+        "config/domestic_belt_quote_responses.json"
+      ],
+      "date_sensitive": true
+    },
+    {
+      "id": "transmission_evidence_ledger",
+      "script": "cad/transmission_evidence_ledger.py",
+      "output": "results/cad_transmission_evidence_intake.json",
+      "depends_on": [],
+      "inputs": [
+        "config/transmission_evidence_ledger.json"
+      ],
+      "date_sensitive": true
+    }
+  ]
+}

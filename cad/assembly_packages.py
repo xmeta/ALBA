@@ -27,6 +27,7 @@ from assembly_detail_evidence import detail_evidence
 from assembly_refinement import issues, modeled_front
 from assembly_next_studies import generate as next_studies
 from assembly_followup_studies import generate as followup_studies
+from assembly_mechanism_studies import generate as mechanism_studies
 from assembly_assessment import assess
 from integrated_design_intake import COUNTS, OBJECTIVES, VERSION
 from transmission_evidence_ledger import read_json, ROOT
@@ -259,6 +260,7 @@ def generate(intake, market, directory, source_data=None, procurement_observatio
         report['combined_finite_mechanical_comparison']=modeled_front(intake,improved_ledger)
         report['next_design_studies']=next_studies(report,source_data,directory/'next_studies',intake)
         report['followup_studies']=followup_studies(report,source_data,directory/'followup_studies',intake)
+        report['mechanism_studies']=mechanism_studies(report,source_data,directory/'mechanism_studies',intake)
     report['cad_file_manifest']=[dict(path=p.relative_to(directory).as_posix(),
         bytes=p.stat().st_size,sha256=hashlib.sha256(p.read_bytes()).hexdigest())
         for p in sorted(directory.rglob('*')) if p.is_file()]

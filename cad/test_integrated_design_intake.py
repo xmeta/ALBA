@@ -12,8 +12,9 @@ def fixture():
     rows, costs = [], []
     basis = dict(region='JP', currency='JPY', tax='included', shipping='excluded_unknown',
                  lot_robots=1, price_kind='public_listing_reference_not_quote')
-    obs = [dict(id=str(i), sku=str(i), price_JPY=100+i, package_qty=1, status='UNKNOWN')
-           for i in range(6)]
+    sku = ['RE2008UUC0', '61903-2RS1', '61908-2RS1', 'CPFT2018RC', 'CPFT1816RC', 'RE2508UUC0']
+    obs = [dict(id=str(i), sku=s, price_JPY=100+i, package_qty=1, status='UNKNOWN')
+           for i, s in enumerate(sku)]
     for a, n in COUNTS.items():
         for i in range(n):
             kind = ('webbed-spur' if a == 'spur' else 'catalogue-ro'
@@ -28,8 +29,16 @@ def fixture():
                      comparison_detail=dict(matched_cycle_count=24, stop_count=192))
             rows.append(c)
             if kind in ('belt', 'cable', 'direct'):
-                lines = [dict(role=str(j), sku=str(j), quantity_required=1, package_qty=1,
-                              packages=1, package_price_JPY=100+j, purchase_reference_JPY=100+j,
+                roles = ['elbow bearing', 'shoulder bearings', 'shoulder bearings',
+                         'upper tube blank', 'fore tube blank']
+                quantities = [1, 2, 2, 1, 1]
+                ids = [[['upper', 'ring_catalogue_upper'], ['fore', 'ring_catalogue_fore']],
+                       ['J1_lower_bearing', 'J1_nested_bearing'], ['J2_lower_bearing', 'J2_upper_bearing'],
+                       [['upper', 'two trimmed tubes']], [['fore', 'two trimmed tubes']]]
+                lines = [dict(role=roles[j], sku=sku[j], quantity_required=quantities[j], package_qty=1,
+                              packages=quantities[j], package_price_JPY=100+j,
+                              purchase_reference_JPY=quantities[j]*(100+j), represented_ids=ids[j],
+                              cut_length_mm=[None, None, None, 136., 140.][j],
                               observation_id=str(j), availability='UNKNOWN',
                               actual_procurement_verified=False, actual_installed_cost_JPY=None)
                          for j in range(5)]
@@ -38,7 +47,7 @@ def fixture():
                                   actual_complete_cost_JPY=None, actual_complete_BOM=None,
                                   all_listed_items_available_verified=False,
                                   purchase_lines=lines, priced_purchase_line_count=5,
-                                  listed_partial_purchase_JPY=510,
+                                  listed_partial_purchase_JPY=713,
                                   unpriced_moving_rows=[], other_unpriced_functions=[]))
     profiles = [profile_result(TASK['profile'], OBJECTIVES, (), '', rows)]
     profiles += [profile_result(a+'_modeled_mechanics', OBJECTIVES, (), '',
@@ -85,7 +94,8 @@ class DesignIntakeTests(unittest.TestCase):
         self.assertNotEqual(r['front_sha256'], reordered['front_sha256'])
 
     def test_rejects_bad_joins(self):
-        for edit in ('duplicate', 'lineage', 'price', 'identity', 'status', 'front', 'source'):
+        for edit in ('duplicate', 'lineage', 'price', 'identity', 'status', 'front', 'source',
+                     'sku', 'duplicate_line', 'role', 'represented', 'cut'):
             f, p = copy.deepcopy(self.f), copy.deepcopy(self.p)
             if edit == 'duplicate': p['cases'][1] = p['cases'][0]
             if edit == 'lineage': p['front_sha256'] = 'bad'
@@ -94,6 +104,11 @@ class DesignIntakeTests(unittest.TestCase):
             if edit == 'status': f['candidates'][0]['physical_issue_groups']['1'] = 'PASS'
             if edit == 'front': f['profiles'][0]['ranking']['conditional_front_ids'].pop()
             if edit == 'source': f['candidates'][0]['source_sha256'] = '0'*64
+            if edit == 'sku': p['cases'][0]['purchase_lines'][0]['sku'] = 'wrong'
+            if edit == 'duplicate_line': p['cases'][0]['purchase_lines'][1] = p['cases'][0]['purchase_lines'][2]
+            if edit == 'role': p['cases'][0]['purchase_lines'][1]['role'] = 'wrong'
+            if edit == 'represented': p['cases'][0]['purchase_lines'][1]['represented_ids'] = []
+            if edit == 'cut': p['cases'][0]['purchase_lines'][3]['cut_length_mm'] = 100.
             with self.subTest(edit=edit), self.assertRaises(ValueError):
                 report(f, p, self.nominal)
         with self.assertRaisesRegex(ValueError, 'nominal arm task mismatch'):

@@ -55,12 +55,18 @@ DERIVED_OUTPUTS={
 
 def publish_derived(tmp,destination):
     """Publish the verified tracked-parent reports under the existing CLI names."""
+    pairs=[]
     for label,name in DERIVED_OUTPUTS.items():
         for src_suffix,dst_suffix in (('.json','.json'),('-manifest.json','_manifest.json')):
             source=tmp/f'{label}-tracked{src_suffix}'
             target=destination/f'{name}{dst_suffix}'
-            shutil.copyfile(source,target)
-            print(f'PUBLISHED verified evidence: {target.name}')
+            pairs.append((source,target))
+    # Fail before publication if the complete expected population is absent.
+    if not destination.is_dir() or any(not source.is_file() for source,_ in pairs):
+        raise ValueError('incomplete verified derived output population')
+    for source,target in pairs:
+        shutil.copyfile(source,target)
+        print(f'PUBLISHED verified evidence: {target.name}')
 
 def main(publish=False):
     with tempfile.TemporaryDirectory() as tmp:

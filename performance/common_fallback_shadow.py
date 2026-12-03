@@ -17,14 +17,21 @@ from common_revision_shadow import FIXTURE, blob_sha, generate, verify_snapshot
 from common_semantic_screen import partial_valid
 from content_cache import ContentCache, atomic_bytes, cache_key, digest_bytes, strict_json
 
-FAULTS = ('missing', 'corrupt', 'semantic_mismatch')
+FAULTS = ('missing', 'corrupt', 'semantic_mismatch', 'wrong_container_type')
 
 
-def wrong_payload(reference):
+def wrong_payload(reference, fault='semantic_mismatch'):
     report, manifest = map(strict_json, unpack(reference))
     if report['command_guard_approved'] is not False:
         raise ValueError('expected unapproved reference')
-    report['command_guard_approved'] = True
+    if fault == 'semantic_mismatch':
+        report['command_guard_approved'] = True
+    elif fault == 'wrong_container_type':
+        # Exact P1 reproducer: valid move names, but a list not a map.
+        row = report['cases'][0]['scenarios'][0]
+        row['move_bounds_Nm'] = sorted(row['move_bounds_Nm'])
+    else:
+        raise ValueError('unsupported poison fault')
     manifest['canonical_report_sha256'] = digest_bytes(
         json.dumps(report, sort_keys=True, separators=(',', ':'),
                    allow_nan=False).encode('utf-8'))
@@ -52,7 +59,7 @@ def exercise(cache, key, reference, fault, fresh, guard, validator=None):
         raise ValueError('case requires empty isolated cache')
     validate = validator if validator is not None else lambda p: payload_valid(p, reference)
     if fault != 'missing':
-        seed = reference if fault == 'corrupt' else wrong_payload(reference)
+        seed = reference if fault == 'corrupt' else wrong_payload(reference, fault)
         # Intentionally accept test-only poisoned bytes for CAS publication.
         # No production caller uses this validator.
         _, event = guarded('fixture-publish',
@@ -106,7 +113,9 @@ def exercise(cache, key, reference, fault, fresh, guard, validator=None):
 def semantic_negatives(reference):
     """Recompute report digest on each poison; test beyond storage integrity."""
     outcomes = {}
-    for name in ('command_guard', 'duplicate_case', 'wrong_count', 'nested_gate'):
+    for name in ('command_guard', 'duplicate_case', 'wrong_count', 'nested_gate',
+                 'wrong_container_type', 'stop_endpoint', 'combined_span',
+                 'missing_configured_summary', 'configured_count'):
         report, manifest = map(strict_json, unpack(reference))
         if name == 'command_guard':
             report['command_guard_approved'] = True
@@ -114,8 +123,21 @@ def semantic_negatives(reference):
             report['cases'][1] = report['cases'][0]
         elif name == 'wrong_count':
             report['classification_counts']['infeasible'] += 1
+        elif name == 'missing_configured_summary':
+            report['configured_speed_summary'] = []
+        elif name == 'configured_count':
+            report['configured_speed_summary'][0]['scenario_count'] += 1
         else:
-            report['cases'][0]['scenarios'][0]['hypothetical_controlled_stops'][0]['physical_gates'] = 'PASS'
+            row = report['cases'][0]['scenarios'][0]
+            stop = row['hypothetical_controlled_stops'][0]
+            if name == 'nested_gate':
+                stop['physical_gates'] = 'PASS'
+            elif name == 'wrong_container_type':
+                row['move_bounds_Nm'] = sorted(row['move_bounds_Nm'])
+            elif name == 'stop_endpoint':
+                stop['positive_endpoint']['low_span_N'] = -1 if stop['conditional_positive_tension'] else 1
+            elif name == 'combined_span':
+                stop['combined_min_hypothetical_span_N'] = -1 if stop['combined_normal_and_stop_positive_tension'] else 1
         manifest['canonical_report_sha256'] = digest_bytes(
             json.dumps(report, sort_keys=True, separators=(',', ':'),
                        allow_nan=False).encode('utf-8'))
@@ -183,7 +205,7 @@ def run(root, report_path=None):
         guard('cases:complete')
     report, manifest = unpack(reference)
     guard('result:before')
-    result = dict(schema='alba-common-fallback-shadow-v3',
+    result = dict(schema='alba-common-fallback-shadow-v4',
                 fixture_commit=fixture['base']['commit'], verified_blobs=blobs,
                 input_context=ctx, input_key=key, reference=baseline,
                 cases=cases, report_sha256=digest_bytes(report),

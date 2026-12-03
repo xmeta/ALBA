@@ -206,3 +206,58 @@ particularly supported_spur_allocation normal cycle and common
 mechanical kernels. Then content-addressed validated cache, dependency
 DAG and Rust stages. #106 remains OPEN; no performance acceptance
 target or physical gate changed.
+
+## Phase 1: shared signed-cycle trajectory kernel
+
+PR #108 passed both CI and full 497664-row stop audit. The optimized
+`physical_stop_evaluations` counter excludes the separate audited
+scalar rows; do not interpret it as total audit-mode computation.
+In #108 successful packaging job 144053276061 (run 47048238299),
+the profiled supported_spur_allocation report took 107.897 s wall,
+107.52 s user, 0.66 s system, peak single-process RSS 580228 KiB.
+The audited monolithic and hybrid reports took 6.571 and 9.176 s
+respectively. These are individual observed runs, not controlled
+baseline/after speedups; exact stop group counters are in the
+performance artifact, not inferred from the job timing.
+
+This PR targets supported_spur_allocation's repeated signed torque
+computations. Eight report-local tracks() trajectories have read-only
+q/w/a arrays. Precompute the two coupling geometry/acceleration
+arrays, cosines and relative velocity once using exactly the same
+NumPy operations as signed(). Per candidate, use the full typed
+physical model key (L1/L2/tool mass, upper and fore mass/COM/I,
+balancer fraction) and payload coefficient lookup. Use identical
+arithmetic association, dtype and drag/compensation calculation.
+The track key uses object identity only within the live report-owned
+immutable prepared arrays; never persist it or reuse it across reports.
+No cached data across candidate models.
+
+The normal evaluator requests 72 torque arrays; the common mechanical
+evaluator requests 24 matched arrays already computed by normal.
+Retain only those 24 arrays for one candidate, pop upon reuse, and
+reject unconsumed arrays after common evaluation. All other normal,
+transmission-loss, rotor correction, integration, common work,
+stop, witnesses, digest and rank operations stay unchanged. Other
+callers of normal()/evaluate() retain the original signed() default.
+Expected 3456 x 96 = 331776 requests, 248832 computations and 82944
+matched reuse hits. These counts are not a measured wall-time speedup.
+Migration CI compares every returned array with original signed()
+dtype, shape and raw bytes, including reused arrays. Retain previous
+full regressions; add exact normal report/signed-array and input
+scope/key tests plus actual profile coverage check. No audit of actual
+physical capacity or measured actuator behavior is implied.
+
+After prerequisite evidence generation, compare whole reports:
+```sh
+python cad/supported_spur_allocation.py --report /tmp/supported-scalar.json --no-cycle-reuse
+python cad/supported_spur_allocation.py --report /tmp/supported-shared.json --cycle-profile /tmp/supported-shared-profile.json
+cmp /tmp/supported-scalar.json /tmp/supported-shared.json
+```
+For migration CI, --verify-cycle-reuse adds scalar evaluation of all
+requests and byte comparisons; profile times separately record
+optimized and scalar signed() request time, excluding byte comparison
+and other calculations. The audit mode is not an optimized wall
+benchmark. Use identical input hashes and fixed environment, alternate
+at least three full report trials for controlled production comparison.
+The real-data repeated benchmark and all performance targets remain
+OPEN. No persistent cache/DAG or Rust migration yet.

@@ -37,6 +37,31 @@ class RankingTests(unittest.TestCase):
             with self.assertRaises(ValueError):rank(self.p,[bad])
         with self.assertRaises(ValueError):rank(self.p,[a,a])
         with self.assertRaises(ValueError):dominates(a['metrics'],a['metrics'],{'mass':'invalid'})
+    def test_bitset_matches_scalar_oracle(self):
+        import random
+        rng=random.Random(1729)
+        for n in (0,1,2,17,65,129,257):
+            for directions in (('min','max'),('max','min'),('min','min'),('max','max')):
+                p=copy.deepcopy(self.p)
+                p['objectives']=dict(zip(('mass','margin'),directions))
+                # Integers beyond float exactness, signed zero, adjacent
+                # floats and ties must preserve Python comparison semantics.
+                values=[-2**60,-2**60+1,-1.,-0.,0,1.,1.0000000000000002,2**53,2**53+1,2**60]
+                cases=[self.c(f'candidate-{i:04d}',rng.choice(values),rng.choice(values)) for i in range(n)]
+                expected={a['id']:sorted(b['id'] for b in cases if dominates(b['metrics'],a['metrics'],p['objectives'])) for a in cases}
+                rng.shuffle(cases)
+                got=rank(p,cases)
+                self.assertEqual(got['conditional_front_ids'],sorted(k for k,v in expected.items() if not v))
+                self.assertEqual(got['dominated_by'],{k:v for k,v in expected.items() if v})
+                front=got['conditional_front_ids'];by={c['id']:c for c in cases}
+                self.assertEqual(got['axis_extreme_ids'],{k:min(front,key=lambda i:((1 if d=='min' else -1)*by[i]['metrics'][k],i)) for k,d in p['objectives'].items()} if front else {})
+                self.assertEqual(got,rank(p,list(reversed(cases))))
+    def test_bitset_large_tied_groups(self):
+        cases=[self.c(f'case-{i:04d}',i//32,100-i//32) for i in range(1728)]
+        result=rank(self.p,cases)
+        self.assertEqual(result['conditional_front_ids'],[f'case-{i:04d}' for i in range(32)])
+        for i in range(32,1728):
+            self.assertEqual(result['dominated_by'][f'case-{i:04d}'],[f'case-{j:04d}' for j in range(i//32*32)])
     def test_empty(self):
         r=rank(self.p,[]);self.assertEqual(r['conditional_front_ids'],[]);self.assertEqual(r['axis_extreme_ids'],{})
 

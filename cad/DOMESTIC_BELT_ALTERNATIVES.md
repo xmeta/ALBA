@@ -1323,3 +1323,45 @@ potential energy for all 480 new cases and all matched task identities,
 and independently check stop maxima and pairwise witnesses. No actual
 assembly/cost/stiffness/thermal/durability qualification or hardware release.
 All physical gates OPEN.
+
+## Local supported spur packaging (PR #99 follow-up)
+
+Retain all 792 common modeled candidates. For the 432 spur stock cases,
+share the same 144 outer gear/motor geometries across three web thickness
+hypotheses. Explore gear-plane centers -36/-24/-12/0/12/24/36/48 mm from
+elbow origin, motor either axial side, gear-face-to-motor gap 22/30 mm:
+4608 local placements. A hypothetical 12 mm solid shaft and two 12/28/8
+mm annular support envelopes lie between pinion and motor. Support centers
+are 6 mm and gap-6 mm from the near gear face; shaft extends from opposite
+gear face to motor near face. No bearing SKU, shaft-to-rotor coupling or
+housing design. The 10/18 mm support spans and 9/11 mm gear overhangs are
+derived from the placement, not independently chosen.
+
+Compare full annular/cylindrical envelopes to retained elbow stations,
+upper fixed boxes (including bounding tubes/web), and fore boxes/tubes/web
+bounded by their outer swept cylinders for all poses. Ignore pocket voids.
+Remove old belt rim/web/flanges only. Signed envelope gap is max(axial
+separation, radial separation); negative denotes envelope overlap, not a
+certified solid collision. Zero is a contact reference, not a verified
+clearance. Report intended tooth/shaft interface scope separately, and
+nominal wheel bore-to-rotor-extension axial overlap/contact area. A clear
+local screen does not establish mounting, fits, tolerance or full assembly
+clearance. Base drives, harness/guards, real housing, fasteners, brake,
+tool, encoder, and actual shaft/seat/rotor connection remain unresolved.
+
+Use maximum normal mesh force across the three web thicknesses with its
+source witness. Under an ideal overhung single transverse force F at
+distance a from the nearest pin support and support span L, signed
+reactions are F(1+a/L), -Fa/L. Ideal elastic tip deflection
+F*a^2*(a+L)/(3EI); nominal bending and transmitted pinion torsion on a
+solid 12 mm shaft only. No bearing capacity, actual combined rotor load,
+fatigue, shaft steps, preload, alignment, support stiffness or material
+allowables. No support mass or cost substituted into existing dynamics.
+
+Store placement-specific overlap pairs, contact references, load witness,
+source digests and null qualification fields. Independently verify
+annulus/box geometry, complete placement population, force/moment
+equilibrium and reaction/stress/deflection arithmetic. Pin #99 reviewed
+common cohort extrema. No mass cutoff, no elimination of candidates, no
+actual clearance, procurement or operational authorization. Physical gates
+OPEN.

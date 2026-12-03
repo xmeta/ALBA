@@ -107,6 +107,15 @@ class BoundaryTests(unittest.TestCase):
             fallback.publish_report(path, {}, self.guard)
         self.assertEqual(path.read_bytes(), b'old report')
 
+    def test_publication_rejects_dangling_symlink(self):
+        path = self.root/'evidence.json'
+        target = self.root/'absent.json'
+        path.symlink_to(target)
+        with self.assertRaisesRegex(ValueError, 'destination must be fresh'):
+            fallback.publish_report(path, {}, self.guard)
+        self.assertTrue(path.is_symlink())
+        self.assertFalse(target.exists())
+
 
 if __name__ == '__main__':
     unittest.main()

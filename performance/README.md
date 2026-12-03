@@ -416,7 +416,7 @@ base or execution metadata reject the binding. Inventory's UTC timestamp
 is observational, not a report as-of date. Standalone --inventory without
 --prior-plan is unbound and must not be confused with paired CI evidence.
 This provides correlation, not cryptographic provenance or freshness.
-CI publishes plan before report generation and bound inventory after full tests. Both are shadow evidence:
+CI publishes plan before report generation and bound inventory after full tests. The starting plan is shadow evidence:
 execution_authorized=false and full_workflow_required=true.
 No test or calculation is skipped based on an unaffected label.
 
@@ -426,3 +426,58 @@ provenance and independent semantic validators, atomic generation
 manifests, and verify full/cold/warm equivalence before enabling any
 incremental execution. Continue Rust/100k and measured CI work.
 #106 remains OPEN, as do all physical gates.
+
+## Phase 1: upstream DAG expansion
+
+PR #111 accepted after fixing unresolved generated-boundary invalidation
+and plan/inventory binding; both CI passed. The previous 12-node scope
+described above is historical. This revision adds 39 nodes covering
+stock handoff, forearm and stop studies, shoulder and support structure,
+mass allocation, topology, tendon/direct drive, and comparison fronts.
+
+| Measure | Previous | Current |
+|---|---:|---:|
+| Declared report nodes | 12 | 51 |
+| Internal report edges | 18 | 163 |
+| Distinct external inputs | 13 | 19 |
+| Unresolved generated reports | 7 | 6 |
+
+The six remaining generated-input boundaries are:
+
+- results/cad_cross_roller_handoff.json
+- results/cad_domestic_axial_trade.json
+- results/cad_elbow_bearing_reactions.json
+- results/cad_elbow_distal_loads.json
+- results/cad_elbow_web_relocation.json
+- results/cad_integrated_elbow.json
+
+These are not immutable raw inputs. Cross-roller loads additional
+evidence through a directory argument; domestic axial trade regenerates
+bearing evidence and uses a report/manifest pair. Legacy evidence
+publication/verification combines multiple generated reports and
+tracked inputs. Keep their consumers conservatively affected until
+the producer and complete dependencies are represented. The plan and
+inventory now explicitly list each remaining generated boundary and
+its direct consumers. The other non-declared commands (including
+trace gzip/manifest and SCAD producers, and domestic belt screen with
+implicit inputs) remain mandatory.
+
+The regression checks every declared direct CLI input (both load(...)
+and a.evidence_dir / literal forms, plus ROOT / literal paths), output
+and workflow ordering. It also checks the exact simple-report command
+coverage and exceptions. The nominal.toml to integrated_procurement
+dependency now has explicit evidence_mass_tip and direct_drive_reference
+edges rather than an unresolved boundary for these two reports.
+All 51 nodes still require evaluation under conservative boundary
+propagation, even with an empty committed delta. This is a deliberate
+shadow planning expansion, not CI acceleration. All existing audit and
+test commands remain intact. The graph is not a proof of source-import,
+implicit file, dynamic artifact or environment closure.
+
+The plan has execution_authorized=false/full_workflow_required=true;
+the ending inventory has dependency_closure_proven=false and
+cache_acceptance_authorized=false. Neither enables reuse or skipping.
+Next, model the six unresolved producer boundaries and their manifest/
+multi-output lineage, then enforce complete source/runtime closure and
+independent cached-output validation. Rust work and controlled
+production benchmark targets remain open. All physical gates OPEN.

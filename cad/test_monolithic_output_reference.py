@@ -38,9 +38,9 @@ class MonolithicOutputReferenceTests(unittest.TestCase):
                 if a['name'] in names:
                     z=change[a['name']];delta+=mass-a['mass_kg'];stock+=mass
                     self.assertEqual(z['old_density_kg_m3'],names[a['name']])
-                    self.assertEqual(z['old_mass_kg'],a['mass_kg']);self.assertEqual(z['old_polar_inertia_kgm2'],a['I_com_kgm2'])
+                    self.assertEqual(z['old_mass_kg'],a['mass_kg']);self.assertEqual(z['old_I_com_kgm2'],a['I_com_kgm2'])
                     self.assertAlmostEqual(z['new_mass_kg'],mass,places=12)
-                    self.assertAlmostEqual(z['new_polar_inertia_kgm2'],inertia,places=12)
+                    self.assertAlmostEqual(z['new_I_com_kgm2'],inertia,places=12)
             C=X/M;Ic=I-M*C*C
             for v,e in zip(x['fore_mass_com_I'],(M,C,Ic)):self.assertAlmostEqual(v,e,places=12)
             z=x['metrics'];self.assertAlmostEqual(z['output_stock_mass_kg'],stock,places=12)

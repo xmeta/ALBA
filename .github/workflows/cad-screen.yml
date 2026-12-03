@@ -212,6 +212,8 @@ jobs:
       - run: python cad/test_transmission_evidence_ledger.py
       - run: python cad/transmission_evidence_ledger.py --as-of $(date -u +%F) --report results/cad_transmission_evidence_intake.json
       - run: python cad/test_remote_common_envelope.py
+      - run: python performance/test_common_envelope_shadow.py
+      - run: python performance/common_envelope_shadow.py --report results/performance/common-envelope-shadow.json
       - run: python performance/report_dag.py --base "$ALBA_BASE_SHA" --inventory --prior-plan results/performance/dag-plan.json --report results/performance/dag-inventory.json
       - run: python performance/profile_step.py inventory
       - uses: actions/upload-artifact@v4

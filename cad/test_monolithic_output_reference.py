@@ -94,6 +94,16 @@ class MonolithicOutputReferenceTests(unittest.TestCase):
             a=by[(*k,'steel_reference')];b=by[(*k,'aluminum_reference')]
             self.assertGreater(a['metrics']['output_stock_mass_kg'],b['metrics']['output_stock_mass_kg'])
             self.assertGreater(a['metrics']['tube_segments_only_torsional_stiffness_Nm_rad'],b['metrics']['tube_segments_only_torsional_stiffness_Nm_rad'])
+        fixed={
+            'steel_reference':((.292045971808,1.571468020279),(.457248563074,1.742797968486),(18.899417302047,18.964644860115),(5.642678019,11.867588116),(221667.257713,335823.503567),(480.326483482,1095.438936556)),
+            'aluminum_reference':((.104541296915,.562525495157),(.269743888181,.733855443364),(18.882751181706,18.906168181357),(5.633565053,11.856824321),(72222.414794,109416.179107),(342.009354314,780.325776805)),
+        }
+        for mat,ext in fixed.items():
+            cohort=[x for k,x in by.items() if k[-1]==mat]
+            for key,(lo,hi) in zip(('output_stock_mass_kg','updated_fore_allocation_kg','transmitted_output_torque_triangle_Nm','nominal_max_section_von_mises_MPa','tube_segments_only_torsional_stiffness_Nm_rad','mixed_material_pitch_point_hertz_pressure_MPa'),ext):
+                v=[x['metrics'][key] for x in cohort]
+                self.assertAlmostEqual(min(v),lo,places=5)
+                self.assertAlmostEqual(max(v),hi,places=5)
         for mat,p in zip(materials,r['profiles']):
             cases=[x for k,x in by.items() if k[-1]==mat];obj=p['profile']['objectives'];rank=p['ranking']
             self.assertEqual(rank['eligible_count'],432);self.assertFalse(rank['release_authority'])

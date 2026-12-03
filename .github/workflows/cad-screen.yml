@@ -6,10 +6,16 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+# Superseded PR revisions need not consume another full verification budget.
+# Main/dispatch runs retain unique groups and are never cancelled by this policy.
+concurrency:
+  group: packaging-screen-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   screen:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    # Full chained reports now reach the former 20-minute limit; keep all checks and artifact upload.
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -46,6 +52,7 @@ jobs:
           python cad/spur_support_evidence.py --help
           python cad/supported_spur_allocation.py --help
           python cad/monolithic_output_reference.py --help
+          python cad/hybrid_split_dowel.py --help
       - name: Verify shoulder carrier schema before report generation
         run: python cad/test_shoulder_ownership.py ShoulderOwnershipTests.test_legacy_carrier_schema
       - run: python cad/test_envelope.py
@@ -58,32 +65,22 @@ jobs:
       - run: python optimization/test_pareto.py
       - run: python optimization/test_cost.py
       - run: python cad/test_integrated_elbow.py
-      - run: python cad/verify_evidence.py
+      - run: python cad/test_verify_evidence_publication.py
+      - run: python cad/verify_evidence.py --publish-derived
       - run: python cad/test_elbow_retention.py
-      - run: python cad/elbow_retention.py --report results/cad_elbow_retention.json --manifest results/cad_elbow_retention_manifest.json
       - run: python cad/test_elbow_abutment.py
-      - run: python cad/elbow_abutment.py --report results/cad_elbow_abutment.json --manifest results/cad_elbow_abutment_manifest.json
       - run: python cad/test_elbow_adapter_relief.py
-      - run: python cad/elbow_adapter_relief.py --report results/cad_adapter_relief.json --manifest results/cad_adapter_relief_manifest.json
       - run: python cad/test_elbow_external.py
-      - run: python cad/elbow_external.py --report results/cad_elbow_external.json --manifest results/cad_elbow_external_manifest.json
       - run: python cad/test_elbow_drive_interfaces.py
-      - run: python cad/elbow_drive_interfaces.py --report results/cad_elbow_drive_interfaces.json --manifest results/cad_elbow_drive_interfaces_manifest.json
       - run: python cad/test_elbow_web_relocation.py
-      - run: python cad/elbow_web_relocation.py --report results/cad_elbow_web_relocation.json --manifest results/cad_elbow_web_relocation_manifest.json
       - run: python cad/test_elbow_torque_interfaces.py
-      - run: python cad/elbow_torque_interfaces.py --report results/cad_elbow_torque_interfaces.json --manifest results/cad_elbow_torque_interfaces_manifest.json
       - run: python cad/test_elbow_distal_loads.py
-      - run: python cad/elbow_distal_loads.py --report results/cad_elbow_distal_loads.json --manifest results/cad_elbow_distal_loads_manifest.json
       - run: python cad/test_elbow_tension_sensitivity.py
-      - run: python cad/elbow_tension_sensitivity.py --report results/cad_elbow_tension_sensitivity.json --manifest results/cad_elbow_tension_sensitivity_manifest.json
       - run: python cad/test_belt_catalogue_evidence.py
       - run: python cad/test_elbow_bearing_reactions.py
-      - run: python cad/elbow_bearing_reactions.py --report results/cad_elbow_bearing_reactions.json --manifest results/cad_elbow_bearing_reactions_manifest.json
       - run: python cad/test_drive_intake_traces.py
       - run: python cad/drive_intake_traces.py --report results/cad_drive_intake_traces.json --manifest results/cad_drive_intake_traces_manifest.json --trace-gzip results/cad_drive_intake_traces.csv.gz
       - run: python cad/test_remote_inertia_drag.py
-      - run: python cad/remote_inertia_drag.py --report results/cad_remote_inertia_drag.json --manifest results/cad_remote_inertia_drag_manifest.json
       - run: python cad/test_domestic_belt_screen.py
       - run: python cad/domestic_belt_screen.py --report results/cad_domestic_belt_screen.json
       - run: python cad/test_domestic_packaging.py
@@ -188,12 +185,13 @@ jobs:
       - run: python cad/test_supported_spur_allocation.py
       - run: python cad/monolithic_output_reference.py --report results/cad_monolithic_output_reference.json
       - run: python cad/test_monolithic_output_reference.py
+      - run: python cad/hybrid_split_dowel.py --report results/cad_hybrid_split_dowel.json
+      - run: python cad/test_hybrid_split_dowel.py
       - run: python cad/test_domestic_belt_quote_intake.py
       - run: python cad/domestic_belt_quote_intake.py --as-of $(date -u +%F) --report results/cad_domestic_belt_quote_intake.json
       - run: python cad/test_transmission_evidence_ledger.py
       - run: python cad/transmission_evidence_ledger.py --as-of $(date -u +%F) --report results/cad_transmission_evidence_intake.json
       - run: python cad/test_remote_common_envelope.py
-      - run: python cad/remote_common_envelope.py --report results/cad_remote_common_envelope.json --manifest results/cad_remote_common_envelope_manifest.json
       - uses: actions/upload-artifact@v4
         with:
           name: packaging-screen

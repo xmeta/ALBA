@@ -16,7 +16,7 @@ from content_cache import digest_bytes,file_sha256,strict_json
 
 ROOT=Path(__file__).resolve().parents[1]
 GRAPH=Path(__file__).with_name('report_dag.json')
-SCHEMA='alba-report-dag-v1'
+SCHEMA='alba-report-dag-v2'
 
 def path_value(p):
     if type(p) is not str or not p or '\\' in p or '\0' in p:raise ValueError('invalid repository path')
@@ -36,21 +36,49 @@ class ReportDAG:
     def __init__(self,spec):
         if type(spec) is not dict or set(spec)!={'schema','scope','nodes'} or spec['schema']!=SCHEMA or type(spec['scope']) is not str or type(spec['nodes']) is not list or not spec['nodes']:
             raise ValueError('graph schema')
-        self.nodes={};self.outputs={};self.scripts=set()
+        self.nodes={};self.outputs={};self.verified={};self.scripts=set()
+        required={'id','script','output','depends_on','inputs','date_sensitive'}
+        optional={'extra_outputs','verified_inputs','dependency_inputs','always_run_reason'}
         for n in spec['nodes']:
-            if type(n) is not dict or set(n)!={'id','script','output','depends_on','inputs','date_sensitive'}:raise ValueError('node schema')
+            if type(n) is not dict or not required<=set(n) or set(n)-required-optional:raise ValueError('node schema')
             i=n['id']
             if type(i) is not str or not re.fullmatch(r'[a-z][a-z0-9_]*',i) or i in self.nodes:raise ValueError('node identity')
-            script=path_value(n['script']);out=path_value(n['output'])
-            if script!=f'cad/{i}.py' or script in self.scripts or not out.startswith('results/cad_') or not out.endswith('.json') or out in self.outputs:raise ValueError('node path ownership')
-            deps=string_list(n['depends_on']);inputs=string_list(n['inputs'])
-            for p in inputs:path_value(p)
+            script=path_value(n['script'])
+            if script!=f'cad/{i}.py' or script in self.scripts:raise ValueError('node script ownership')
+            outputs=[path_value(n['output']),*map(path_value,string_list(n.get('extra_outputs',[])))]
+            for out in outputs:
+                if not out.startswith('results/cad_') or not out.endswith('.json') or out in self.outputs:
+                    raise ValueError('node output ownership')
+                self.outputs[out]=i
+            deps=string_list(n['depends_on']);inputs=list(map(path_value,string_list(n['inputs'])))
+            verified=list(map(path_value,string_list(n.get('verified_inputs',[]))))
+            reason=n.get('always_run_reason')
+            if 'always_run_reason' in n and (type(reason) is not str or not reason):raise ValueError('always-run reason')
+            if verified and (not set(verified)<=set(inputs) or reason is None):raise ValueError('verified inputs require explicit always-run verification gate')
+            for p in verified:
+                if p in self.verified:raise ValueError('verified input ownership')
+                self.verified[p]=i
             if type(n['date_sensitive']) is not bool:raise ValueError('date sensitivity')
-            self.nodes[i]=dict(n,depends_on=tuple(deps),inputs=tuple(inputs))
-            self.outputs[out]=i;self.scripts.add(script)
+            self.nodes[i]=dict(n,depends_on=tuple(deps),inputs=tuple(inputs),
+                outputs=tuple(outputs),verified_inputs=tuple(verified),always_run_reason=reason)
+            self.scripts.add(script)
+        if set(self.outputs)&set(self.verified) or (set(self.outputs)|set(self.verified))&self.scripts:
+            raise ValueError('generated/verified/script ownership overlap')
+        self.providers={**self.outputs,**self.verified}
         for i,n in self.nodes.items():
-            if any(d not in self.nodes for d in n['depends_on']):raise ValueError('unknown dependency')
-            if any(p in self.outputs for p in n['inputs']):raise ValueError('generated input must be a dependency edge')
+            deps=n['depends_on']
+            if any(d not in self.nodes for d in deps):raise ValueError('unknown dependency')
+            if any(p in self.outputs or (p in self.verified and self.verified[p]!=i) for p in n['inputs']):
+                raise ValueError('provided input must be a dependency edge')
+            if 'dependency_inputs' in n:
+                paths=list(map(path_value,string_list(n['dependency_inputs'])))
+            else:
+                if any(len(self.nodes[d]['outputs'])!=1 or self.nodes[d]['verified_inputs'] for d in deps):
+                    raise ValueError('multi-output dependency requires exact input paths')
+                paths=[self.nodes[d]['output'] for d in deps]
+            if any(p not in self.providers or self.providers[p]==i for p in paths) or {self.providers[p] for p in paths}!=set(deps):
+                raise ValueError('dependency input ownership mismatch')
+            n['dependency_inputs']=tuple(paths)
         self.order=self._sort()
         self.consumers={i:set() for i in self.nodes}
         self.input_consumers={}
@@ -60,7 +88,7 @@ class ReportDAG:
 
     def unresolved_boundaries(self):
         return {p:sorted(consumers) for p,consumers in sorted(self.input_consumers.items())
-                if p.startswith('results/')}
+                if p.startswith('results/') and p not in self.verified}
 
     def _sort(self):
         remaining=set(self.nodes);done=set();order=[]
@@ -92,8 +120,9 @@ class ReportDAG:
         # Mark each consumer affected and propagate through the DAG.
         for i,n in self.nodes.items():
             for p in n['inputs']:
-                if p.startswith('results/'):
+                if p.startswith('results/') and p not in self.verified:
                     reasons[i].add('unresolved_generated_input:'+p)
+            if n['always_run_reason'] is not None:reasons[i].add('always_run:'+n['always_run_reason'])
         # These two intake CLIs resolve artifact paths from input records.
         # Direct CLI paths alone cannot establish their complete closure.
         for i,n in self.nodes.items():
@@ -130,6 +159,8 @@ class ReportDAG:
             report_edges=sum(len(n['depends_on']) for n in self.nodes.values()),
             external_inputs=sorted(self.input_consumers),
             unresolved_generated_inputs=self.unresolved_boundaries(),
+            generated_output_owners=dict(sorted(self.outputs.items())),
+            tracked_verification_gates=dict(sorted(self.verified.items())),
             dependency_closure_proven=False,cache_acceptance_authorized=False)
 
 def git_changes(root,base):

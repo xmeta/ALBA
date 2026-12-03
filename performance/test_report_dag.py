@@ -16,13 +16,12 @@ def spec():return json.loads(GRAPH.read_text())
 class ReportDAGTests(unittest.TestCase):
     def test_cli_edges_and_workflow_order(self):
         g=ReportDAG(spec())
-        self.assertEqual(len(g.nodes),51)
-        self.assertEqual(sum(len(n['depends_on']) for n in g.nodes.values()),163)
-        self.assertEqual(len(g.input_consumers),19)
-        self.assertEqual({p for p in g.input_consumers if p.startswith('results/')},{
-            'results/cad_cross_roller_handoff.json','results/cad_domestic_axial_trade.json',
-            'results/cad_elbow_bearing_reactions.json','results/cad_elbow_distal_loads.json',
-            'results/cad_elbow_web_relocation.json','results/cad_integrated_elbow.json'})
+        self.assertEqual(len(g.nodes),54)
+        self.assertEqual(sum(len(n['depends_on']) for n in g.nodes.values()),201)
+        self.assertEqual(len(g.input_consumers),30)
+        self.assertEqual(len(g.outputs),77)
+        self.assertEqual(len(g.verified),15)
+        self.assertEqual(g.unresolved_boundaries(),{})
         workflow=(ROOT/'.github/workflows/cad-screen.yml').read_text()
         positions={}
         for i,n in g.nodes.items():
@@ -45,11 +44,32 @@ class ReportDAGTests(unittest.TestCase):
                         inputs.add(x.right.value)
                 if isinstance(x,ast.Call) and isinstance(x.func,ast.Attribute) and x.func.attr=='add_argument':
                     date_sensitive|=any(isinstance(a,ast.Constant) and a.value=='--as-of' for a in x.args)
-            declared=set(n['inputs'])|{g.nodes[d]['output'] for d in n['depends_on']}
-            self.assertEqual(inputs,declared,i)
+            declared=set(n['inputs'])|set(n['dependency_inputs'])
+            if i=='verify_evidence':
+                literals={s.targets[0].id:ast.literal_eval(s.value) for s in source.body
+                          if isinstance(s,ast.Assign) and len(s.targets)==1 and isinstance(s.targets[0],ast.Name)
+                          and s.targets[0].id in ('FILES','DERIVED_OUTPUTS')}
+                self.assertEqual(set(n['verified_inputs']),set(literals['FILES']))
+                self.assertEqual(set(n['outputs']),{f'results/{name}{suffix}.json'
+                    for name in literals['DERIVED_OUTPUTS'].values() for suffix in ('','_manifest')})
+                self.assertEqual(declared,set(literals['FILES'])|{'config/nominal.toml'})
+            elif i=='domestic_axial_trade':
+                # Additional implicit reads: bearing regeneration, catalogue baseline,
+                # pinned evidence. The node must remain always-run.
+                self.assertTrue(n['always_run_reason'])
+                self.assertEqual(set(n['dependency_inputs']),{
+                    'results/cad_elbow_bearing_reactions.json','results/cad_elbow_bearing_reactions_manifest.json',
+                    'results/cad_integrated_elbow.json','results/cad_system_trade.json',
+                    'results/cad_lightweight_elbow.json','results/cad_fork_elbow.json','results/cad_moment_elbow.json'})
+            elif i=='cross_roller_handoff':
+                self.assertTrue(n['always_run_reason'])
+                self.assertEqual(declared-inputs,{'results/cad_fore_insert_trade.json','results/cad_system_trade.json',
+                    'results/cad_lightweight_elbow.json','results/cad_fork_elbow.json','results/cad_moment_elbow.json'})
+                self.assertTrue(inputs<=declared)
+            else:self.assertEqual(inputs,declared,i)
             self.assertEqual(date_sensitive,n['date_sensitive'],i)
             lines=[(j,s) for j,s in enumerate(workflow.splitlines()) if s.strip().startswith(' - run: python '+n['script']+' ') or s.strip().startswith('- run: python '+n['script']+' ')]
-            lines=[(j,s) for j,s in lines if '--report '+n['output'] in s]
+            lines=[(j,s) for j,s in lines if ('--publish-derived' in s if i=='verify_evidence' else '--report '+n['output'] in s)]
             self.assertEqual(len(lines),1,i);positions[i]=lines[0][0]
         for i,n in g.nodes.items():
             for d in n['depends_on']:self.assertLess(positions[d],positions[i])
@@ -58,8 +78,8 @@ class ReportDAGTests(unittest.TestCase):
         # have hidden inputs or multi-output/validation behavior.
         import re
         simple=set(re.findall(r'- run: python cad/([a-z0-9_]+)\.py --report results/cad_[a-z0-9_]+\.json',workflow))
-        self.assertEqual(simple-set(g.nodes),{'drive_intake_traces','domestic_belt_screen','domestic_packaging','cross_roller_handoff'})
-        self.assertEqual(set(g.nodes)-simple,{'domestic_belt_quote_intake','transmission_evidence_ledger'})
+        self.assertEqual(simple-set(g.nodes),{'drive_intake_traces','domestic_belt_screen','domestic_packaging'})
+        self.assertEqual(set(g.nodes)-simple,{'domestic_belt_quote_intake','transmission_evidence_ledger','verify_evidence','domestic_axial_trade'})
 
     def test_transitive_and_fail_closed_plans(self):
         g=ReportDAG(spec())
@@ -74,17 +94,17 @@ class ReportDAGTests(unittest.TestCase):
         # inputs, inherit such a dependency, or resolve dynamic artifacts.
         # Independently derive the unresolved closure from raw declarations.
         raw=spec()['nodes']
-        blocked={n['id'] for n in raw if n['date_sensitive'] or any(p.startswith('results/') for p in n['inputs'])}
+        blocked={n['id'] for n in raw if n['date_sensitive'] or n.get('always_run_reason') or any(p.startswith('results/') and p not in n.get('verified_inputs',[]) for p in n['inputs'])}
         while True:
             expanded=blocked|{n['id'] for n in raw if set(n['depends_on'])&blocked}
             if expanded==blocked:break
             blocked=expanded
         self.assertEqual(blocked,set(g.nodes))
         boundaries={name:sorted(n['id'] for n in raw if name in n['inputs'])
-                    for name in {p for n in raw for p in n['inputs'] if p.startswith('results/')}}
+                    for name in {p for n in raw for p in n['inputs'] if p.startswith('results/') and p not in n.get('verified_inputs',[])}}
         self.assertEqual(g.unresolved_boundaries(),boundaries)
         self.assertEqual(affected([])['unresolved_generated_inputs'],boundaries)
-        self.assertEqual(len(boundaries),6)
+        self.assertEqual(len(boundaries),0)
         for paths in ([],['config/nominal.toml'],['bom/spur_support_catalogue.json'],
                       ['results/cad_monolithic_output_reference.json'],
                       ['bom/integrated_procurement_observations.json']):
@@ -94,8 +114,9 @@ class ReportDAGTests(unittest.TestCase):
             self.assertEqual(p['unaffected'],[])
             for n in raw:
                 for name in n['inputs']:
-                    if name.startswith('results/'):
+                    if name.startswith('results/') and name not in n.get('verified_inputs',[]):
                         self.assertIn('unresolved_generated_input:'+name,p['reasons'][n['id']])
+                if n.get('always_run_reason'):self.assertIn('always_run:'+n['always_run_reason'],p['reasons'][n['id']])
         nominal=affected(['config/nominal.toml'])
         self.assertIn('integrated_procurement',nominal['affected'])
         self.assertIn('changed:config/nominal.toml',nominal['reasons']['evidence_mass_tip'])
@@ -126,7 +147,7 @@ class ReportDAGTests(unittest.TestCase):
         def node(i,deps,inputs):
             return dict(id=i,script=f'cad/{i}.py',output=f'results/cad_{i}.json',
                 depends_on=deps,inputs=inputs,date_sensitive=False)
-        fixture=dict(schema='alba-report-dag-v1',scope='test only',
+        fixture=dict(schema='alba-report-dag-v2',scope='test only',
             nodes=[node('a',[],['config/a.json']),node('b',['a'],[]),node('c',[],['config/c.json'])])
         g=ReportDAG(fixture)
         self.assertEqual(g.plan([],DATE,DATE,complete=True)['affected'],[])
@@ -140,6 +161,44 @@ class ReportDAGTests(unittest.TestCase):
         p=ReportDAG(fixture).plan([],DATE,DATE,complete=True)
         self.assertEqual(p['unaffected'],['c'])
         self.assertFalse(p['execution_authorized'])
+
+    def test_multi_output_gate_and_exact_paths(self):
+        def node(i,deps,inputs,**kw):
+            return dict(id=i,script=f'cad/{i}.py',output=f'results/cad_{i}.json',
+                        depends_on=deps,inputs=inputs,date_sensitive=False,**kw)
+        snapshot='results/tracked.json';extra='results/cad_a_manifest.json'
+        fixture=dict(schema='alba-report-dag-v2',scope='test only',nodes=[
+            node('a',[],[snapshot],extra_outputs=[extra],verified_inputs=[snapshot],always_run_reason='unresolved'),
+            node('b',['a'],[],dependency_inputs=[extra,snapshot]),
+            node('c',[],['config/c.json'])])
+        g=ReportDAG(fixture)
+        self.assertEqual(g.outputs[extra],'a')
+        self.assertNotIn(snapshot,g.outputs)
+        self.assertEqual(g.verified[snapshot],'a')
+        self.assertEqual(g.unresolved_boundaries(),{})
+        self.assertEqual(g.plan([],DATE,DATE,complete=True)['affected'],['a','b'])
+        self.assertIn('changed:'+snapshot,g.plan([snapshot],DATE,DATE,complete=True)['reasons']['a'])
+        self.assertIn('changed:'+extra,g.plan([extra],DATE,DATE,complete=True)['reasons']['a'])
+        for bad in ('duplicate','overlap','missing_paths','wrong_path','implicit','no_gate','not_input'):
+            x=copy.deepcopy(fixture);a,b,c=x['nodes']
+            if bad=='duplicate':c['extra_outputs']=[extra]
+            elif bad=='overlap':c['extra_outputs']=[snapshot]
+            elif bad=='missing_paths':del b['dependency_inputs']
+            elif bad=='wrong_path':b['dependency_inputs']=['results/cad_c.json']
+            elif bad=='implicit':c['inputs'].append(snapshot)
+            elif bad=='no_gate':del a['always_run_reason']
+            elif bad=='not_input':a['inputs']=[]
+            with self.subTest(bad=bad),self.assertRaises(ValueError):ReportDAG(x)
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            for p in g.scripts|set(g.outputs)|set(g.input_consumers):
+                f=root/p;f.parent.mkdir(parents=True,exist_ok=True);f.write_text(p)
+            inventory=g.inventory(root)
+            self.assertEqual(inventory['generated_output_owners'],g.outputs)
+            self.assertEqual(inventory['tracked_verification_gates'],g.verified)
+            self.assertIn(snapshot,inventory['files_sha256'])
+            (root/extra).unlink()
+            with self.assertRaises(ValueError):g.inventory(root)
 
     def test_plan_inventory_binding(self):
         with tempfile.TemporaryDirectory() as tmp:

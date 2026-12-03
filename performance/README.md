@@ -539,3 +539,70 @@ publication. Only then qualify actual incremental execution using
 full/cold/warm equivalence. Rust and controlled performance targets
 remain OPEN. Both plan and inventory continue to deny execution/cache
 acceptance authority.
+
+## Phase 1: focused common-envelope shadow reuse experiment
+
+PR #113 accepted and merged ec0b0ae after independent review and both
+CI successes. Per the current #106 priority, narrow the experiment to
+remote_common_envelope.py, not full-graph incremental execution.
+
+The original verification regenerates the common envelope from tracked
+and fresh parent evidence, compares both complete report and manifest,
+and publishes the tracked-parent result. Existing test_remote_common_envelope
+also independently reconstructs its 48 cases, 2592 scenario rows and
+7776 stop projections. All original commands remain mandatory.
+
+The shadow experiment enumerates 24 local source files (20 CAD modules,
+simulation/alba2_model.py, optimization/evidence_contract.py, and the
+two pilot/CAS files) and eight input paths. The five pinned report inputs
+are system_trade, lightweight_elbow, fork_elbow, moment_elbow and
+integrated_elbow. The nominal config, belt catalogue config (conservative),
+and requirements file are also hashed. The transitive local import AST
+check validates the declared module set. In the actual call graph,
+distal, bearing and inertia/drag reports are regenerated in memory;
+their published JSON is NOT the input to this CLI. The final common
+report/manifest are deliberately excluded from the input key.
+The tracked-parent scope is fixed; temporary regenerated-parent runs
+are not reused. Date-sensitive procurement stays outside the pilot.
+
+The key includes all declared source/input bytes, algorithm/output
+version, numerical settings and an environment fingerprint (Python
+executable hash/version, NumPy version/build configuration, installed
+package versions, OS/libc, CPU characteristics, affinity and selected
+thread/loader settings). Checkout SHA is recorded separately, not
+included in the key. This is not a complete fingerprint of native
+libraries, OS or implicit environment inputs. Dynamic dependencies or
+unobserved native reads remain a limitation, not an acceptance proof.
+
+After the unchanged full workflow tests, run:
+```sh
+python performance/test_common_envelope_shadow.py
+python performance/common_envelope_shadow.py --report results/performance/common-envelope-shadow.json
+```
+
+A fresh subprocess runs the unchanged original CLI with the same
+tracked inputs, with a private pycache prefix and no bytecode writes.
+Python audit hooks observe repository open paths and imported module
+files. Unknown observations disable the shadow cache candidate.
+Source/input/environment identity is checked before and after.
+Compare both original CLI output files byte-for-byte against the
+already published full verification outputs, including canonical
+manifest digest, all populations and OPEN/authorization fields.
+The pair is packed into a single CAS payload and stored and restored
+within a temporary directory; cache validation uses the independently
+published fresh bytes, NOT the input key. This is a same-run transport
+trial with an output-independent input key, not yet proof that a prior
+revision can be reused without regeneration. No persistent CI cache
+or production skip is enabled. The measured generation wall includes
+subprocess startup/imports and serialization, and cache-operation wall
+includes fresh-output equality and validation; generation takes place
+before cold storage. Neither measure is a controlled speedup claim.
+The existing verification node's full runtime is separately profiled.
+
+Regression checks transitive local imports and synthetic byte mutations
+of upstream reports, source, numerical/environment settings and
+irrelevant outputs/docs. Actual second revision, negative observed
+dependency tests, independent semantic acceptance without a fresh
+oracle, controlled alternating >=3 trials, full-CI wall/runner-minutes,
+native runtime closure and actual production skip remain pending.
+Do not mark the four common-envelope acceptance boxes complete yet.

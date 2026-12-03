@@ -197,6 +197,7 @@ jobs:
       - run: python cad/test_monolithic_output_reference.py
       - run: python cad/hybrid_split_dowel.py --report results/cad_hybrid_split_dowel.json --verify-stop-reuse --stop-profile results/performance/hybrid_split_dowel-stop.json
       - run: python cad/test_hybrid_split_dowel.py
+      - run: python performance/test_stop_profiles.py
       - run: python cad/test_domestic_belt_quote_intake.py
       - run: python cad/domestic_belt_quote_intake.py --as-of $(date -u +%F) --report results/cad_domestic_belt_quote_intake.json
       - run: python cad/test_transmission_evidence_ledger.py

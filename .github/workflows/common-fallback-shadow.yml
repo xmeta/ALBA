@@ -3,6 +3,7 @@ on:
   pull_request:
     paths:
       - 'performance/common_fallback_shadow.py'
+      - 'performance/test_common_fallback_shadow.py'
       - 'performance/common_revision*'
       - 'performance/common_envelope_shadow.py'
       - 'performance/content_cache.py'
@@ -29,6 +30,7 @@ jobs:
           python-version: '3.11'
       - run: python -m pip install -r historical/simulation/requirements.txt
       - run: python harness/performance/test_common_revision_shadow.py
+      - run: python harness/performance/test_common_fallback_shadow.py
       - run: python harness/performance/common_fallback_shadow.py --root historical --report evidence/common-fallback-shadow.json
       - uses: actions/upload-artifact@v4
         if: always()

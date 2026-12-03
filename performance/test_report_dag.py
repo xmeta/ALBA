@@ -50,14 +50,18 @@ class ReportDAGTests(unittest.TestCase):
             self.assertEqual(set(p['affected'])|set(p['unaffected']),set(g.nodes))
             self.assertFalse(set(p['affected'])&set(p['unaffected']))
             return p
-        self.assertEqual(affected([])['affected'],[])
+        dynamic={'domestic_belt_quote_intake','transmission_evidence_ledger'}
+        self.assertEqual(set(affected([])['affected']),dynamic)
         self.assertEqual(set(affected(['bom/spur_support_catalogue.json'])['affected']),
-            {'spur_support_evidence','supported_spur_allocation','monolithic_output_reference','hybrid_split_dowel'})
+            {'spur_support_evidence','supported_spur_allocation','monolithic_output_reference','hybrid_split_dowel'}|dynamic)
         self.assertEqual(set(affected(['results/cad_monolithic_output_reference.json'])['affected']),
-            {'monolithic_output_reference','hybrid_split_dowel'})
-        self.assertEqual(affected(['bom/integrated_procurement_observations.json'])['affected'],['integrated_procurement'])
+            {'monolithic_output_reference','hybrid_split_dowel'}|dynamic)
+        self.assertEqual(set(affected(['bom/integrated_procurement_observations.json'])['affected']),{'integrated_procurement'}|dynamic)
         self.assertEqual(set(affected([],previous='2026-12-02')['affected']),{'domestic_belt_quote_intake','transmission_evidence_ledger'})
-        self.assertEqual(set(affected([],previous=None)['affected']),{'domestic_belt_quote_intake','transmission_evidence_ledger'})
+        self.assertEqual(set(affected([],previous=None)['affected']),dynamic)
+        for i in dynamic:
+            self.assertIn('utc_date_changed_or_unknown',affected([],previous=None)['reasons'][i])
+            self.assertNotIn('utc_date_changed_or_unknown',affected([])['reasons'][i])
         for paths in (['cad/hybrid_split_dowel.py'],['new_file.py'],['.github/workflows/cad-screen.yml'],['performance/report_dag.json']):
             p=affected(paths);self.assertTrue(p['full_fallback']);self.assertEqual(set(p['affected']),set(g.nodes))
             self.assertEqual(p['unknown_paths'],paths)

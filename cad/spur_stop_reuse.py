@@ -1,0 +1,104 @@
+"""Exact in-process spur stop reuse; the scalar stop() remains the oracle.
+
+Only physical inputs are grouped. Every original row and identity is
+reconstructed in its original order; no rounding or candidate filtering.
+No persistent cache. A new engine is instantiated per report.
+"""
+import math
+import struct
+from dataclasses import dataclass
+from direct_drive_reference import coefficients
+from spur_elbow_reference import ETA,stop
+
+VERSION='alba-spur-stop-equivalence-v1'
+
+def number_key(x):
+    # Preserve type and IEEE sign of zero. Do not coerce integers to float.
+    if type(x) is float and math.isfinite(x):return ('f',struct.pack('>d',x))
+    if type(x) is int:return ('i',x)
+    raise ValueError('nonfinite or nonnumeric stop input')
+
+def numeric_key(values):
+    return tuple(number_key(v) for v in values)
+
+@dataclass(frozen=True)
+class StopPlan:
+    # Identity labels are deliberately separate from physics; restore all
+    # four fields for each occurrence even when numerical inputs coincide.
+    groups:tuple
+    group_key:tuple
+    occurrences:tuple
+
+    @classmethod
+    def build(cls,motion):
+        groups=[];keys=[];indices={};occurrences=[]
+        for b in motion:
+            if b['kind']!='stop' or len(b['V'])!=2 or len(b['a'])!=2:raise ValueError('stop box scope')
+            physical=(b['payload_kg'],*b['V'],*b['a'])
+            key=numeric_key(physical)
+            if key not in indices:
+                indices[key]=len(groups);groups.append(physical);keys.append(key)
+            # Immutable snapshots; original canonical boxes use lists for
+            # pose/ray; preserve those types in the emitted JSON.
+            if type(b['pose']) is not list or type(b['ray']) is not list:raise ValueError('stop identity scope')
+            numeric_key((b['setting_kg'],*b['pose'],*b['ray']))
+            occurrences.append((indices[key],b['payload_kg'],b['setting_kg'],tuple(b['pose']),tuple(b['ray'])))
+        if not occurrences:raise ValueError('empty stop plan')
+        return cls(tuple(groups),tuple(keys),tuple(occurrences))
+
+class StopReuse:
+    def __init__(self,enabled=True):
+        self.enabled=enabled
+        self.fore={}
+        self.calls=0
+        self.logical_rows=0
+        self.physical_rows=0
+        self.fore_hits=0
+        self.fore_misses=0
+        self.fore_kernel_evaluations=0
+
+    def evaluate(self,m,plan,N,J):
+        self.calls+=1
+        self.logical_rows+=len(plan.occurrences)
+        if not self.enabled:
+            rows=[]
+            for index,p,setting,pose,ray in plan.occurrences:
+                _,v0,v1,a0,a1=plan.groups[index]
+                rows.append(stop(m,dict(payload_kg=p,setting_kg=setting,pose=list(pose),ray=list(ray),V=[v0,v1],a=[a0,a1]),N,J))
+            self.physical_rows+=len(rows)
+            self.fore_kernel_evaluations+=len(rows)
+            return rows
+        # q2 depends only on these arm fields and ordered physical inputs.
+        # q1 and rotor correction still depend on each candidate.
+        u=m.arm
+        key=(VERSION,numeric_key((u.L1,u.L2,u.tool_mass,u.m2,u.c2,u.I2)),plan.group_key)
+        numeric_key((u.m1,u.c1,u.I1,N,J,ETA))
+        coef={p:coefficients(m,p) for p in {x[0] for x in plan.groups}}
+        if key in self.fore:
+            q2s=self.fore[key];self.fore_hits+=1
+        else:
+            values=[]
+            for p,v0,v1,a0,a1 in plan.groups:
+                _,B,H,_,G2=coef[p]
+                values.append(B*a1+H*math.hypot(a0,v0**2)+G2)
+            q2s=tuple(values);self.fore[key]=q2s
+            self.fore_misses+=1;self.fore_kernel_evaluations+=len(values)
+        physical=[]
+        for (p,v0,v1,a0,a1),q2 in zip(plan.groups,q2s):
+            A,_,H,G1,_=coef[p]
+            q1=A*a0+H*math.hypot(a1,v1**2)+G1
+            physical.append((q1+q2+N*J*(a0+a1),(q2+1)/(N*ETA)+J*((1+N)*a0+N*a1),N*(v0+v1),q2+1))
+        self.physical_rows+=len(physical)
+        rows=[]
+        for index,p,setting,pose,ray in plan.occurrences:
+            q,motor,speed,t=physical[index]
+            rows.append(dict(payload_kg=p,setting_kg=setting,pose=list(pose),ray=list(ray),
+                shoulder_output_triangle_Nm=q,motor_shaft_triangle_Nm=motor,
+                motor_relative_speed_triangle_rad_s=speed,transmitted_output_torque_triangle_Nm=t))
+        return rows
+
+    def statistics(self):
+        return dict(version=VERSION,enabled=self.enabled,candidate_calls=self.calls,
+            logical_stop_rows=self.logical_rows,physical_stop_evaluations=self.physical_rows,
+            fore_cache_hits=self.fore_hits,fore_cache_misses=self.fore_misses,
+            fore_kernel_evaluations=self.fore_kernel_evaluations,fore_cache_entries=len(self.fore))

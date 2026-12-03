@@ -6,6 +6,11 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+# Superseded PR revisions need not consume another full verification budget.
+# Main/dispatch runs retain unique groups and are never cancelled by this policy.
+concurrency:
+  group: packaging-screen-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   screen:
     runs-on: ubuntu-latest

@@ -73,19 +73,22 @@ class StopReuse:
         u=m.arm
         key=(VERSION,numeric_key((u.L1,u.L2,u.tool_mass,u.m2,u.c2,u.I2)),plan.group_key)
         numeric_key((u.m1,u.c1,u.I1,N,J,ETA))
-        coef={p:coefficients(m,p) for p in {x[0] for x in plan.groups}}
+        coef={}
+        for p,*_ in plan.groups:
+            pk=number_key(p)
+            if pk not in coef:coef[pk]=coefficients(m,p)
         if key in self.fore:
             q2s=self.fore[key];self.fore_hits+=1
         else:
             values=[]
             for p,v0,v1,a0,a1 in plan.groups:
-                _,B,H,_,G2=coef[p]
+                _,B,H,_,G2=coef[number_key(p)]
                 values.append(B*a1+H*math.hypot(a0,v0**2)+G2)
             q2s=tuple(values);self.fore[key]=q2s
             self.fore_misses+=1;self.fore_kernel_evaluations+=len(values)
         physical=[]
         for (p,v0,v1,a0,a1),q2 in zip(plan.groups,q2s):
-            A,_,H,G1,_=coef[p]
+            A,_,H,G1,_=coef[number_key(p)]
             q1=A*a0+H*math.hypot(a1,v1**2)+G1
             physical.append((q1+q2+N*J*(a0+a1),(q2+1)/(N*ETA)+J*((1+N)*a0+N*a1),N*(v0+v1),q2+1))
         self.physical_rows+=len(physical)

@@ -30,10 +30,11 @@ class StopPlan:
     groups:tuple
     group_key:tuple
     occurrences:tuple
+    scalar_inputs:tuple
 
     @classmethod
     def build(cls,motion):
-        groups=[];keys=[];indices={};occurrences=[]
+        groups=[];keys=[];indices={};occurrences=[];scalar_inputs=[]
         for b in motion:
             if b['kind']!='stop' or len(b['V'])!=2 or len(b['a'])!=2:raise ValueError('stop box scope')
             physical=(b['payload_kg'],*b['V'],*b['a'])
@@ -44,9 +45,11 @@ class StopPlan:
             # pose/ray; preserve those types in the emitted JSON.
             if type(b['pose']) is not list or type(b['ray']) is not list:raise ValueError('stop identity scope')
             numeric_key((b['setting_kg'],*b['pose'],*b['ray']))
-            occurrences.append((indices[key],b['payload_kg'],b['setting_kg'],tuple(b['pose']),tuple(b['ray'])))
+            labels=(b['payload_kg'],b['setting_kg'],tuple(b['pose']),tuple(b['ray']))
+            occurrences.append((indices[key],*labels))
+            scalar_inputs.append((*labels,tuple(b['V']),tuple(b['a'])))
         if not occurrences:raise ValueError('empty stop plan')
-        return cls(tuple(groups),tuple(keys),tuple(occurrences))
+        return cls(tuple(groups),tuple(keys),tuple(occurrences),tuple(scalar_inputs))
 
 class StopReuse:
     def __init__(self,enabled=True,verify=False):
@@ -67,9 +70,10 @@ class StopReuse:
     @staticmethod
     def scalar(m,plan,N,J):
         rows=[]
-        for index,p,setting,pose,ray in plan.occurrences:
-            _,v0,v1,a0,a1=plan.groups[index]
-            rows.append(stop(m,dict(payload_kg=p,setting_kg=setting,pose=list(pose),ray=list(ray),V=[v0,v1],a=[a0,a1]),N,J))
+        # Original ungrouped boxes, independently retained. The oracle
+        # does not read the deduplicated group index or cached physics.
+        for p,setting,pose,ray,V,a in plan.scalar_inputs:
+            rows.append(stop(m,dict(payload_kg=p,setting_kg=setting,pose=list(pose),ray=list(ray),V=list(V),a=list(a)),N,J))
         return rows
 
     def evaluate(self,m,plan,N,J):

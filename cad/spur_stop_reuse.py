@@ -4,7 +4,9 @@ Only physical inputs are grouped. Every original row and identity is
 reconstructed in its original order; no rounding or candidate filtering.
 No persistent cache. A new engine is instantiated per report.
 """
+import json
 import math
+import time
 import struct
 from dataclasses import dataclass
 from direct_drive_reference import coefficients
@@ -47,8 +49,13 @@ class StopPlan:
         return cls(tuple(groups),tuple(keys),tuple(occurrences))
 
 class StopReuse:
-    def __init__(self,enabled=True):
+    def __init__(self,enabled=True,verify=False):
+        if verify and not enabled:raise ValueError('audit requires reuse')
         self.enabled=enabled
+        self.verify=verify
+        self.optimized_seconds=0.
+        self.oracle_seconds=0.
+        self.audit_rows=0
         self.fore={}
         self.calls=0
         self.logical_rows=0
@@ -57,14 +64,21 @@ class StopReuse:
         self.fore_misses=0
         self.fore_kernel_evaluations=0
 
+    @staticmethod
+    def scalar(m,plan,N,J):
+        rows=[]
+        for index,p,setting,pose,ray in plan.occurrences:
+            _,v0,v1,a0,a1=plan.groups[index]
+            rows.append(stop(m,dict(payload_kg=p,setting_kg=setting,pose=list(pose),ray=list(ray),V=[v0,v1],a=[a0,a1]),N,J))
+        return rows
+
     def evaluate(self,m,plan,N,J):
+        start=time.perf_counter()
         self.calls+=1
         self.logical_rows+=len(plan.occurrences)
         if not self.enabled:
-            rows=[]
-            for index,p,setting,pose,ray in plan.occurrences:
-                _,v0,v1,a0,a1=plan.groups[index]
-                rows.append(stop(m,dict(payload_kg=p,setting_kg=setting,pose=list(pose),ray=list(ray),V=[v0,v1],a=[a0,a1]),N,J))
+            rows=self.scalar(m,plan,N,J)
+            self.oracle_seconds+=time.perf_counter()-start
             self.physical_rows+=len(rows)
             self.fore_kernel_evaluations+=len(rows)
             return rows
@@ -98,10 +112,21 @@ class StopReuse:
             rows.append(dict(payload_kg=p,setting_kg=setting,pose=list(pose),ray=list(ray),
                 shoulder_output_triangle_Nm=q,motor_shaft_triangle_Nm=motor,
                 motor_relative_speed_triangle_rad_s=speed,transmitted_output_torque_triangle_Nm=t))
+        self.optimized_seconds+=time.perf_counter()-start
+        if self.verify:
+            begin=time.perf_counter()
+            expected=self.scalar(m,plan,N,J)
+            self.oracle_seconds+=time.perf_counter()-begin
+            self.audit_rows+=len(expected)
+            # Byte comparison preserves JSON numeric type, signed zero,
+            # ordering and first-tie witness identity. No tolerance.
+            if json.dumps(rows,separators=(',',':'),allow_nan=False)!=json.dumps(expected,separators=(',',':'),allow_nan=False):
+                raise ValueError('exact stop reuse differs from scalar oracle')
         return rows
 
     def statistics(self):
-        return dict(version=VERSION,enabled=self.enabled,candidate_calls=self.calls,
+        return dict(version=VERSION,enabled=self.enabled,verified=self.verify,candidate_calls=self.calls,
+            optimized_kernel_seconds=self.optimized_seconds,scalar_kernel_seconds=self.oracle_seconds,audited_rows=self.audit_rows,
             logical_stop_rows=self.logical_rows,physical_stop_evaluations=self.physical_rows,
             fore_cache_hits=self.fore_hits,fore_cache_misses=self.fore_misses,
             fore_kernel_evaluations=self.fore_kernel_evaluations,fore_cache_entries=len(self.fore))

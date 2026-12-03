@@ -14,7 +14,7 @@
       "catalogue_permissible_braking_work_J": 800,
       "listing_url": "https://www.monotaro.com/p/3343/1686/",
       "listing_tax_included_JPY": 21978,
-      "listing_evidence_scope": "Search-indexed public retail price; not confirmed current stock, lead time or quotation.",
+      "listing_evidence_scope": "Exact SKU retailer page, indexed copy inspected 2026-12-04 JST; not live stock, lead time or quotation.",
       "one_brake_per_robot_listing_arithmetic_JPY": {
         "1": 21978,
         "10": 219780,
@@ -23,7 +23,8 @@
       "actual_quote_JPY": null,
       "actual_installation": null,
       "actual_capacity": null,
-      "procurement_authorized": false
+      "procurement_authorized": false,
+      "listing_index_crawl_age_days_at_recheck": 5
     },
     {
       "catalogue_model": "BXR-12-10-030",
@@ -34,17 +35,20 @@
       "coil_power_W": 23.7,
       "catalogue_permissible_braking_work_J": 1500,
       "listing_url": "https://www.monotaro.com/p/3343/1704/",
-      "listing_tax_included_JPY": 35178,
-      "listing_evidence_scope": "Search-indexed public retail price; not confirmed current stock, lead time or quotation.",
+      "listing_tax_included_JPY": 38478,
+      "listing_evidence_scope": "Exact SKU retailer page, indexed copy inspected 2026-12-04 JST; not live stock, lead time or quotation.",
       "one_brake_per_robot_listing_arithmetic_JPY": {
-        "1": 35178,
-        "10": 351780,
-        "100": 3517800
+        "1": 38478,
+        "10": 384780,
+        "100": 3847800
       },
       "actual_quote_JPY": null,
       "actual_installation": null,
       "actual_capacity": null,
-      "procurement_authorized": false
+      "procurement_authorized": false,
+      "superseded_unverified_search_index_price_JPY": 35178,
+      "superseded_price_scope": "Previous record at d6db3b13287bfedc5b7d29e5a4cfa0118efe6cf3; original observation not reproducible. Not verified historical price or evidence of price change.",
+      "listing_index_crawl_age_days_at_recheck": 3
     },
     {
       "catalogue_model": "BXR-14-10-038",
@@ -55,17 +59,20 @@
       "coil_power_W": 31,
       "catalogue_permissible_braking_work_J": 1800,
       "listing_url": "https://www.monotaro.com/p/3343/1713/",
-      "listing_tax_included_JPY": 47278,
-      "listing_evidence_scope": "Search-indexed public retail price; not confirmed current stock, lead time or quotation.",
+      "listing_tax_included_JPY": 52778,
+      "listing_evidence_scope": "Exact SKU retailer page, indexed copy inspected 2026-12-04 JST; not live stock, lead time or quotation.",
       "one_brake_per_robot_listing_arithmetic_JPY": {
-        "1": 47278,
-        "10": 472780,
-        "100": 4727800
+        "1": 52778,
+        "10": 527780,
+        "100": 5277800
       },
       "actual_quote_JPY": null,
       "actual_installation": null,
       "actual_capacity": null,
-      "procurement_authorized": false
+      "procurement_authorized": false,
+      "superseded_unverified_search_index_price_JPY": 47278,
+      "superseded_price_scope": "Previous record at d6db3b13287bfedc5b7d29e5a4cfa0118efe6cf3; original observation not reproducible. Not verified historical price or evidence of price change.",
+      "listing_index_crawl_age_days_at_recheck": 0
     }
   ],
   "required_evidence": [
@@ -76,5 +83,7 @@
   ],
   "actual_complete_BOM": null,
   "actual_complete_cost_JPY": null,
-  "release_authority": false
+  "release_authority": false,
+  "price_recheck_date_JST": "2026-12-04",
+  "price_recheck_scope": "Independent review P2: verify exact SKU listings and arithmetic; superseded unreproduced prices excluded from current arithmetic. No procurement or ranking authority."
 }

@@ -24,6 +24,7 @@ from spur_elbow_reference import normal, stop
 from webbed_spur_reference import mesh_reference
 from four_architecture_front import evaluate
 from robust_pareto import rank, ISSUE_GROUPS
+from assembly_refinement import ilm_partition, ilm_electrical
 
 TARGET=5000.
 RADII=(35.01408748021698,50.,62.5,75.,90.)
@@ -159,7 +160,7 @@ def catalogue_alternatives(seed,sources,motors):
             out.append(dict(id=c['id'],source_identity=c['source_identity'],source_case_digest=digest(c),
                             motor=o,modeled_moving_mass_kg=m['moving_allocation_kg'],modeled_link_mass_com_inertia=[c['upper_mass_com_I'],c['fore_mass_com_I']],
                             scalar_utilization=u,scalar_reference_met=max(u)<=1,
-                            mesh_reference=c['mesh_reference'],geometry=c['geometry'],
+                            mesh_reference=c['mesh_reference'],geometry=c['geometry'],mass_ledger=c['mass_ledger'],
                             actual_support_capacity=None,actual_thermal_capacity=None,actual_feasibility='unknown'))
         return out
     if seed['architecture']=='direct':
@@ -203,6 +204,7 @@ def direct_large_motor(seed,sources,motor):
         # illustrative small-signal extrapolation, not a high-current rating.
         Irms=m['matched_output_rms_Nm'][1]/.640
         P=.75*.254*Irms**2
+        partition=ilm_partition(motor,fraction)
         results.append(dict(id=seed['candidate_id']+'|ilm115x50:rotor_fraction='+str(fraction),
                             rotor_fraction_assumption=fraction,modeled_moving_mass_kg=u[0]+f[0],
                             modeled_link_mass_com_inertia=[u,f],modeled_metrics=m,
@@ -211,6 +213,7 @@ def direct_large_motor(seed,sources,motor):
                             matched_cycle_current_amplitude_rms_reference_A=Irms,
                             copper_loss_20C_reference_W=P,
                             thermal_resistance_limit_K_W_for_assumed_40K_rise_copper_only=40/P,
+                            rotor_partition_check=partition,electrical_sensitivity=ilm_electrical(m,partition),
                             actual_winding_temperature_C=None,actual_feasibility='unknown'))
     return dict(motor=motor,reference_url=motor['url'],datasheet_page=1,
                 terminal_resistance_ohm_20C=.254,torque_constant_Nm_A_20C=.640,

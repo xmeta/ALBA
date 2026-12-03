@@ -271,7 +271,8 @@ def compare(packages, improvements=None):
         require(c['common_modeled_metrics'] is not None and c['common_comparison_detail'] is not None
                 and c['mass_ledger'] is not None,'ILM common evidence')
         model={k:c[k] for k in ('modeled_metrics','scalar_reference','linear_current_amplitude_reference_A',
-                                'copper_loss_20C_reference_W','thermal_resistance_limit_K_W_for_assumed_40K_rise_copper_only')}
+                                'copper_loss_20C_reference_W','thermal_resistance_limit_K_W_for_assumed_40K_rise_copper_only',
+                                'rotor_partition_check','electrical_sensitivity')}
         scenarios.append(_scenario('rotor_fraction='+str(c['rotor_fraction_assumption']),c,'direct',
                       c['modeled_moving_mass_kg'],c['modeled_link_mass_com_inertia'],model))
     add(_row(cid,'direct','ilm_direct',parent,ilm,scenarios,

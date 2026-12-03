@@ -19,6 +19,9 @@ from assembly_retention import assess_retention
 from assembly_drive_improvements import assess_drives
 from assembly_improved_geometry import generate as improved_geometry
 from assembly_improved_comparison import compare as improved_comparison
+from assembly_cable_routing import generate as cable_routing
+from assembly_detail_evidence import detail_evidence
+from assembly_refinement import issues, modeled_front
 from assembly_assessment import assess
 from integrated_design_intake import COUNTS, OBJECTIVES, VERSION
 from transmission_evidence_ledger import read_json, ROOT
@@ -204,10 +207,13 @@ def generate(intake, market, directory, source_data=None, procurement_observatio
                              cad_files={k: dict(path=f'{a}/{v.name}', sha256=hashlib.sha256(v.read_bytes()).hexdigest())
                                         for k, v in paths.items()})
         if source_data is not None:
+            src=_source_case(source_data,a,c['source_identity'])
+            package['mass_ledger']=src.get('updated_mass_ledger',src.get('mass_ledger'))
             package['manufacturing_readiness']=readiness(package,procurement_observations,source_data)
             package['sampled_clearance']=sweep(geometry)
             package['nominal_interfaces']=nominal_interfaces(geometry)
             package['narrow_phase']=diagnose(package)
+            package['interference_resolution']=issues(package)
             package['independent_retention']=assess_retention(package)
             folded=pose_assembly(geometry,30.,-150.)
             folded_paths=write_cad(folded,directory/a/'folded')
@@ -227,7 +233,7 @@ def generate(intake, market, directory, source_data=None, procurement_observatio
             row=improved_ledger['ledger'].get(v['candidate_id'])
             if row is None or row['source_digest']!=v['geometry']['variant_source_sha256']:
                 raise ValueError('improved CAD candidate absent from comparison ledger')
-    return dict(study_version='alba-assembly-packages-v1', intake_sha256=digest(intake),
+    report=dict(study_version='alba-assembly-packages-v1', intake_sha256=digest(intake),
                 market_sha256=digest(market),
                 source_geometry_sha256=None if source_data is None else {k:digest(source_data[k]) for k in ('integrated','belt','cable','direct','catalogue','spur','shoulder')},
                 procurement_observations_sha256=None if procurement_observations is None else digest(procurement_observations),
@@ -242,6 +248,11 @@ def generate(intake, market, directory, source_data=None, procurement_observatio
                 limitations=['Four research seeds, not design or manufacture approval.',
                              'CAD files are provisional 3D stock/envelopes at extended and folded poses; sampled envelope diagnostics are not continuous collision proof or assembled mass evidence.',
                              'No candidate is removed from future full-cost comparison.'])
+    if improvements is not None:
+        report['cable_routing']=cable_routing(packages,improvements,directory/'routing')
+        report['detail_evidence']=detail_evidence(report,directory)
+        report['combined_finite_mechanical_comparison']=modeled_front(intake,improved_ledger)
+    return report
 
 
 if __name__ == '__main__':

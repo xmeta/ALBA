@@ -204,6 +204,9 @@ jobs:
       - run: python cad/test_assembly_drive_improvements.py
       - run: python cad/test_assembly_improved_geometry.py
       - run: python cad/test_assembly_improved_comparison.py
+      - run: python cad/test_assembly_cable_routing.py
+      - run: python cad/test_assembly_detail_evidence.py
+      - run: python cad/test_assembly_refinement.py
       - run: python cad/spur_supported_packaging.py --report results/cad_spur_supported_packaging.json
       - run: python cad/test_spur_supported_packaging.py
       - run: python cad/positive_offset_spur.py --report results/cad_positive_offset_spur.json

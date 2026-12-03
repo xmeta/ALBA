@@ -27,7 +27,7 @@ class HistoricalBaselineTests(unittest.TestCase):
             start=independent_seconds(r['log_start']);end=independent_seconds(r['log_end'])
             self.assertEqual(r['log_span_seconds'],end-start)
             self.assertGreater(end,start)
-            self.assertIn(f"| {r['head'][:7]} | {r['run']} | {r['status']} | {r['log_span_seconds']:.3f} s | {count} |",readme)
+            self.assertIn(f"| {r['head'][:8]} | {r['run']} | {r['status']} | {r['log_span_seconds']:.3f} s | {count} |",readme)
             times=[independent_seconds(s['started_at']) for s in r['steps']]
             self.assertTrue(all(start<=v<=end for v in times))
             self.assertEqual(times,sorted(times))

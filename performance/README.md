@@ -377,7 +377,15 @@ missing/incomplete Git history or dirty worktree falls back to all
 nodes. No claimed source closure. Git committed delta uses full base
 SHA and --no-renames so both paths of renames are represented.
 The checkout depth is two for shadow planning; unavailable bases
-remain a safe full fallback. Both date-sensitive intake nodes are
+remain a safe full fallback. All consumers of unresolved external generated reports (any external
+results/ input) are always affected, and this reason propagates to
+downstream nodes. A known input change is not enough to prove the
+boundary's generator unaffected. In particular nominal.toml changes
+must affect integrated_procurement through its external evidence_mass_tip
+and direct_drive_reference inputs. The current partial graph therefore
+marks all twelve nodes affected even with an empty complete change set.
+Selective impact in a closed synthetic fixture remains regression-tested;
+no claim of complete real dependency closure. Both date-sensitive intake nodes are
 always affected until their dynamically referenced artifacts are
 enumerated; changed or unknown UTC date also explicitly invalidates
 them. Current date in a plan is a planning reference, not proof of
@@ -390,18 +398,25 @@ python performance/report_dag.py --base "$(git rev-parse HEAD^)" --report result
 python performance/report_dag.py --changed bom/spur_support_catalogue.json --complete-change-set --as-of 2026-12-03 --previous-date 2026-12-03 --report /tmp/alba-impact-example.json
 ```
 Manual --complete-change-set is an assertion by the caller, not
-proof that all changes were captured. The example affects the
-support evidence, supported dynamics, monolithic and hybrid nodes,
-plus the two always-affected intake nodes. An unknown path marks
-all twelve nodes. After full analysis:
+proof that all changes were captured. The example records the direct support-catalogue change and downstream
+propagation, but all twelve nodes remain affected because the external
+boundaries/dynamic intake dependencies are unresolved. Unknown paths
+also force full fallback. After full analysis:
 ```sh
-python performance/report_dag.py --inventory --report results/performance/dag-inventory.json
+python performance/report_dag.py --base "$(git rev-parse HEAD^)" --inventory --prior-plan results/performance/dag-plan.json --report results/performance/dag-inventory.json
 ```
 The inventory hashes each declared script, external input and
 generated report from disk; it is a record of observed bytes, not a
 freshness/authentication proof or a complete cache key. Missing
-or escaping paths fail inventory. CI publishes plan before report
-generation and inventory after full tests. Both are shadow evidence:
+or escaping paths fail inventory. The start plan records the exact graph byte SHA-256, actual checkout HEAD,
+requested base SHA (not necessarily available), GitHub run ID/attempt/job
+and PR head if present. The ending inventory checks this context against
+the saved plan and records its exact SHA-256. Mismatched graph, commit,
+base or execution metadata reject the binding. Inventory's UTC timestamp
+is observational, not a report as-of date. Standalone --inventory without
+--prior-plan is unbound and must not be confused with paired CI evidence.
+This provides correlation, not cryptographic provenance or freshness.
+CI publishes plan before report generation and bound inventory after full tests. Both are shadow evidence:
 execution_authorized=false and full_workflow_required=true.
 No test or calculation is skipped based on an unaffected label.
 

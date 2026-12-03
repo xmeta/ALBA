@@ -1,6 +1,6 @@
 {
-  "schema": "alba-report-dag-v1",
-  "scope": "planning-only; explicit single-output CLI subgraph; unresolved external generated reports, non-declared workflow stages and unknown dependencies require full workflow",
+  "schema": "alba-report-dag-v2",
+  "scope": "shadow planning; verified multi-output evidence gate and explicit single-output consumers; unresolved closure forces reevaluation; no execution authority",
   "nodes": [
     {
       "id": "bearing_architecture_handoff",
@@ -9,10 +9,10 @@
       "depends_on": [
         "common_bearing_tension",
         "lightweight_subset",
-        "fore_insert_trade"
+        "fore_insert_trade",
+        "cross_roller_handoff"
       ],
       "inputs": [
-        "results/cad_cross_roller_handoff.json",
         "config/nominal.toml",
         "bom/price_observations.json",
         "bom/focus_procurement_observations.json",
@@ -26,10 +26,10 @@
       "output": "results/cad_bracketed_shoulder.json",
       "depends_on": [
         "coaxial_shoulder_screen",
-        "shoulder_root_lightweight"
+        "shoulder_root_lightweight",
+        "domestic_axial_trade"
       ],
       "inputs": [
-        "results/cad_domestic_axial_trade.json",
         "config/nominal.toml",
         "bom/shoulder_bearing_leads.json"
       ],
@@ -40,10 +40,10 @@
       "script": "cad/coaxial_shoulder_screen.py",
       "output": "results/cad_coaxial_shoulder_screen.json",
       "depends_on": [
-        "shoulder_root_lightweight"
+        "shoulder_root_lightweight",
+        "domestic_axial_trade"
       ],
       "inputs": [
-        "results/cad_domestic_axial_trade.json",
         "config/nominal.toml",
         "bom/shoulder_bearing_leads.json"
       ],
@@ -54,10 +54,10 @@
       "script": "cad/common_bearing_tension.py",
       "output": "results/cad_common_bearing_tension.json",
       "depends_on": [
-        "lightweight_subset"
+        "lightweight_subset",
+        "cross_roller_handoff"
       ],
       "inputs": [
-        "results/cad_cross_roller_handoff.json",
         "config/nominal.toml",
         "bom/price_observations.json",
         "bom/focus_procurement_observations.json"
@@ -72,10 +72,10 @@
         "nested_shoulder",
         "bracketed_shoulder",
         "coaxial_shoulder_screen",
-        "shoulder_root_lightweight"
+        "shoulder_root_lightweight",
+        "domestic_axial_trade"
       ],
       "inputs": [
-        "results/cad_domestic_axial_trade.json",
         "config/nominal.toml",
         "bom/shoulder_bearing_leads.json",
         "bom/nested_bearing_leads.json"
@@ -88,15 +88,44 @@
       "output": "results/cad_coupled_support_lanes.json",
       "depends_on": [
         "shoulder_support_relief",
-        "shoulder_root_lightweight"
+        "shoulder_root_lightweight",
+        "domestic_axial_trade"
       ],
       "inputs": [
-        "results/cad_domestic_axial_trade.json",
         "config/nominal.toml",
         "bom/shoulder_bearing_leads.json",
         "bom/nested_bearing_leads.json"
       ],
       "date_sensitive": false
+    },
+    {
+      "id": "cross_roller_handoff",
+      "script": "cad/cross_roller_handoff.py",
+      "output": "results/cad_cross_roller_handoff.json",
+      "depends_on": [
+        "lightweight_subset",
+        "domestic_axial_trade",
+        "fore_insert_trade",
+        "verify_evidence"
+      ],
+      "inputs": [
+        "config/nominal.toml",
+        "bom/belt_mass_reference.json",
+        "config/domestic_belt_candidates.json",
+        "bom/price_observations.json",
+        "bom/focus_procurement_observations.json"
+      ],
+      "date_sensitive": false,
+      "always_run_reason": "directory_evidence_loader_closure_unresolved",
+      "dependency_inputs": [
+        "results/cad_lightweight_subset.json",
+        "results/cad_domestic_axial_trade.json",
+        "results/cad_fore_insert_trade.json",
+        "results/cad_system_trade.json",
+        "results/cad_lightweight_elbow.json",
+        "results/cad_fork_elbow.json",
+        "results/cad_moment_elbow.json"
+      ]
     },
     {
       "id": "direct_drive_reference",
@@ -128,6 +157,31 @@
       "date_sensitive": false
     },
     {
+      "id": "domestic_axial_trade",
+      "script": "cad/domestic_axial_trade.py",
+      "output": "results/cad_domestic_axial_trade.json",
+      "depends_on": [
+        "verify_evidence"
+      ],
+      "inputs": [
+        "config/nominal.toml",
+        "config/domestic_belt_candidates.json",
+        "config/domestic_belt_observation_baseline.json",
+        "config/belt_catalogue_evidence.json"
+      ],
+      "date_sensitive": false,
+      "always_run_reason": "regenerated_bearing_and_catalogue_closure_unresolved",
+      "dependency_inputs": [
+        "results/cad_elbow_bearing_reactions.json",
+        "results/cad_elbow_bearing_reactions_manifest.json",
+        "results/cad_integrated_elbow.json",
+        "results/cad_system_trade.json",
+        "results/cad_lightweight_elbow.json",
+        "results/cad_fork_elbow.json",
+        "results/cad_moment_elbow.json"
+      ]
+    },
+    {
       "id": "domestic_belt_quote_intake",
       "script": "cad/domestic_belt_quote_intake.py",
       "output": "results/cad_domestic_belt_quote_intake.json",
@@ -141,16 +195,21 @@
       "id": "domestic_stock_handoff",
       "script": "cad/domestic_stock_handoff.py",
       "output": "results/cad_domestic_stock_handoff.json",
-      "depends_on": [],
+      "depends_on": [
+        "domestic_axial_trade",
+        "verify_evidence"
+      ],
       "inputs": [
+        "config/nominal.toml"
+      ],
+      "date_sensitive": false,
+      "dependency_inputs": [
         "results/cad_domestic_axial_trade.json",
         "results/cad_elbow_bearing_reactions.json",
         "results/cad_elbow_distal_loads.json",
         "results/cad_elbow_web_relocation.json",
-        "results/cad_integrated_elbow.json",
-        "config/nominal.toml"
-      ],
-      "date_sensitive": false
+        "results/cad_integrated_elbow.json"
+      ]
     },
     {
       "id": "evidence_mass_tip",
@@ -199,16 +258,25 @@
         "fore_remote_envelope",
         "fore_insert_trade",
         "uncertain_smooth_stop",
-        "domestic_stock_handoff"
+        "domestic_stock_handoff",
+        "verify_evidence"
       ],
       "inputs": [
-        "results/cad_elbow_distal_loads.json",
-        "results/cad_integrated_elbow.json",
         "config/nominal.toml",
         "bom/price_observations.json",
         "bom/focus_procurement_observations.json"
       ],
-      "date_sensitive": false
+      "date_sensitive": false,
+      "dependency_inputs": [
+        "results/cad_focus_equal_task.json",
+        "results/cad_fore_motor_cycle.json",
+        "results/cad_fore_remote_envelope.json",
+        "results/cad_fore_insert_trade.json",
+        "results/cad_uncertain_smooth_stop.json",
+        "results/cad_domestic_stock_handoff.json",
+        "results/cad_elbow_distal_loads.json",
+        "results/cad_integrated_elbow.json"
+      ]
     },
     {
       "id": "focus_stop_trade",
@@ -219,16 +287,25 @@
         "fore_remote_envelope",
         "fore_insert_trade",
         "low_overhang_interfaces",
-        "domestic_stock_handoff"
+        "domestic_stock_handoff",
+        "domestic_axial_trade",
+        "verify_evidence"
       ],
       "inputs": [
+        "config/nominal.toml"
+      ],
+      "date_sensitive": false,
+      "dependency_inputs": [
+        "results/cad_fore_motor_cycle.json",
+        "results/cad_fore_remote_envelope.json",
+        "results/cad_fore_insert_trade.json",
+        "results/cad_low_overhang_interfaces.json",
+        "results/cad_domestic_stock_handoff.json",
         "results/cad_domestic_axial_trade.json",
         "results/cad_elbow_web_relocation.json",
         "results/cad_integrated_elbow.json",
-        "results/cad_elbow_distal_loads.json",
-        "config/nominal.toml"
-      ],
-      "date_sensitive": false
+        "results/cad_elbow_distal_loads.json"
+      ]
     },
     {
       "id": "fore_insert_trade",
@@ -236,15 +313,21 @@
       "output": "results/cad_fore_insert_trade.json",
       "depends_on": [
         "low_overhang_interfaces",
-        "domestic_stock_handoff"
+        "domestic_stock_handoff",
+        "domestic_axial_trade",
+        "verify_evidence"
       ],
       "inputs": [
-        "results/cad_domestic_axial_trade.json",
-        "results/cad_elbow_web_relocation.json",
-        "results/cad_integrated_elbow.json",
         "config/nominal.toml"
       ],
-      "date_sensitive": false
+      "date_sensitive": false,
+      "dependency_inputs": [
+        "results/cad_low_overhang_interfaces.json",
+        "results/cad_domestic_stock_handoff.json",
+        "results/cad_domestic_axial_trade.json",
+        "results/cad_elbow_web_relocation.json",
+        "results/cad_integrated_elbow.json"
+      ]
     },
     {
       "id": "fore_motor_cycle",
@@ -253,16 +336,23 @@
       "depends_on": [
         "fore_insert_trade",
         "low_overhang_interfaces",
-        "domestic_stock_handoff"
+        "domestic_stock_handoff",
+        "domestic_axial_trade",
+        "verify_evidence"
       ],
       "inputs": [
+        "config/nominal.toml"
+      ],
+      "date_sensitive": false,
+      "dependency_inputs": [
+        "results/cad_fore_insert_trade.json",
+        "results/cad_low_overhang_interfaces.json",
+        "results/cad_domestic_stock_handoff.json",
         "results/cad_domestic_axial_trade.json",
         "results/cad_elbow_web_relocation.json",
         "results/cad_integrated_elbow.json",
-        "results/cad_elbow_distal_loads.json",
-        "config/nominal.toml"
-      ],
-      "date_sensitive": false
+        "results/cad_elbow_distal_loads.json"
+      ]
     },
     {
       "id": "fore_remote_envelope",
@@ -271,15 +361,22 @@
       "depends_on": [
         "fore_insert_trade",
         "low_overhang_interfaces",
-        "domestic_stock_handoff"
+        "domestic_stock_handoff",
+        "domestic_axial_trade",
+        "verify_evidence"
       ],
       "inputs": [
-        "results/cad_domestic_axial_trade.json",
-        "results/cad_elbow_web_relocation.json",
-        "results/cad_integrated_elbow.json",
         "config/nominal.toml"
       ],
-      "date_sensitive": false
+      "date_sensitive": false,
+      "dependency_inputs": [
+        "results/cad_fore_insert_trade.json",
+        "results/cad_low_overhang_interfaces.json",
+        "results/cad_domestic_stock_handoff.json",
+        "results/cad_domestic_axial_trade.json",
+        "results/cad_elbow_web_relocation.json",
+        "results/cad_integrated_elbow.json"
+      ]
     },
     {
       "id": "four_architecture_front",
@@ -342,10 +439,10 @@
         "coupled_support_lanes",
         "lightweight_subset",
         "fore_insert_trade",
-        "low_overhang_interfaces"
+        "low_overhang_interfaces",
+        "cross_roller_handoff"
       ],
       "inputs": [
-        "results/cad_cross_roller_handoff.json",
         "config/nominal.toml",
         "bom/shoulder_bearing_leads.json",
         "bom/nested_bearing_leads.json"
@@ -392,15 +489,25 @@
         "low_overhang_interfaces",
         "fore_insert_trade",
         "fore_motor_cycle",
-        "domestic_stock_handoff"
+        "domestic_stock_handoff",
+        "domestic_axial_trade",
+        "verify_evidence"
       ],
       "inputs": [
-        "results/cad_domestic_axial_trade.json",
-        "results/cad_elbow_web_relocation.json",
-        "results/cad_integrated_elbow.json",
         "config/nominal.toml"
       ],
-      "date_sensitive": false
+      "date_sensitive": false,
+      "dependency_inputs": [
+        "results/cad_focus_mass_audit.json",
+        "results/cad_focus_equal_task.json",
+        "results/cad_low_overhang_interfaces.json",
+        "results/cad_fore_insert_trade.json",
+        "results/cad_fore_motor_cycle.json",
+        "results/cad_domestic_stock_handoff.json",
+        "results/cad_domestic_axial_trade.json",
+        "results/cad_elbow_web_relocation.json",
+        "results/cad_integrated_elbow.json"
+      ]
     },
     {
       "id": "linear_stop_region",
@@ -423,17 +530,22 @@
       "script": "cad/low_overhang_interfaces.py",
       "output": "results/cad_low_overhang_interfaces.json",
       "depends_on": [
-        "domestic_stock_handoff"
+        "domestic_stock_handoff",
+        "domestic_axial_trade",
+        "verify_evidence"
       ],
       "inputs": [
+        "config/nominal.toml"
+      ],
+      "date_sensitive": false,
+      "dependency_inputs": [
+        "results/cad_domestic_stock_handoff.json",
         "results/cad_domestic_axial_trade.json",
         "results/cad_elbow_web_relocation.json",
         "results/cad_integrated_elbow.json",
         "results/cad_elbow_bearing_reactions.json",
-        "results/cad_elbow_distal_loads.json",
-        "config/nominal.toml"
-      ],
-      "date_sensitive": false
+        "results/cad_elbow_distal_loads.json"
+      ]
     },
     {
       "id": "monolithic_output_reference",
@@ -472,10 +584,10 @@
       "depends_on": [
         "bracketed_shoulder",
         "coaxial_shoulder_screen",
-        "shoulder_root_lightweight"
+        "shoulder_root_lightweight",
+        "domestic_axial_trade"
       ],
       "inputs": [
-        "results/cad_domestic_axial_trade.json",
         "config/nominal.toml",
         "bom/shoulder_bearing_leads.json",
         "bom/nested_bearing_leads.json"
@@ -521,10 +633,10 @@
       "output": "results/cad_root_post_clearance.json",
       "depends_on": [
         "trim_root_interface",
-        "coupled_support_lanes"
+        "coupled_support_lanes",
+        "domestic_axial_trade"
       ],
       "inputs": [
-        "results/cad_domestic_axial_trade.json",
         "config/nominal.toml"
       ],
       "date_sensitive": false
@@ -550,11 +662,11 @@
       "output": "results/cad_shoulder_preform_trade.json",
       "depends_on": [
         "stock_elastic_handoff",
-        "lightweight_subset"
+        "lightweight_subset",
+        "cross_roller_handoff",
+        "domestic_axial_trade"
       ],
       "inputs": [
-        "results/cad_cross_roller_handoff.json",
-        "results/cad_domestic_axial_trade.json",
         "config/nominal.toml"
       ],
       "date_sensitive": false
@@ -568,10 +680,10 @@
         "nested_shoulder",
         "bracketed_shoulder",
         "coaxial_shoulder_screen",
-        "shoulder_root_lightweight"
+        "shoulder_root_lightweight",
+        "domestic_axial_trade"
       ],
       "inputs": [
-        "results/cad_domestic_axial_trade.json",
         "config/nominal.toml",
         "bom/shoulder_bearing_leads.json",
         "bom/nested_bearing_leads.json",
@@ -587,11 +699,11 @@
         "shoulder_preform_trade",
         "stock_elastic_handoff",
         "lightweight_subset",
-        "fore_insert_trade"
+        "fore_insert_trade",
+        "cross_roller_handoff",
+        "domestic_axial_trade"
       ],
       "inputs": [
-        "results/cad_cross_roller_handoff.json",
-        "results/cad_domestic_axial_trade.json",
         "config/nominal.toml"
       ],
       "date_sensitive": false
@@ -603,10 +715,10 @@
       "depends_on": [
         "shoulder_relocation",
         "compact_nested_shoulder",
-        "shoulder_root_lightweight"
+        "shoulder_root_lightweight",
+        "domestic_axial_trade"
       ],
       "inputs": [
-        "results/cad_domestic_axial_trade.json",
         "config/nominal.toml",
         "bom/shoulder_bearing_leads.json",
         "bom/nested_bearing_leads.json"
@@ -662,10 +774,10 @@
         "common_bearing_tension",
         "lightweight_subset",
         "fore_insert_trade",
-        "fore_motor_cycle"
+        "fore_motor_cycle",
+        "cross_roller_handoff"
       ],
       "inputs": [
-        "results/cad_cross_roller_handoff.json",
         "config/nominal.toml",
         "bom/price_observations.json",
         "bom/focus_procurement_observations.json",
@@ -758,10 +870,10 @@
       "depends_on": [
         "coupled_support_lanes",
         "upper_chord_clearance",
-        "shoulder_root_lightweight"
+        "shoulder_root_lightweight",
+        "domestic_axial_trade"
       ],
       "inputs": [
-        "results/cad_domestic_axial_trade.json",
         "config/nominal.toml"
       ],
       "date_sensitive": false
@@ -788,13 +900,81 @@
       "script": "cad/upper_chord_clearance.py",
       "output": "results/cad_upper_chord_clearance.json",
       "depends_on": [
-        "coupled_support_lanes"
+        "coupled_support_lanes",
+        "domestic_axial_trade"
       ],
       "inputs": [
-        "results/cad_domestic_axial_trade.json",
         "config/nominal.toml"
       ],
       "date_sensitive": false
+    },
+    {
+      "id": "verify_evidence",
+      "script": "cad/verify_evidence.py",
+      "output": "results/cad_elbow_retention.json",
+      "extra_outputs": [
+        "results/cad_elbow_retention_manifest.json",
+        "results/cad_elbow_abutment.json",
+        "results/cad_elbow_abutment_manifest.json",
+        "results/cad_adapter_relief.json",
+        "results/cad_adapter_relief_manifest.json",
+        "results/cad_elbow_external.json",
+        "results/cad_elbow_external_manifest.json",
+        "results/cad_elbow_drive_interfaces.json",
+        "results/cad_elbow_drive_interfaces_manifest.json",
+        "results/cad_elbow_web_relocation.json",
+        "results/cad_elbow_web_relocation_manifest.json",
+        "results/cad_elbow_torque_interfaces.json",
+        "results/cad_elbow_torque_interfaces_manifest.json",
+        "results/cad_elbow_distal_loads.json",
+        "results/cad_elbow_distal_loads_manifest.json",
+        "results/cad_elbow_tension_sensitivity.json",
+        "results/cad_elbow_tension_sensitivity_manifest.json",
+        "results/cad_elbow_bearing_reactions.json",
+        "results/cad_elbow_bearing_reactions_manifest.json",
+        "results/cad_remote_inertia_drag.json",
+        "results/cad_remote_inertia_drag_manifest.json",
+        "results/cad_remote_common_envelope.json",
+        "results/cad_remote_common_envelope_manifest.json"
+      ],
+      "verified_inputs": [
+        "cad/nominal_pose.scad",
+        "cad/offset_folded_pose.scad",
+        "results/cad_envelope_screen.json",
+        "results/cad_mass_sensitivity.json",
+        "cad/refined_folded_pose.scad",
+        "results/cad_refined_layout.json",
+        "cad/elbow_stack_section.scad",
+        "results/cad_elbow_stack.json",
+        "results/cad_lightweight_elbow.json",
+        "results/cad_fork_elbow.json",
+        "results/cad_moment_elbow.json",
+        "results/cad_system_trade.json",
+        "results/pareto_exploration.json",
+        "results/pareto_cost_evidence.json",
+        "results/cad_integrated_elbow.json"
+      ],
+      "depends_on": [],
+      "inputs": [
+        "cad/nominal_pose.scad",
+        "cad/offset_folded_pose.scad",
+        "results/cad_envelope_screen.json",
+        "results/cad_mass_sensitivity.json",
+        "cad/refined_folded_pose.scad",
+        "results/cad_refined_layout.json",
+        "cad/elbow_stack_section.scad",
+        "results/cad_elbow_stack.json",
+        "results/cad_lightweight_elbow.json",
+        "results/cad_fork_elbow.json",
+        "results/cad_moment_elbow.json",
+        "results/cad_system_trade.json",
+        "results/pareto_exploration.json",
+        "results/pareto_cost_evidence.json",
+        "results/cad_integrated_elbow.json",
+        "config/nominal.toml"
+      ],
+      "date_sensitive": false,
+      "always_run_reason": "legacy_multi_output_verification_source_closure_unresolved"
     },
     {
       "id": "webbed_spur_reference",

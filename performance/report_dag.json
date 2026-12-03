@@ -21,6 +21,14 @@
       "date_sensitive": false
     },
     {
+      "id": "integrated_design_intake",
+      "script": "cad/integrated_design_intake.py",
+      "output": "results/cad_integrated_design_intake.json",
+      "depends_on": ["four_architecture_front", "integrated_procurement"],
+      "inputs": ["config/nominal.toml"],
+      "date_sensitive": false
+    },
+    {
       "id": "bracketed_shoulder",
       "script": "cad/bracketed_shoulder.py",
       "output": "results/cad_bracketed_shoulder.json",

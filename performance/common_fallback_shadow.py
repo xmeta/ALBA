@@ -1,7 +1,7 @@
 """Shadow-only real CLI fallback trial on the pinned #117 base revision.
 
-The reference is independently regenerated before testing; this is NOT a
-cheap semantic validator and never authorizes production cache acceptance.
+The reference is independently regenerated before testing for comparison.
+The partial semantic validator never reads it; production acceptance is prohibited.
 Each fault has an isolated local CAS and must invoke the real worker once.
 """
 import argparse
@@ -14,6 +14,7 @@ from common_envelope_shadow import (
     ROOT, context, environment, pack, unpack, payload_valid,
 )
 from common_revision_shadow import FIXTURE, blob_sha, generate, verify_snapshot
+from common_semantic_screen import partial_valid
 from content_cache import ContentCache, atomic_bytes, cache_key, digest_bytes, strict_json
 
 FAULTS = ('missing', 'corrupt', 'semantic_mismatch')
@@ -40,7 +41,7 @@ def checked(guard, phase, operation):
         guard(phase + ':after')
 
 
-def exercise(cache, key, reference, fault, fresh, guard):
+def exercise(cache, key, reference, fault, fresh, guard, validator=None):
     """Inject a fault, require one real regeneration and a subsequent hit."""
     if fault not in FAULTS:
         raise ValueError('unknown fault')
@@ -49,7 +50,7 @@ def exercise(cache, key, reference, fault, fresh, guard):
 
     if guarded('empty-check', lambda: cache.path(key).exists()):
         raise ValueError('case requires empty isolated cache')
-    validate = lambda p: payload_valid(p, reference)
+    validate = validator if validator is not None else lambda p: payload_valid(p, reference)
     if fault != 'missing':
         seed = reference if fault == 'corrupt' else wrong_payload(reference)
         # Intentionally accept test-only poisoned bytes for CAS publication.
@@ -102,6 +103,30 @@ def exercise(cache, key, reference, fault, fresh, guard):
                 repaired_hit=hit, full_output_equal=True)
 
 
+def semantic_negatives(reference):
+    """Recompute report digest on each poison; test beyond storage integrity."""
+    outcomes = {}
+    for name in ('command_guard', 'duplicate_case', 'wrong_count', 'nested_gate'):
+        report, manifest = map(strict_json, unpack(reference))
+        if name == 'command_guard':
+            report['command_guard_approved'] = True
+        elif name == 'duplicate_case':
+            report['cases'][1] = report['cases'][0]
+        elif name == 'wrong_count':
+            report['classification_counts']['infeasible'] += 1
+        else:
+            report['cases'][0]['scenarios'][0]['hypothetical_controlled_stops'][0]['physical_gates'] = 'PASS'
+        manifest['canonical_report_sha256'] = digest_bytes(
+            json.dumps(report, sort_keys=True, separators=(',', ':'),
+                       allow_nan=False).encode('utf-8'))
+        poisoned = pack(json.dumps(report, allow_nan=False).encode('utf-8'),
+                        json.dumps(manifest, allow_nan=False).encode('utf-8'))
+        if partial_valid(poisoned):
+            raise ValueError('partial validator accepted poison: ' + name)
+        outcomes[name] = 'rejected'
+    return outcomes
+
+
 def run(root, report_path=None):
     root = root.resolve()
     if root == ROOT or root.is_relative_to(ROOT) or ROOT.is_relative_to(root):
@@ -116,6 +141,8 @@ def run(root, report_path=None):
     ctx = context(root, env)
     key = cache_key(**ctx)
     guard_checks = []
+    validator_path = ROOT/'performance/common_semantic_screen.py'
+    validator_blob = blob_sha(validator_path)
 
     def guard(phase):
         verify_snapshot(root, fixture, 'base')
@@ -124,6 +151,8 @@ def run(root, report_path=None):
         for path in ('performance/common_envelope_shadow.py', 'performance/content_cache.py'):
             if blob_sha(ROOT/path) != blobs[path]:
                 raise ValueError('harness/worker contract changed during ' + phase)
+        if blob_sha(validator_path) != validator_blob:
+            raise ValueError('validator changed during ' + phase)
         if context(root, environment()) != ctx:
             raise ValueError('context changed during ' + phase)
         guard_checks.append(phase)
@@ -133,6 +162,14 @@ def run(root, report_path=None):
         directory = Path(tmp)
         reference, baseline = generate(root, directory/'reference', env, ctx, fixture, 'base')
         guard('reference:after')
+        guard('partial-validation:before')
+        started = time.perf_counter()
+        accepted = partial_valid(reference)
+        validation_seconds = time.perf_counter() - started
+        if not accepted:
+            raise ValueError('partial validator rejected actual reference')
+        negatives = semantic_negatives(reference)
+        guard('partial-validation:after')
         cases = []
         for fault in FAULTS:
             def fresh():
@@ -142,18 +179,21 @@ def run(root, report_path=None):
                     raise ValueError('native inventory mismatch')
                 return output, record
             cases.append(exercise(ContentCache(directory/(fault+'-cas')),
-                                  key, reference, fault, fresh, guard))
+                                  key, reference, fault, fresh, guard, partial_valid))
         guard('cases:complete')
     report, manifest = unpack(reference)
     guard('result:before')
-    result = dict(schema='alba-common-fallback-shadow-v2',
+    result = dict(schema='alba-common-fallback-shadow-v3',
                 fixture_commit=fixture['base']['commit'], verified_blobs=blobs,
                 input_context=ctx, input_key=key, reference=baseline,
                 cases=cases, report_sha256=digest_bytes(report),
                 manifest_sha256=digest_bytes(manifest),
                 production_step_skipped=False, cache_acceptance_authorized=False,
                 dependency_closure_proven=False, physical_gates='OPEN',
-                context_guard_checks=list(guard_checks))
+                context_guard_checks=list(guard_checks),
+                validator_blob=validator_blob, partial_validation_seconds=validation_seconds,
+                partial_validation_negatives=negatives,
+                validator_uses_fresh_reference=False, validator_proves_physics=False)
     if report_path is not None:
         publish_report(report_path, result, guard)
     return result
@@ -161,7 +201,11 @@ def run(root, report_path=None):
 
 def publish_report(path, result, guard):
     path = Path(path)
-    if path.exists():
+    try:
+        path.lstat()
+    except FileNotFoundError:
+        pass
+    else:
         raise ValueError('report destination must be fresh')
     raw = json.dumps(result, indent=2, allow_nan=False).encode('utf-8') + b'\n'
     guard('publication:before')
@@ -187,6 +231,8 @@ def main():
                     seconds=c['fallback_wall_seconds'],
                     full_output_equal=c['full_output_equal'],
                     repaired_hit=c['repaired_hit']['status']) for c in result['cases']],
+        partial_validation_seconds=result['partial_validation_seconds'],
+        partial_validation_negatives=result['partial_validation_negatives'],
         production_step_skipped=False)))
 
 

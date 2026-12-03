@@ -80,6 +80,11 @@ class ReportDAGTests(unittest.TestCase):
             if expanded==blocked:break
             blocked=expanded
         self.assertEqual(blocked,set(g.nodes))
+        boundaries={name:sorted(n['id'] for n in raw if name in n['inputs'])
+                    for name in {p for n in raw for p in n['inputs'] if p.startswith('results/')}}
+        self.assertEqual(g.unresolved_boundaries(),boundaries)
+        self.assertEqual(affected([])['unresolved_generated_inputs'],boundaries)
+        self.assertEqual(len(boundaries),6)
         for paths in ([],['config/nominal.toml'],['bom/spur_support_catalogue.json'],
                       ['results/cad_monolithic_output_reference.json'],
                       ['bom/integrated_procurement_observations.json']):

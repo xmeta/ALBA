@@ -47,6 +47,19 @@ def hash_map(mapping):
         raise ValueError('invalid dependency digest map')
     return mapping
 
+def check_settings(value):
+    # Strict JSON domain, no tuple/list or integer/string key aliasing.
+    if type(value) is dict:
+        if any(type(k) is not str for k in value):raise ValueError('nonstring numerical setting key')
+        for v in value.values():check_settings(v)
+    elif type(value) is list:
+        for v in value:check_settings(v)
+    elif value is None or type(value) in (bool,int,str):pass
+    elif type(value) is float:
+        import math
+        if not math.isfinite(value):raise ValueError('nonfinite numerical setting')
+    else:raise ValueError('invalid numerical setting type')
+
 def cache_key(*,node,algorithm_version,output_schema,source_hashes,input_hashes,dependency_keys,environment_sha256,numerical_settings,as_of_utc):
     """Typed, versioned identity; no implicit dependencies or mtime keys.
 
@@ -62,6 +75,7 @@ def cache_key(*,node,algorithm_version,output_schema,source_hashes,input_hashes,
     if as_of_utc is not None:
         if type(as_of_utc) is not str or date.fromisoformat(as_of_utc).isoformat()!=as_of_utc:raise ValueError('invalid evaluation date')
     if type(numerical_settings) is not dict:raise ValueError('invalid numerical settings')
+    check_settings(numerical_settings)
     if not source_hashes:raise ValueError('empty source closure')
     return digest_bytes(canonical(dict(version=VERSION,node=node,algorithm_version=algorithm_version,
         output_schema=output_schema,source_hashes=hash_map(source_hashes),input_hashes=hash_map(input_hashes),

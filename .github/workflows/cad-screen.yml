@@ -31,6 +31,7 @@ jobs:
       - run: python -m pip install -r simulation/requirements.txt
       - run: python performance/profile_step.py environment
       - run: python performance/test_profile_step.py
+      - run: python performance/benchmark_pareto.py --sizes 32 --dimensions 6 --repetitions 1 --report results/performance/pareto-smoke.json
       - name: Smoke test coupled support CLI imports
         run: |
           python cad/coupled_support_lanes.py --help

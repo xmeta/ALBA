@@ -261,3 +261,80 @@ benchmark. Use identical input hashes and fixed environment, alternate
 at least three full report trials for controlled production comparison.
 The real-data repeated benchmark and all performance targets remain
 OPEN. No persistent cache/DAG or Rust migration yet.
+
+## Phase 1: validated local content-addressed storage
+
+PR #109 passed the full torque-array audit in job 144060951411
+(run 47050499700): 331776 requests, 248832 computations, 82944
+matched hits, 331776 audited requests. Observed optimized signed
+request time 13.213388745 s versus scalar oracle 44.059504583 s,
+about 3.33x for that measured portion only. Preparation, array byte
+comparison, other report operations and complete wall time are
+excluded. This is a single audit-mode observation, not controlled
+production repeats. PreparedCycles relies on the report-owned
+unmodified NumPy arrays; its read-only flag is not a security
+boundary against mutable aliases.
+
+This PR adds content_cache.py, a local single-output storage primitive.
+The versioned SHA-256 identity includes node, algorithm version,
+output schema, source/input byte hashes, upstream dependency keys,
+environment hash, typed JSON numerical settings and explicit
+UTC as-of date (null only for date-independent computations).
+The caller must provide the entire dependency closure and appropriate
+environment identity; no automatic completeness proof exists yet.
+No mtime or approximate numeric equivalence key.
+
+One binary blob stores magic, bounded manifest length, version,
+key, payload byte length, SHA-256 and exact payload. The read path
+checks every field and rejects truncation/trailing bytes, corruption,
+wrong key or unsupported version. An independent validator must
+explicitly return True on both hit and generated content; a rejected
+hit regenerates, a rejected generation propagates. Generation and
+validation failure do not publish a new entry. A same-directory staged
+file, flush/fsync and os.replace publish complete contents atomically.
+Concurrent writers may redundantly generate and replace complete
+validated objects; no single-flight guarantee or directory power-loss
+durability claim. An absent entry is a normal miss. Single-output
+materialization is atomic; multi-output generation transactions are
+not implemented. -- or API reuse=False -- bypasses both cache read
+and write; the generator and validator still execute.
+
+SHA-256 is integrity, not authentication. Use a trusted local directory;
+no reuse of untrusted PR-produced cache in privileged workflows.
+A self-consistent forged blob is not proof of correct computation.
+Cache acceptance requires actual semantic validation in future nodes.
+This primitive does not discover dependencies, establish provenance,
+provide storage quotas/eviction, or permit any physical qualification.
+Payload size is capped at 256 MiB. Local disk permissions and trusted
+callers are assumed; no sandbox or hostile symlink protection.
+
+Run storage regressions:
+```sh
+python performance/test_content_cache.py
+```
+
+After the monolithic report generation, full scalar stop audit and
+existing report regression, run:
+```sh
+python performance/cache_transport_pilot.py --report results/performance/cache-transport-pilot.json
+```
+
+This qualification pilot stores and restores the freshly computed
+864-candidate material report in a temporary cache. It uses the fresh
+report SHA-256 as an independent byte oracle and checks report schema,
+population and OPEN gate fields. Exercise cold generation, warm hit,
+corrupt-entry regeneration and disabled-cache generation; materialize
+the exact original report bytes in isolation. Record key components,
+events and transport time. All actual analyses still execute. The
+pilot deliberately includes the fresh output SHA in its key and
+validator: it cannot accelerate report computation and must NOT be
+promoted to a cross-HEAD acceptance mechanism. CI adds this transport
+test and failure-injection regressions, no report or test removed.
+
+Next define the explicit dependency DAG and complete source/environment
+closure per node, independent validation without regenerating the entire
+output, trusted cache origin policy, atomic multi-output manifests and
+cold/warm/full-regeneration equivalence. Only after these are verified
+enable incremental report execution. Rust and 100k front-only remain
+pending; all #106 targets remain open. No fixed mass cutoff or physical
+gate change.

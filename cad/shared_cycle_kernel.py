@@ -3,12 +3,16 @@
 Retain the original signed() as the independent oracle. No change in
 arithmetic association or dtype, no approximate equivalence keys.
 """
-import itertools
 import time
 import numpy as np
 from direct_drive_reference import coefficients,signed
+from spur_stop_reuse import numeric_key,number_key
 
 VERSION='alba-shared-cycle-v1'
+
+def model_key(m):
+    a=m.arm
+    return numeric_key((a.L1,a.L2,a.tool_mass,a.m1,a.c1,a.I1,a.m2,a.c2,a.I2,m.balancer.payload_compensation_fraction))
 
 class PreparedCycles:
     def __init__(self,prepared):
@@ -37,22 +41,23 @@ class PreparedCycles:
 
 class CandidateCycles:
     def __init__(self,prepared,m,verify):
-        self.prepared=prepared;self.model=m;self.verify=verify
+        self.prepared=prepared;self.model_key=model_key(m);self.verify=verify
         self.matched={};self.coefs={}
 
     def __call__(self,m,p,setting,drag,q,w,a):
         start=time.perf_counter();parent=self.prepared;parent.calls+=1
         # Scope is one exact model, including balancer fraction. The common
         # evaluator reconstructs the same model from the same ledger.
-        if m!=self.model:raise ValueError('candidate model changed')
+        if model_key(m)!=self.model_key:raise ValueError('candidate model changed')
         track=(id(q),id(w),id(a))
         if track not in parent.terms:raise ValueError('unknown trajectory')
-        key=(track,p,setting,drag)
+        key=(track,numeric_key((p,setting,drag)))
         if key in self.matched:
             tau=self.matched.pop(key);parent.hits+=1
         else:
-            if p not in self.coefs:self.coefs[p]=coefficients(m,p)
-            A,B,H,G1,G2=self.coefs[p]
+            pk=number_key(p)
+            if pk not in self.coefs:self.coefs[pk]=coefficients(m,p)
+            A,B,H,G1,G2=self.coefs[pk]
             _,_,_,h1,h2,c1,c2,rel=parent.terms[track]
             G=np.array([G1,G2])-9.81*m.balancer.payload_compensation_fraction*setting*np.array([m.arm.L1,m.arm.L2])
             D=np.where(np.abs(rel)>1e-8,drag*np.sign(rel),0.)
@@ -61,7 +66,7 @@ class CandidateCycles:
             parent.computed+=1
             # Only matched cycles are needed by the subsequent common
             # evaluator. At most 24 arrays for one candidate are retained.
-            if p==setting:
+            if number_key(p)==number_key(setting):
                 tau.setflags(write=False)
                 self.matched[key]=tau
         parent.optimized_seconds+=time.perf_counter()-start

@@ -114,6 +114,28 @@ class RobustTests(unittest.TestCase):
         b = self.c('b', [-2.**-54, -2.**-54], [2, 2])
         self.assertFalse(coverage(self.p, [a], [b], {'mass': 1., 'margin': 0})['all_covered'])
 
+    def test_contradictory_observations_rejected_by_all_entrypoints(self):
+        b = self.c('b', [2, 2], [1, 1])
+        b['scenarios'] = {'s': dict(feasibility='feasible', metrics=dict(mass=2, margin=1))}
+        for feasibility, mass, margin in [('infeasible', 1, 3), ('feasible', 3, 3),
+                                          ('feasible', 1, 4)]:
+            a = self.c('a', [1, 1], [3, 3])
+            a['scenarios'] = {'s': dict(feasibility=feasibility, metrics=dict(mass=mass, margin=margin))}
+            for call in (lambda: rank(self.p, [a, b]),
+                         lambda: scenario_fronts(self.p, [a, b], ['s']),
+                         lambda: coverage(self.p, [a], [b], {'mass': 0, 'margin': 0}),
+                         lambda: coverage(self.p, [b], [a], {'mass': 0, 'margin': 0})):
+                with self.subTest(feasibility=feasibility, mass=mass, margin=margin), self.assertRaises(ValueError):
+                    call()
+
+    def test_domain_infeasible_can_have_feasible_scenario_and_missing_is_allowed(self):
+        a = self.c('a', [1, 1], [3, 3], 'infeasible')
+        a['scenarios'] = {'s': dict(feasibility='feasible', metrics=dict(mass=1, margin=3))}
+        b = self.c('b', [2, 2], [1, 1])
+        self.assertEqual(rank(self.p, [a, b])['proven_nondominated_ids'], ['b'])
+        self.assertEqual(scenario_fronts(self.p, [a, b], ['s'])['scenarios']['s']['front_ids'], ['a'])
+        self.assertFalse(coverage(self.p, [a], [b], {'mass': 0, 'margin': 0})['all_covered'])
+
 
 if __name__ == '__main__':
     unittest.main()

@@ -1,0 +1,20 @@
+{
+  "schema":"alba-drive-price-leads-v1",
+  "observed_date":"2026-12-04",
+  "ro100_lite": {
+    "sku":"RO100 KV55 Lite without Hall",
+    "retailer":"RobotShop Japan",
+    "retailer_sku":"RB-Cbe-74",
+    "manufacturer_number":"AJD15010005",
+    "url":"https://jp.robotshop.com/en/products/cubemars-ro100-lite-kv55-ro-series-frameless-outrunner-torque-motor-1",
+    "price_JPY_tax_included":28503,
+    "package_quantity":1,
+    "status":"RESTOCKING_ETA_UNKNOWN",
+    "shipping_JPY":null,
+    "actual_quote":null
+  },
+  "excluded_alternative": {
+    "url":"https://www.marutsu.co.jp/GoodsDetail.jsp?salesGoodsCode=3760886",
+    "reason":"710g Hall/temperature sensor Standard variant, not Lite; do not substitute its volume prices."
+  }
+}

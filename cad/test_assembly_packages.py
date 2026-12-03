@@ -68,6 +68,30 @@ class AssemblyPackageTests(unittest.TestCase):
             self.assertEqual(json.loads(json.dumps(r)),expected)
         self.assertEqual({p['candidate_id'] for p in expected['packages']},{c['id'] for c,_ in select(intake)})
         self.assertEqual(expected['candidate_count'],792)
+        improvements=expected['improved_cad']
+        ledger=expected['improved_comparison']['ledger']
+        self.assertEqual(improvements['variant_count'],6)
+        self.assertEqual(len(ledger),35)
+        self.assertEqual(expected['improved_comparison']['scenario_count'],41)
+        self.assertEqual(set(expected['improved_comparison']['ranking']['unresolved_ids']),set(ledger))
+        combined=expected['combined_installed_comparison']
+        original={c['id'] for c in intake['candidates']}
+        self.assertEqual(combined['original_candidate_count'],792)
+        self.assertEqual(combined['candidate_count'],822)
+        self.assertEqual(set(combined['added_candidate_ids']),set(ledger)-original)
+        self.assertEqual(set(combined['ranking']['unresolved_ids']),original|set(ledger))
+        self.assertEqual(combined['ranking']['proven_nondominated_ids'],[])
+        self.assertFalse(combined['ranking']['release_authority'])
+        for v in improvements['variants']:
+            row=ledger[v['candidate_id']]
+            self.assertEqual(row['source_digest'],v['geometry']['variant_source_sha256'])
+            self.assertEqual(v['narrow_phase']['pose_count'],49)
+            self.assertIsNone(v['narrow_phase']['actual_collision_free'])
+            self.assertEqual(len(row['physical_tests']),14)
+            self.assertTrue(all(x['status']=='OPEN' for x in row['physical_tests']))
+            for file in [*v['cad_files'].values(),*(f for files in v['pose_cad_files'].values() for f in files.values())]:
+                data=(ROOT/'results/cad_assembly_packages/improved'/v['relative_folder']/file['path']).read_bytes()
+                self.assertEqual(hashlib.sha256(data).hexdigest(),file['sha256'])
         comparison=expected['assumption_comparison']
         self.assertEqual(comparison['all_candidate_count'],792)
         self.assertEqual(comparison['scenario_count'],12)
@@ -81,6 +105,8 @@ class AssemblyPackageTests(unittest.TestCase):
                          {p['candidate_id'] for p in expected['packages']})
         self.assertEqual(len(expected['robust_comparison']['ranking']['unresolved_ids']),792)
         for p in expected['packages']:
+            self.assertEqual(p['narrow_phase']['pose_count'],49)
+            self.assertIsNone(p['narrow_phase']['actual_collision_free'])
             self.assertTrue(all(p['geometry']['source_geometry_matches'].values()))
             clearance=p['sampled_clearance']
             self.assertEqual(clearance['pose_count'],99)

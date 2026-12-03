@@ -18,7 +18,7 @@ class ReportDAGTests(unittest.TestCase):
         g=ReportDAG(spec())
         self.assertEqual(len(g.nodes),56)
         self.assertEqual(sum(len(n['depends_on']) for n in g.nodes.values()),214)
-        self.assertEqual(len(g.input_consumers),31)
+        self.assertEqual(len(g.input_consumers),33)
         self.assertEqual(len(g.outputs),79)
         self.assertEqual(len(g.verified),15)
         self.assertEqual(g.unresolved_boundaries(),{})
@@ -31,7 +31,7 @@ class ReportDAGTests(unittest.TestCase):
             inputs=set();date_sensitive=False
             scan=[mains[0]]
             if i=='assembly_packages':
-                scan.extend(s for s in source.body if isinstance(s,ast.FunctionDef) and s.name=='load_sources')
+                scan.extend(s for s in source.body if isinstance(s,ast.FunctionDef) and s.name in ('load_sources','generate'))
             for x in (x for root in scan for x in ast.walk(root)):
                 if isinstance(x,ast.Call) and isinstance(x.func,ast.Name) and x.func.id=='load':
                     self.assertEqual(len(x.args),1)

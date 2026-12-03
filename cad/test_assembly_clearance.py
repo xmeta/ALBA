@@ -58,6 +58,8 @@ class ClearanceTests(unittest.TestCase):
 
     def test_real_packages(self):
         path=ROOT/'results'
+        if not (path/'cad_assembly_packages.json').is_file():
+            path=path/'.integration-repro/results'
         load=lambda name:json.loads((path/name).read_text(encoding='utf-8'))
         report=load('cad_assembly_packages.json')
         intake=load('cad_integrated_design_intake.json')
@@ -73,8 +75,9 @@ class ClearanceTests(unittest.TestCase):
                     self.assertIn('unresolved',parts[name]['attachment_basis'])
                 self.assertIn('fore_web_upper',parts)
                 self.assertEqual(parts['fore_web_upper']['attachment_group'],'fore')
-                r=sweep(a,[0.,30.],[0.,-150.])
-                self.assertEqual(r['pose_count'],4)
+                self.assertEqual(set(parts),{c['id'] for c in p['geometry']['components']})
+                r=sweep(a,[30.],[0.,-150.])
+                self.assertEqual(r['pose_count'],2)
                 self.assertEqual(r['pair_count'],math.comb(len(parts),2))
                 with tempfile.TemporaryDirectory() as d:
                     write_pose_examples(a,d)

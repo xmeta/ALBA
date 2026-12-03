@@ -14,6 +14,11 @@ import sys
 from assembly_geometry import build, write_cad, validate_mesh, _source_case, pose_assembly
 from assembly_clearance import sweep, nominal_interfaces
 from assembly_readiness import readiness
+from assembly_narrow_phase import diagnose
+from assembly_retention import assess_retention
+from assembly_drive_improvements import assess_drives
+from assembly_improved_geometry import generate as improved_geometry
+from assembly_improved_comparison import compare as improved_comparison
 from assembly_assessment import assess
 from integrated_design_intake import COUNTS, OBJECTIVES, VERSION
 from transmission_evidence_ledger import read_json, ROOT
@@ -52,21 +57,32 @@ def select(intake):
     return seeds
 
 
-def compare_robust(intake):
+def compare_robust(intake, improvements=None):
     objectives = dict(OBJECTIVES, complete_cost_JPY='min',
                       complete_installed_mass_kg='min', assembled_stiffness_Nm_rad='max',
                       assembled_TCP_rms_m='min', actual_cycle_energy_J='min',
                       actual_thermal_margin_C='max')
     profile = dict(id='integrated-installed-uncertainty-v1', objectives=objectives,
                    evidence_level='unverified-research-intake')
-    rows = [dict(id=c['id'], profile=profile['id'], evidence_level=profile['evidence_level'],
+    original = {c['id']: c['architecture'] for c in intake['candidates']}
+    population = dict(original)
+    if improvements is not None:
+        for cid, row in improvements['ledger'].items():
+            if row['feasibility'] != 'unknown' or any(v is not None for v in row['installed_intervals'].values()):
+                raise ValueError('unverified improvement scope')
+            if cid in original and original[cid] != row['architecture']:
+                raise ValueError('improvement architecture mismatch')
+            population[cid] = row['architecture']
+    rows = [dict(id=cid, profile=profile['id'], evidence_level=profile['evidence_level'],
                  feasibility='unknown', intervals={k: None for k in objectives},
                  physical_issue_groups={str(i): 'OPEN' for i in range(1, 10)})
-            for c in intake['candidates']]
+            for cid in sorted(population)]
     # Model point values are not uncertainty bounds. Actual installed
     # objectives and constraints have no guaranteed bounds in this contract.
     r = robust_rank(profile, rows)
     return dict(profile=profile, ranking=r, interval_evidence='NONE',
+                original_candidate_count=len(original), candidate_count=len(population),
+                added_candidate_ids=sorted(set(population)-set(original)),
                 nominal_points_are_not_intervals=True,
                 full_cost_front_ids=[], hardware_verified_front_ids=[])
 
@@ -191,18 +207,35 @@ def generate(intake, market, directory, source_data=None, procurement_observatio
             package['manufacturing_readiness']=readiness(package,procurement_observations,source_data)
             package['sampled_clearance']=sweep(geometry)
             package['nominal_interfaces']=nominal_interfaces(geometry)
+            package['narrow_phase']=diagnose(package)
+            package['independent_retention']=assess_retention(package)
             folded=pose_assembly(geometry,30.,-150.)
             folded_paths=write_cad(folded,directory/a/'folded')
             package['folded_mesh_validation']=validate_mesh(folded_paths['obj'].read_text(encoding='utf-8'))
             package['folded_cad_files']={k:dict(path=f'{a}/folded/{v.name}',sha256=hashlib.sha256(v.read_bytes()).hexdigest())
                                          for k,v in folded_paths.items()}
         packages.append(package)
+    improvements=None if source_data is None else assess_drives(packages,source_data,
+                    read_json(ROOT/'bom/motor_catalogue_observations.json'),
+                    read_json(ROOT/'bom/cable_catalogue_leads.json'),directory,
+                    read_json(ROOT/'bom/spur_support_catalogue.json'),
+                    read_json(ROOT/'bom/drive_price_leads.json'))
+    improved_cad=None if improvements is None else improved_geometry(packages,improvements,directory/'improved')
+    improved_ledger=None if improvements is None else improved_comparison(packages,improvements)
+    if improved_cad is not None:
+        for v in improved_cad['variants']:
+            row=improved_ledger['ledger'].get(v['candidate_id'])
+            if row is None or row['source_digest']!=v['geometry']['variant_source_sha256']:
+                raise ValueError('improved CAD candidate absent from comparison ledger')
     return dict(study_version='alba-assembly-packages-v1', intake_sha256=digest(intake),
                 market_sha256=digest(market),
                 source_geometry_sha256=None if source_data is None else {k:digest(source_data[k]) for k in ('integrated','belt','cable','direct','catalogue','spur','shoulder')},
                 procurement_observations_sha256=None if procurement_observations is None else digest(procurement_observations),
                 task=intake['task'], candidate_count=intake['candidate_count'],
                 packages=packages, robust_comparison=compare_robust(intake), market=market,
+                drive_improvements=improvements,
+                improved_cad=improved_cad, improved_comparison=improved_ledger,
+                combined_installed_comparison=None if improved_ledger is None else compare_robust(intake, improved_ledger),
                 assumption_comparison=None if source_data is None else compare_assumptions(intake,source_data['integrated'],packages),
                 physical_gates='OPEN', hardware_motion_authorized=False,
                 completed_manufacturing_CAD_count=0, complete_BOM_count=0, full_cost_front_ids=[],

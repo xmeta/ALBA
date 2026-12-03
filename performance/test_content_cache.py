@@ -75,6 +75,60 @@ class CacheTests(unittest.TestCase):
             with self.assertRaises(ValueError):c.path('../escape')
             with self.assertRaises(ValueError):ContentCache(tmp,max_payload=True)
 
+    def test_deep_header_recovers_without_masking_validator_failure(self):
+        from content_cache import MAX_HEADER
+        with tempfile.TemporaryDirectory() as tmp:
+            c=ContentCache(tmp);key=cache_key(**fixture());calls=[]
+            def generate():
+                calls.append(1);return b'valid'
+            validate=lambda p:p==b'valid'
+            c.get_or_generate(key,generate,validate)
+            original=c.path(key).read_bytes()
+            deep=b'{"version":'+b'['*10000+b'0'+b']'*10000+b'}'
+            self.assertLess(len(deep),MAX_HEADER)
+            c.path(key).write_bytes(MAGIC+struct.pack('>I',len(deep))+deep+b'valid')
+            value,event=c.get_or_generate(key,generate,validate)
+            self.assertEqual(value,b'valid')
+            self.assertEqual((event['status'],event['reason']),('generated','invalid_or_unreadable'))
+            self.assertEqual(len(calls),2)
+            self.assertEqual(c.path(key).read_bytes(),original)
+            for exc in (FileNotFoundError('validator input missing'),OSError('validator I/O'),
+                        RecursionError('validator bug'),RuntimeError('validator bug')):
+                with self.subTest(exception=type(exc).__name__):
+                    def broken(_):raise exc
+                    with self.assertRaises(type(exc)) as ctx:c.get_or_generate(key,generate,broken)
+                    self.assertIs(ctx.exception,exc)
+                    self.assertEqual(len(calls),2)
+                    self.assertEqual(c.path(key).read_bytes(),original)
+            # Generator exceptions also propagate, without publication.
+            fresh=cache_key(**dict(fixture(),node='fresh'))
+            failure=RecursionError('generator bug')
+            def broken_generator():raise failure
+            with self.assertRaises(RecursionError) as ctx:c.get_or_generate(fresh,broken_generator,validate)
+            self.assertIs(ctx.exception,failure)
+            self.assertFalse(c.path(fresh).exists())
+
+    def test_unicode_scalar_key_domain(self):
+        scalar='\U0001f600';pair='\ud83d\ude00'
+        self.assertNotEqual(scalar,pair)
+        self.assertEqual(json.dumps(scalar,ensure_ascii=True),json.dumps(pair,ensure_ascii=True))
+        base=fixture();h=digest_bytes(b'input')
+        for field,good,bad in (
+            ('node',scalar,pair),('algorithm_version',scalar,pair),('output_schema',scalar,pair),
+            ('source_hashes',{scalar:h},{pair:h}),
+            ('input_hashes',{scalar:h},{pair:h}),
+            ('dependency_keys',{scalar:h},{pair:h}),
+            ('numerical_settings',{'nested':[scalar]},{'nested':[pair]}),
+            ('numerical_settings',{scalar:1},{pair:1})):
+            with self.subTest(field=field):
+                self.assertEqual(len(cache_key(**dict(base,**{field:good}))),64)
+                with self.assertRaisesRegex(ValueError,'non-scalar Unicode'):cache_key(**dict(base,**{field:bad}))
+        for value in ('\ud800','\udfff'):
+            with self.assertRaisesRegex(ValueError,'non-scalar Unicode'):canonical({'nested':[value]})
+        self.assertNotEqual(canonical({'x':'\u00e9'}),canonical({'x':'e\u0301'}))
+        self.assertNotEqual(canonical({'x':1}),canonical({'x':1.0}))
+        self.assertNotEqual(canonical({'x':0.0}),canonical({'x':-0.0}))
+
     def test_atomic_failure_and_parallel_writers(self):
         with tempfile.TemporaryDirectory() as tmp:
             c=ContentCache(tmp);key=cache_key(**fixture());payload=b'x'*4096

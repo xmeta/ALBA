@@ -1,6 +1,6 @@
 # 不確実性付きパレート比較・探索停止プロトコル（#127）
 
-状態: PROPOSED / research only. #17, #125, #126, #127。基準: main e8af2ceb9dff1a30ca772c6469237053182c97de の [POLICY.md](POLICY.md)、[pareto.py](pareto.py)、[COST_EVIDENCE.md](COST_EVIDENCE.md)。管理方針は #129。既存数値front、release gate、CI、採用判定は変更しない。
+状態: PROPOSED / research only. #17, #125, #126, #127。基準: main e8af2ceb9dff1a30ca772c6469237053182c97de の [POLICY.md](POLICY.md)、[pareto.py](pareto.py)、[COST_EVIDENCE.md](COST_EVIDENCE.md)。管理方針は #129。既存数値front、release gate、採用判定は変更しない。実装は robust_pareto.py、単体回帰は test_robust_pareto.py。
 
 ## 1. 比較契約
 
@@ -53,4 +53,4 @@ min方向へ統一する（max の [lo,hi] は [-hi,-lo]）。全目的の保証
 
 ## 5. 次の受入
 
-#125 の比較可能な統合設計と #126 の候補別費用・不確実性出典を取得後、別PRで上記規則の実装、厳密rankとの照合、欠測・相関・制約・等値・混合方向・新目的による旧支配候補復帰を回帰検証する。現段階は規則の査読対象であり、実候補front/探索収束/物理検証は未達。#127 のチェックを閉じない。
+#130で上記規則の実装と合成回帰10件を追加。#132は同一ファイル内容を依存として取り込み、全792候補の完成機保証境界と制約適合が未知である状態を判定する。#130を先に独立承認・マージし、#132では同一ファイルを重複実装しない。#125/#126の比較可能な実データ・保証区間取得後、厳密rankとの照合、相関・新目的による旧支配候補復帰を追加検証する。実候補保証front/探索収束/物理検証は未達。#127 のチェックを閉じない。

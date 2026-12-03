@@ -283,6 +283,9 @@ UTC as-of date (null only for date-independent computations).
 The caller must provide the entire dependency closure and appropriate
 environment identity; no automatic completeness proof exists yet.
 No mtime or approximate numeric equivalence key.
+All key strings (including map names and nested settings) must consist
+of Unicode scalar values; literal surrogate code points are rejected.
+No Unicode normalization is applied.
 
 One binary blob stores magic, bounded manifest length, version,
 key, payload byte length, SHA-256 and exact payload. The read path
@@ -292,6 +295,12 @@ explicitly return True on both hit and generated content; a rejected
 hit regenerates, a rejected generation propagates. Generation and
 validation failure do not publish a new entry. A same-directory staged
 file, flush/fsync and os.replace publish complete contents atomically.
+Excessive JSON nesting in the bounded manifest is classified as
+invalid storage at the parser boundary, triggering regeneration.
+Validator ValueError (or a return value other than True) rejects a hit;
+other validator exceptions, including I/O and recursion errors,
+propagate instead of being mistaken for a storage miss. Generator
+exceptions also propagate without publishing a new entry.
 Concurrent writers may redundantly generate and replace complete
 validated objects; no single-flight guarantee or directory power-loss
 durability claim. An absent entry is a normal miss. Single-output

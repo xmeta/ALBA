@@ -80,7 +80,30 @@ def _validate(profile, candidates):
         if set(gates) != set(ISSUE_GROUPS) or any(v not in ('OPEN', 'PASS', 'FAIL') for v in gates.values()):
             raise ValueError('invalid physical issue groups')
         state = INFEASIBLE if 'FAIL' in gates.values() else c['feasibility']
-        rows.append((c, state, _bounds(c['intervals'], objectives)))
+        bounds = _bounds(c['intervals'], objectives)
+        # An observed contradiction in the same comparison contract must
+        # never serve as a dominance or coverage witness. A domain-infeasible
+        # candidate may still be feasible at particular observations.
+        scenarios = c.get('scenarios', {})
+        if not isinstance(scenarios, dict):
+            raise ValueError('invalid scenarios')
+        for sid, record in scenarios.items():
+            if not isinstance(sid, str) or not sid or record['feasibility'] not in STATES:
+                raise ValueError('invalid scenario identity or feasibility')
+            if state == FEASIBLE and record['feasibility'] == INFEASIBLE:
+                raise ValueError('domain feasibility contradicts observed scenario')
+            metrics = record['metrics']
+            if set(metrics) - set(objectives):
+                raise ValueError('unexpected scenario objective')
+            for k, value in metrics.items():
+                if value is None:
+                    continue
+                if not _number(value):
+                    raise ValueError('invalid scenario objective')
+                normalized = value if objectives[k] == 'min' else -value
+                if bounds[k] is not None and not bounds[k][0] <= normalized <= bounds[k][1]:
+                    raise ValueError('scenario outside guaranteed interval: ' + k)
+        rows.append((c, state, bounds))
     return sorted(rows, key=lambda r: r[0]['id'])
 
 

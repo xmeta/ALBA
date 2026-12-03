@@ -153,9 +153,25 @@ def price_record(row, price):
             and row['all_listed_items_available_verified'] is False, 'unqualified partial prices only')
     lines = row['purchase_lines']
     require(len(lines) == row['priced_purchase_line_count'] == 5
-            and len({x['role'] for x in lines}) == 5, 'partial price coverage')
+            and len({x['sku'] for x in lines}) == 5, 'partial price coverage')
+    specs = {
+        '61903-2RS1': ('shoulder bearings', 2, ['J1_lower_bearing', 'J1_nested_bearing'], None),
+        '61908-2RS1': ('shoulder bearings', 2, ['J2_lower_bearing', 'J2_upper_bearing'], None),
+        'CPFT2018RC': ('upper tube blank', 1, [['upper', 'two trimmed tubes']],
+                       134. if row['source_identity'][1] == 'section' else 136.),
+        'CPFT1816RC': ('fore tube blank', 1, [['fore', 'two trimmed tubes']], 140.),
+    }
+    rings = {x['sku'] for x in lines} & {'RE2008UUC0', 'RE2508UUC0'}
+    require(len(rings) == 1, 'elbow ring SKU')
+    specs[next(iter(rings))] = ('elbow bearing', 1,
+        [['upper', 'ring_catalogue_upper'], ['fore', 'ring_catalogue_fore']], None)
+    require(set(specs) == {x['sku'] for x in lines}, 'purchase SKU set')
     obs = {x['id']: x for x in price['observations']}
     for line in lines:
+        role, expected_qty, ids, cut = specs[line['sku']]
+        require(line['role'] == role and line['quantity_required'] == expected_qty
+                and sorted(line['represented_ids']) == sorted(ids)
+                and line['cut_length_mm'] == cut, 'purchase role or geometry mismatch')
         o = obs[line['observation_id']]
         qty, pack = line['quantity_required'], line['package_qty']
         require(type(qty) is int and qty > 0 and type(pack) is int and pack > 0
@@ -169,6 +185,10 @@ def price_record(row, price):
                 and line['actual_installed_cost_JPY'] is None, 'purchase observation mismatch')
     require(sum(x['purchase_reference_JPY'] for x in lines)
             == row['listed_partial_purchase_JPY'], 'partial subtotal mismatch')
+    unknown = row['unpriced_moving_rows']
+    require(len({(x['owner'], x['name']) for x in unknown}) == len(unknown)
+            and all(x['actual_price_JPY'] is None and number(x['allocated_mass_kg'])
+                    and x['allocated_mass_kg'] >= 0 for x in unknown), 'unpriced rows')
     return dict(status='PARTIAL_LISTINGS_ONLY', listing_basis=price['basis'],
                 observed_date=price['observed_date'], purchase_lines=lines,
                 listed_partial_purchase_JPY=row['listed_partial_purchase_JPY'],

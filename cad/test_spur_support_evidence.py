@@ -20,7 +20,7 @@ class SpurSupportEvidenceTests(unittest.TestCase):
         for v in (0.,-1.,float('nan'),True):
             with self.assertRaises(ValueError):radial_reference(v,o,300.)
         p=procurement(o,r)
-        self.assertEqual([(a['required_bearings'],a['manufacturer_standard_subtotal_JPY_ex_tax'],a['unavailable_retail_hypothetical_quantity'],a['unavailable_retail_hypothetical_subtotal_JPY_tax_included']) for a in p],[(2,1800,3,1257),(20,18000,20,8380)])
+        self.assertEqual([(a['required_bearings'],a['retailer_reported_suggested_subtotal_JPY_ex_tax'],a['unavailable_retail_hypothetical_quantity'],a['unavailable_retail_hypothetical_subtotal_JPY_tax_included']) for a in p],[(2,1800,3,1257),(20,18000,20,8380)])
         self.assertTrue(all(a['actual_orderable_quote_JPY'] is None for a in p))
 
     def test_report(self):
@@ -68,6 +68,10 @@ class SpurSupportEvidenceTests(unittest.TestCase):
             self.assertIsNone(screen['actual_full_clearance'])
             for f in ('actual_abutment_fillet','actual_bearing_ring_mass_split','actual_preload','actual_mount','actual_axial_retention'):
                 self.assertIsNone(c[f])
+        self.assertEqual(r['nonnegative_local_geometry_count'],576)
+        fixed={(32.,22.):.054827722919,(32.,30.):.064239573226,(36.,22.):.065633042356,(36.,30.):.079847256857}
+        for k,x in layouts.items():
+            self.assertAlmostEqual(x['cartridge']['represented_new_stock_mass_kg'],fixed[k[-1],k[-2]],places=10)
         self.assertEqual(r['nonnegative_local_geometry_count'],sum(x['screen']['nonnegative_represented_envelopes'] for x in layouts.values()))
         for x in r['cases']:
             k=tuple(x['source_identity']);parent=cases[k[:-1]];lk=(*parent['layout_identity'],k[-1]);l=layouts[lk]

@@ -190,7 +190,9 @@ jobs:
       - run: python cad/test_positive_offset_spur.py
       - run: python cad/spur_support_evidence.py --report results/cad_spur_support_evidence.json
       - run: python cad/test_spur_support_evidence.py
-      - run: python cad/supported_spur_allocation.py --report results/cad_supported_spur_allocation.json
+      - run: python cad/test_shared_cycle_kernel.py
+      - run: python cad/supported_spur_allocation.py --report results/cad_supported_spur_allocation.json --verify-cycle-reuse --cycle-profile results/performance/supported-cycle.json
+      - run: python performance/test_cycle_profile.py
       - run: python cad/test_supported_spur_allocation.py
       - run: python cad/test_spur_stop_reuse.py
       - run: python cad/monolithic_output_reference.py --report results/cad_monolithic_output_reference.json --verify-stop-reuse --stop-profile results/performance/monolithic_output_reference-stop.json

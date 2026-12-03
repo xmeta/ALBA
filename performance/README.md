@@ -715,3 +715,56 @@ execution skipping or persistent cross-run acceptance is introduced.
 Actual different-revision runtime validation, independent low-cost
 semantic validation, full CI performance, and all remaining #106
 composite criteria still require evidence.
+
+## Phase 1: two-real-revision common-envelope shadow trial
+
+PR #116 accepted and merged a813c8d after both CI successes.
+Packaging job 144297920214 (run 47119077740) reported regeneration
+15.303424801/13.940194027/13.933505294 s and validated warm transport
+0.711284792/0.738482015/0.725700931 s (medians 13.940194027 s and
+0.725700931 s). No observed undeclared dependencies or blockers.
+The measured ratio is not a production CI speedup, and the independent
+fresh comparison oracle still exists in those same-revision timings.
+Different runner conditions preclude a controlled #115/#116 comparison.
+
+The new optional Common envelope revision trial workflow is separate
+from the mandatory Numerical verification and Packaging screen.
+Both historical revisions are pinned to exact commit SHAs:
+5670b330864be6bc1c18a8d59b42694ee1701580 and
+3161b69cdd2ceaf964c8c33426889020494041a2. GitHub MCP compare
+reported one descendant commit with only performance/README.md
+changed. common_revision_fixture.json records the MCP-fetched Git
+blob IDs of all 32 declared source/input files and the different
+README blob IDs. CI's standard read-only checkout action supplies
+both snapshots in distinct sibling directories on the same runner.
+Before and after each generation, verify each of the 33 expected
+file blobs and the declared context; verify the head before and
+after restoration, and both contexts before reporting. This verifies
+the declared snapshot bytes and distinguishing documentation, not
+an independently authenticated complete tree or runtime closure.
+
+In a single isolated temporary CAS, independently generate the
+original CLI report/manifest in the base snapshot, populate the cache,
+then request the head input key. Require equal declared contexts and
+keys, a real hit without invoking the head generator, and validate
+the restored bytes against the base bytes. Only after that request
+independently run the head original CLI and require complete byte
+equality (including the existing envelope populations, manifest and
+OPEN gates). Require matching worker environments and mapped-file
+observations. The fresh head generation remains mandatory for this
+experiment, so production computation is not skipped. A miss or
+unexpected dependency fails the qualification rather than being
+accepted. Source/upstream/setting key mutations are negative
+synthetic context fixtures only; no changed-physics revision
+execution or real computation fallback is claimed.
+
+The trial records exact revision identifiers, observed blobs, contexts,
+keys, worker observations, generation/restore wall timings and both
+output digests. The output hash is never part of the input key.
+The workflow is path-triggered for relevant pilot changes and manually
+dispatchable; existing required workflows are untouched. No cross-run
+cache, low-cost independent validator, production acceptance, or
+full-CI speedup proof. Native/external read closure remains unresolved.
+The new snapshot/fixture regressions and actual CI must pass before
+accepting this PR. All #106 composite acceptance conditions retain
+their existing scope.

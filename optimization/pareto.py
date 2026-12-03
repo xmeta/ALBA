@@ -23,6 +23,48 @@ def dominates(a,b,objectives):
     return all(i<=j for i,j in zip(x,y)) and any(i<j for i,j in zip(x,y))
 
 
+def _dominance_witnesses(eligible,objectives):
+    """Exact dominance using sorted objective groups and Python integer bitsets.
+
+    No float coercion, tolerance, or loss of integer precision. Bit indices
+    are sorted IDs, so each witness list is emitted in canonical order.
+    Every eligible candidate, including ties, retains its original identity.
+    """
+    ordered=sorted(eligible,key=lambda c:c['id'])
+    n=len(ordered)
+    if not n:return {}
+    weak=[(1<<n)-1]*n
+    strict=[0]*n
+    for key,direction in objectives.items():
+        values=[c['metrics'][key] for c in ordered]
+        order=sorted(range(n),key=values.__getitem__,reverse=direction=='max')
+        prefix=0
+        start=0
+        while start<n:
+            end=start+1
+            value=values[order[start]]
+            group=1<<order[start]
+            while end<n and values[order[end]]==value:
+                group|=1<<order[end]
+                end+=1
+            inclusive=prefix|group
+            for pos in order[start:end]:
+                weak[pos]&=inclusive
+                strict[pos]|=prefix
+            prefix=inclusive
+            start=end
+    witnesses={}
+    for i,c in enumerate(ordered):
+        bits=weak[i]&strict[i]
+        ids=[]
+        while bits:
+            bit=bits&-bits
+            ids.append(ordered[bit.bit_length()-1]['id'])
+            bits^=bit
+        witnesses[c['id']]=ids
+    return witnesses
+
+
 def rank(profile,candidates):
     """Return conditional non-dominated IDs and auditable exclusion reasons.
 
@@ -55,7 +97,7 @@ def rank(profile,candidates):
             elif not _number(v): raise ValueError('invalid objective '+k)
         if reasons: excluded.append({'id':c['id'],'reasons':sorted(reasons)})
         else: eligible.append(c)
-    witnesses={c['id']:sorted(b['id'] for b in eligible if b['id']!=c['id'] and dominates(b['metrics'],c['metrics'],objectives)) for c in eligible}
+    witnesses=_dominance_witnesses(eligible,objectives)
     front=sorted(k for k,v in witnesses.items() if not v)
     # Axis extremes are representative options, not weighted scores or winners.
     by_id={c['id']:c for c in eligible}

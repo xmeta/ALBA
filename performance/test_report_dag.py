@@ -16,7 +16,13 @@ def spec():return json.loads(GRAPH.read_text())
 class ReportDAGTests(unittest.TestCase):
     def test_cli_edges_and_workflow_order(self):
         g=ReportDAG(spec())
-        self.assertEqual(len(g.nodes),12)
+        self.assertEqual(len(g.nodes),51)
+        self.assertEqual(sum(len(n['depends_on']) for n in g.nodes.values()),163)
+        self.assertEqual(len(g.input_consumers),19)
+        self.assertEqual({p for p in g.input_consumers if p.startswith('results/')},{
+            'results/cad_cross_roller_handoff.json','results/cad_domestic_axial_trade.json',
+            'results/cad_elbow_bearing_reactions.json','results/cad_elbow_distal_loads.json',
+            'results/cad_elbow_web_relocation.json','results/cad_integrated_elbow.json'})
         workflow=(ROOT/'.github/workflows/cad-screen.yml').read_text()
         positions={}
         for i,n in g.nodes.items():
@@ -29,6 +35,11 @@ class ReportDAGTests(unittest.TestCase):
                     self.assertEqual(len(x.args),1)
                     self.assertIsInstance(x.args[0],ast.Constant)
                     inputs.add('results/'+x.args[0].value)
+                if (isinstance(x,ast.BinOp) and isinstance(x.op,ast.Div)
+                        and isinstance(x.left,ast.Attribute) and isinstance(x.left.value,ast.Name)
+                        and x.left.value.id=='a' and x.left.attr=='evidence_dir'
+                        and isinstance(x.right,ast.Constant)):
+                    inputs.add('results/'+x.right.value)
                 if isinstance(x,ast.BinOp) and isinstance(x.op,ast.Div) and isinstance(x.left,ast.Name) and x.left.id=='ROOT':
                     if isinstance(x.right,ast.Constant) and x.right.value!='results':
                         inputs.add(x.right.value)
@@ -43,6 +54,12 @@ class ReportDAGTests(unittest.TestCase):
         for i,n in g.nodes.items():
             for d in n['depends_on']:self.assertLess(positions[d],positions[i])
         self.assertEqual(set(g.order),set(g.nodes))
+        # Check coverage of simple CLI report commands; explicit exceptions
+        # have hidden inputs or multi-output/validation behavior.
+        import re
+        simple=set(re.findall(r'- run: python cad/([a-z0-9_]+)\.py --report results/cad_[a-z0-9_]+\.json',workflow))
+        self.assertEqual(simple-set(g.nodes),{'drive_intake_traces','domestic_belt_screen','domestic_packaging','cross_roller_handoff'})
+        self.assertEqual(set(g.nodes)-simple,{'domestic_belt_quote_intake','transmission_evidence_ledger'})
 
     def test_transitive_and_fail_closed_plans(self):
         g=ReportDAG(spec())
@@ -76,7 +93,14 @@ class ReportDAGTests(unittest.TestCase):
                         self.assertIn('unresolved_generated_input:'+name,p['reasons'][n['id']])
         nominal=affected(['config/nominal.toml'])
         self.assertIn('integrated_procurement',nominal['affected'])
-        self.assertIn('unresolved_generated_input:results/cad_evidence_mass_tip.json',nominal['reasons']['integrated_procurement'])
+        self.assertIn('changed:config/nominal.toml',nominal['reasons']['evidence_mass_tip'])
+        self.assertIn('changed:config/nominal.toml',nominal['reasons']['direct_drive_reference'])
+        self.assertIn('upstream:evidence_mass_tip',nominal['reasons']['integrated_procurement'])
+        self.assertIn('upstream:direct_drive_reference',nominal['reasons']['integrated_procurement'])
+        # Earlier boundary reports now have explicit producer edges.
+        self.assertNotIn('results/cad_evidence_mass_tip.json',g.input_consumers)
+        self.assertNotIn('results/cad_direct_drive_reference.json',g.input_consumers)
+        self.assertIn('evidence_mass_tip',g.nodes['integrated_procurement']['depends_on'])
         support=affected(['bom/spur_support_catalogue.json'])
         self.assertIn('changed:bom/spur_support_catalogue.json',support['reasons']['spur_support_evidence'])
         self.assertIn('upstream:spur_support_evidence',support['reasons']['supported_spur_allocation'])

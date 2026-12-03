@@ -102,6 +102,22 @@ class PositiveOffsetSpurTests(unittest.TestCase):
             self.assertIsNone(x['actual_support_mass_kg']);self.assertIsNone(x['actual_installed_mass_kg']);self.assertFalse(x['actual_qualified'])
             by[x['id']]=x
         self.assertEqual(len(by),864)
+        self.assertEqual(clear,288)
+        self.assertEqual(sum(x['scalar_reference_met'] for x in by.values()),432)
+        for name,lo,hi in (
+            ('moving_allocation_kg',1.009089818296,2.584874699981),
+            ('max_matched_positive_net_mechanical_work_J',10.767605881575,12.893247177975),
+            ('max_matched_net_mechanical_power_W',48.039590455526,62.467651890849),
+            ('max_stop_moving_force_triangle_N',104.458936863167,125.913269032880),
+            ('max_stop_whole_moment_triangle_Nm',41.447118170392,46.029239681039),
+            ('near_support_reaction_N',402.329005375,1406.734487889),
+            ('ideal_shaft_deflection_mm',.000643714470,.003665563742),
+        ):
+            vals=[x['metrics'][name] for x in by.values()]
+            self.assertAlmostEqual(min(vals),lo,places=7)
+            self.assertAlmostEqual(max(vals),hi,places=7)
+        for k,count in (('motor_peak_utilization',576),('matched_motor_rms_utilization',720),('motor_stop_triangle_utilization',432)):
+            self.assertEqual(sum(x['metrics'][k]<=1 for x in by.values()),count)
         p=r['profiles'][0];rank=p['ranking'];obj=p['profile']['objectives']
         self.assertEqual(rank['eligible_count'],864);self.assertFalse(rank['release_authority'])
         def dom(a,b):

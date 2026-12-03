@@ -1406,3 +1406,55 @@ extension-only torsional stiffness (assumed G=26 GPa). No assembled
 stiffness, actual bearing capacity, qualified fit, cost or performance.
 Keep all upstream candidates and separate conditional front; no fixed
 mass cutoff or physical authorization. All physical gates OPEN.
+
+## Catalogue-linked spur support cartridge and face load (PR #101 follow-up)
+
+NSK 6001DDU (12/28/8 mm, 22 g reference per bearing, C=5600 N,
+C0=2370 N, grease limiting speed 18000 rpm, CN) matches the prior
+hypothetical bearing envelope. Manufacturer product page dated
+observation 2026-12-03 in bom/spur_support_catalogue.json: shaft
+abutment diameter 14..15.5 mm, housing abutment opening <=26 mm,
+fillet radius <=0.3 mm, reference standard price 900 JPY ex tax.
+Kaunet A0N3-0586 displays 419 JPY incl tax, minimum 3, conflicting
+5100/2390 N ratings and unavailable/discontinued text alongside
+conditional dispatch/cart controls. Preserve conflicting observation,
+use manufacturer ratings, do not claim stock or actual quotation.
+Lot 1/10 bearing-only cost references: manufacturer 1800/18000 JPY
+ex tax; unavailable retailer hypothetical minimum quantity 3/20,
+1257/8380 JPY incl tax. Neither is actual installed cost.
+
+For each 288 positive-offset placement geometry, add two cartridge
+stock variants OD32/36 mm: continuous aluminum sleeve ID28,
+central aluminum outer spacer ID26/OD28, steel inner spacer ID12/
+OD14.5. Axial bounds derive from actual prior bearing envelopes.
+Disjoint stock annuli, nominal abutment interfaces only; check added
+pieces against retained and prior added envelopes and each other.
+576 geometry variants, 1728 case references to the 864 upstream
+allocations. Catalogue pair mass 44 g; calculate represented support
+subtotal including sleeve/spacers. Actual bearing ring mass ownership,
+mount/retention/preload, fits, tolerances, fillets, rotor coupling and
+housing anchorage remain OPEN. No new dynamics with incomplete mass;
+arithmetic partial mass is not installed mass, and prior demands are
+not recomputed with this stock. No new physical ranking.
+
+Using the parent stop reaction and canonical speed-box witness,
+report C0/P under hypothetical purely radial load and (C/P)^3 million
+revolutions under hypothetical constant load and standard rotating
+life assumptions (NSK life formula source). These are not actual
+static safety or oscillatory fatigue life, nor duty cycle life hours.
+No bearing selection or capacity conclusion.
+
+Both nominal bridge/extension and terminal/bridge annular faces
+carry the same transmitted torque in series under an ideal pure
+torsion assumption. With A=pi(ro²-ri²), uniform pressure effective
+radius r=2/3*(ro³-ri³)/(ro²-ri²), necessary peak tangential traction
+lower bound T/(A*r), and illustrative friction coefficients .1/.2/.3,
+required uniform-pressure clamp reference T/(mu*r) per face.
+Not actual bolt preload, friction coefficient, joint strength or
+stiffness; bending, separation, fatigue and axial retention unknown.
+
+Pin independent #101 counts and extrema; check each web geometry
+against support parent even when a shared layout is reused. Preserve
+all 792 common, 864 offset and other upstream candidates. No fixed
+mass cutoff, actual procurement or operation authorization. All
+physical gates OPEN.

@@ -1,0 +1,46 @@
+{
+  "schema": "alba-spur-support-catalogue-v1",
+  "observed_date": "2026-12-03",
+  "manufacturer": {
+    "name": "NSK",
+    "sku": "6001DDU",
+    "url": "https://www.nsk.com/jp-ja/engineering/products/bearings/ball-bearings/deep-groove-ball-bearings/single-row-deep-groove-ball-bearings/6001ddu-apn.html",
+    "source_kind": "manufacturer_product_page",
+    "dimensions_mm": [
+      12,
+      28,
+      8
+    ],
+    "mass_kg": 0.022,
+    "basic_dynamic_radial_rating_N": 5600,
+    "basic_static_radial_rating_N": 2370,
+    "grease_limiting_speed_rpm": 18000,
+    "shaft_abutment_diameter_min_mm": 14,
+    "shaft_abutment_diameter_max_mm": 15.5,
+    "housing_abutment_diameter_max_mm": 26,
+    "abutment_fillet_max_mm": 0.3,
+    "bearing_chamfer_min_mm": 0.3,
+    "radial_clearance": "CN",
+    "seal": "DDU",
+    "standard_price_JPY_ex_tax": 900,
+    "actual_stock": null
+  },
+  "retailer": {
+    "name": "Kaunet",
+    "sku": "6001DDU",
+    "listing_id": "A0N3-0586",
+    "url": "https://www.kaunet.com/kaunet/goods/A0N30586/",
+    "unit_price_JPY_tax_included": 419,
+    "minimum_order_units": 3,
+    "package_units": 1,
+    "availability": "UNAVAILABLE_TEXT_PRESENT_CHECKOUT_UNVERIFIED",
+    "business_only": true,
+    "listed_dynamic_radial_rating_N": 5100,
+    "listed_static_radial_rating_N": 2390,
+    "actual_quote": null,
+    "note": "Page text includes unavailable/discontinued messages and conditional dispatch date/cart controls. Do not infer stock. Retailer ratings differ from current manufacturer page; do not use retailer ratings for sizing."
+  },
+  "life_formula_url": "https://www.nsk.com/tools-resources/abc-bearings/dynamic-load-ratings-and-fatigue-life/",
+  "actual_installed_capacity": null,
+  "actual_landed_cost_JPY": null
+}

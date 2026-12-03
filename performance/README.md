@@ -147,3 +147,62 @@ Targets (PR <=60 s, full <=300 s, kernel >=10x, 100k) remain OPEN.
 Historical CI evidence shows the full job still takes 18m24s.
 No performance acceptance box is marked complete merely because
 instrumentation exists.
+
+## Phase 1: exact in-process stop equivalence
+
+For monolithic_output_reference and hybrid_split_dowel, build immutable
+stop plans from the validated canonical boxes. Group only identical
+typed physical inputs (payload, both speed and acceleration bounds).
+Float keys use IEEE-754 bytes including signed zero; integers are not
+converted to float. Restore each original payload, setting, pose and
+ray occurrence in original order. No condition is removed. The scalar
+oracle keeps an independent ungrouped snapshot of all box inputs.
+
+Reuse distal q2 by algorithm version, exact L1, L2, tool mass, fore
+mass/COM/centroidal inertia and the ordered physical stop groups.
+Upper coefficients, shoulder moment and motor/rotor terms are computed
+per candidate, using the original scalar operation order. No equivalence
+is inferred from motor name, candidate category or rounded masses.
+There is no disk cache, persistent trust, cross-process sharing or
+approximate key. The instance is reset for each report. This version
+does not cache normal trajectories or other report stages.
+
+Migration CI explicitly requests --verify-stop-reuse for both reports.
+Compare every reconstructed row, in order, by exact JSON encoding with
+the unchanged spur_elbow_reference.stop scalar oracle on the original
+ungrouped inputs. 864 + 1728 candidates, 165888 + 331776 = 497664
+logical rows audited; unchanged report schema, digest inputs, existing
+fronts, IDs, stop maxima and all previous tests. The audit itself adds
+runtime; it is not a benchmark of optimized production wall time.
+Performance sidecars in results/performance record candidate calls,
+logical rows, physical evaluations, fore cache hits/misses and fore
+kernel evaluations, optimized/scalar kernel wall separately. These
+times exclude audit JSON equality comparison, report serialization,
+process startup, model construction and other report logic.
+
+Reproduce (after generating all prerequisite evidence in workflow order):
+
+```sh
+python cad/monolithic_output_reference.py --report /tmp/mono-scalar.json --no-stop-reuse --stop-profile /tmp/mono-scalar-profile.json
+python cad/monolithic_output_reference.py --report /tmp/mono-reuse.json --stop-profile /tmp/mono-reuse-profile.json
+cmp /tmp/mono-scalar.json /tmp/mono-reuse.json
+python cad/hybrid_split_dowel.py --report /tmp/hybrid-scalar.json --no-stop-reuse --stop-profile /tmp/hybrid-scalar-profile.json
+python cad/hybrid_split_dowel.py --report /tmp/hybrid-reuse.json --stop-profile /tmp/hybrid-reuse-profile.json
+cmp /tmp/hybrid-scalar.json /tmp/hybrid-reuse.json
+```
+
+Both hybrid commands read the same monolithic prerequisite from results/.
+To reproduce timing, run each command through profile_step.py, repeat
+at least three times alternating order, hold the input files fixed,
+record their SHA-256 and environment, compare full output bytes, and
+report median/min/max. The scalar fallback is available without
+sharing, not a new physical model. Actual observed distinct groups
+and speedup are pending full CI; independent review group counts
+are hypotheses, not asserted exact-bit cache hit rates. Full repeated
+baseline and after wall/CPU/RSS benchmarks remain pending.
+
+Next: extend exact equivalence only after measured audit evidence,
+particularly supported_spur_allocation normal cycle and common
+mechanical kernels. Then content-addressed validated cache, dependency
+DAG and Rust stages. #106 remains OPEN; no performance acceptance
+target or physical gate changed.

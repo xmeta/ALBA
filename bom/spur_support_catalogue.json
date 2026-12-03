@@ -22,7 +22,6 @@
     "bearing_chamfer_min_mm": 0.3,
     "radial_clearance": "CN",
     "seal": "DDU",
-    "standard_price_JPY_ex_tax": 900,
     "actual_stock": null
   },
   "retailer": {
@@ -38,7 +37,9 @@
     "listed_dynamic_radial_rating_N": 5100,
     "listed_static_radial_rating_N": 2390,
     "actual_quote": null,
-    "note": "Page text includes unavailable/discontinued messages and conditional dispatch date/cart controls. Do not infer stock. Retailer ratings differ from current manufacturer page; do not use retailer ratings for sizing."
+    "note": "Page text includes unavailable/discontinued messages and conditional dispatch date/cart controls. Do not infer stock. Retailer ratings differ from current manufacturer page; do not use retailer ratings for sizing.",
+    "reported_manufacturer_suggested_price_JPY_ex_tax": 900,
+    "suggested_price_source_kind": "retailer_reported_manufacturer_suggested_price"
   },
   "life_formula_url": "https://www.nsk.com/tools-resources/abc-bearings/dynamic-load-ratings-and-fatigue-life/",
   "actual_installed_capacity": null,

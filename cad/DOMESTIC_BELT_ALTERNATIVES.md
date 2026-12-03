@@ -1414,12 +1414,12 @@ C0=2370 N, grease limiting speed 18000 rpm, CN) matches the prior
 hypothetical bearing envelope. Manufacturer product page dated
 observation 2026-12-03 in bom/spur_support_catalogue.json: shaft
 abutment diameter 14..15.5 mm, housing abutment opening <=26 mm,
-fillet radius <=0.3 mm, reference standard price 900 JPY ex tax.
+fillet radius <=0.3 mm, technical catalogue price not verified. Kaunet reports manufacturer suggested price 900 JPY ex tax.
 Kaunet A0N3-0586 displays 419 JPY incl tax, minimum 3, conflicting
 5100/2390 N ratings and unavailable/discontinued text alongside
 conditional dispatch/cart controls. Preserve conflicting observation,
 use manufacturer ratings, do not claim stock or actual quotation.
-Lot 1/10 bearing-only cost references: manufacturer 1800/18000 JPY
+Lot 1/10 bearing-only cost references: retailer-reported manufacturer suggested price 1800/18000 JPY
 ex tax; unavailable retailer hypothetical minimum quantity 3/20,
 1257/8380 JPY incl tax. Neither is actual installed cost.
 
@@ -1458,3 +1458,42 @@ against support parent even when a shared layout is reused. Preserve
 all 792 common, 864 offset and other upstream candidates. No fixed
 mass cutoff, actual procurement or operation authorization. All
 physical gates OPEN.
+
+## Supported spur stock allocation and bearing spin sensitivity (PR #102 follow-up)
+
+Correct price provenance: NSK product page supplies technical ratings and
+dimensions, not a verified price. Kaunet reports the manufacturer suggested
+price of 900 JPY ex tax, separately from its unavailable 419 JPY listing.
+Pin #102 576 local geometry count, four cartridge subtotal references, and
+check each source-to-layout identity instead of only matching sets.
+
+For each 1728 cartridge/candidate reference, add all three stock annuli and
+two catalogue bearing masses once to the upper moving link at the pinion
+axis. Preserve all original undimensioned mounting allowances; no actual
+overlap resolution, complete BOM or installed mass. Effective rotating
+bearing mass fractions 0.25 and 0.75 are two hypothetical sensitivities,
+not measured inner ring/rolling element mass fractions or bounds. For both
+fractions use full catalogue annulus polar inertia per unit mass, so
+the upper planar mass/COM/I does not change when spin fraction changes.
+Inner spacer and effective rotating bearing fractions contribute their
+polar inertia to the moving-carrier spin correction, in addition to the
+prior rotor/pinion/shaft contribution. No duplicate mass or rigid-spin
+inertia. Actual internal bearing motion and inertia remain unresolved.
+
+3456 conditional allocation cases, 248832 normal cycles, 663552 stop
+conditions, and 82944 matched common-reference cycles. Recompute scalar
+motor demand and common mechanical work, power, force and moment.
+The planar distal gear load remains unchanged by upper-only added mass;
+ideal support reactions and face reference use the recomputed transmitted
+output load, not a prediction of actual combined bearing loads.
+Independent mass and first/second moment arithmetic, complete stop
+maxima and per-fraction dominance checks. Two separate eight-objective
+conditional profiles: do not optimize over the assumed spin fraction.
+No complete-system ranking, actual capacity, retention, mount, fastening,
+life, thermal, cost or fit conclusion. All upstream designs retained;
+no fixed mass exclusion or physical release. All physical gates OPEN.
+
+Next resolve the positive load path and housing anchorage, including
+monolithic/keyed alternatives to the friction-only face hypothesis,
+and actual ring/seal seat geometry, preload/thermal expansion, coupling,
+verified mass ownership, assembled stiffness/TCP and full cost.

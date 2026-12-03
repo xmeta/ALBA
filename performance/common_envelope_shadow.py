@@ -14,6 +14,7 @@ from pathlib import Path
 import platform
 import runpy
 import struct
+import statistics
 import subprocess
 import sys
 import tempfile
@@ -21,7 +22,7 @@ import time
 from content_cache import ContentCache,cache_key,canonical,digest_bytes,file_sha256,strict_json
 
 ROOT=Path(__file__).resolve().parents[1]
-VERSION='alba-common-envelope-shadow-v1'
+VERSION='alba-common-envelope-shadow-v2'
 REPORT='results/cad_remote_common_envelope.json'
 MANIFEST='results/cad_remote_common_envelope_manifest.json'
 SOURCES=tuple('cad/'+x+'.py' for x in (
@@ -92,8 +93,43 @@ def payload_valid(payload,reference):
         and all(manifest[k+'_report_sha256']==report[k+'_manifest']['canonical_report_sha256']
                 for k in ('drag','bearing','distal')))
 
+def native_inventory():
+    """Observed Linux loaded file mappings, not complete native read closure."""
+    maps=Path('/proc/self/maps')
+    if not maps.is_file():return dict(supported=False,files_sha256={},unresolved=[])
+    paths=set();unresolved=set()
+    for line in maps.read_text().splitlines():
+        parts=line.split(maxsplit=5)
+        if len(parts)!=6 or not parts[5].startswith('/'):continue
+        name=parts[5]
+        if name.endswith(' (deleted)'):unresolved.add(name);continue
+        paths.add(name)
+    hashes={}
+    for name in sorted(paths):
+        try:
+            p=Path(name)
+            if not p.is_file():raise OSError('not a regular file')
+            hashes[str(p.resolve())]=file_sha256(p)
+        except OSError:unresolved.add(name)
+    return dict(supported=True,files_sha256=hashes,unresolved=sorted(unresolved))
+
+def observations(observed,expected_env):
+    unknown=sorted((set(observed['opened'])|set(observed['modules']))-set(SOURCES)-set(INPUTS))
+    reasons=[]
+    if unknown:reasons.append('undeclared_repository_dependency')
+    if observed['environment']!=expected_env:reasons.append('worker_environment_mismatch')
+    native=observed['native']
+    if not native['supported'] or native['unresolved']:reasons.append('unresolved_native_inventory')
+    return unknown,reasons
+
+def timing_summary(values):
+    return dict(count=len(values),seconds=values,minimum_seconds=min(values),
+                median_seconds=statistics.median(values),maximum_seconds=max(values),
+                range_seconds=max(values)-min(values))
+
 def worker(directory):
     """Run unchanged CLI, with observational repository file-read audit."""
+    worker_env=environment()
     observed=set()
     def audit(event,args):
         if event!='open' or not args or not isinstance(args[0],(str,bytes)):return
@@ -111,7 +147,9 @@ def worker(directory):
         if isinstance(f,str):
             p=Path(f).resolve()
             if p.is_relative_to(ROOT):modules.add(p.relative_to(ROOT).as_posix())
-    (directory/'observed.json').write_text(json.dumps(dict(opened=sorted(observed),modules=sorted(modules)),indent=2))
+    native=native_inventory()
+    (directory/'observed.json').write_text(json.dumps(dict(opened=sorted(observed),modules=sorted(modules),
+        environment=worker_env,native=native),indent=2,allow_nan=False))
 
 def main():
     p=argparse.ArgumentParser(description=__doc__)
@@ -125,39 +163,73 @@ def main():
     if not payload_valid(reference,reference):raise ValueError('fresh verified reference invalid')
     with tempfile.TemporaryDirectory(prefix='alba-common-shadow-') as tmp:
         directory=Path(tmp);cache=ContentCache(directory/'cas')
-        start=time.perf_counter()
-        subprocess.run([sys.executable,'-B','-X','pycache_prefix='+str(directory/'pycache'),
-            str(Path(__file__).resolve()),'--worker',str(directory)],cwd=ROOT,check=True)
-        generation_seconds=time.perf_counter()-start
-        generated=pack((directory/'report.json').read_bytes(),(directory/'manifest.json').read_bytes())
-        observed=strict_json((directory/'observed.json').read_bytes())
-        # All observed repo paths must be declared. Audit hooks do not
-        # cover arbitrary native reads and are not a security sandbox.
-        unknown=sorted((set(observed['opened'])|set(observed['modules']))-set(SOURCES)-set(INPUTS))
-        after=context(ROOT,environment())
-        if after!=before:raise ValueError('input/environment changed during shadow trial')
-        if not payload_valid(generated,reference):raise ValueError('independent common envelope differs')
-        events=[]
-        if not unknown:
-            def generate():return generated
-            for phase in ('cold','warm'):
-                t=time.perf_counter()
-                payload,event=cache.get_or_generate(key,generate,lambda b:payload_valid(b,reference))
-                event.update(phase=phase,cache_operation_seconds=time.perf_counter()-t)
-                if payload!=reference:raise ValueError('shadow restored output mismatch')
-                events.append(event)
-            if [x['status'] for x in events]!=['generated','hit']:raise ValueError('shadow cache transport')
-        result=dict(schema=VERSION,checkout_head=subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip(),
-            input_key=key,key_context=before,environment=env,observed_repository_dependencies=observed,
-            undeclared_observations=unknown,independent_regeneration_seconds=generation_seconds,
+        trials=[];events=[];all_observed=[];blocked=set();unknown=set()
+        regenerated=[];reused=[];native_reference=None;seed=None
+
+        def fresh(phase):
+            nonlocal native_reference,seed
+            target=directory/phase;target.mkdir()
+            start=time.perf_counter()
+            subprocess.run([sys.executable,'-B','-X','pycache_prefix='+str(directory/'pycache'),
+                str(Path(__file__).resolve()),'--worker',str(target)],cwd=ROOT,check=True)
+            elapsed=time.perf_counter()-start
+            generated=pack((target/'report.json').read_bytes(),(target/'manifest.json').read_bytes())
+            observed=strict_json((target/'observed.json').read_bytes())
+            u,reasons=observations(observed,env);unknown.update(u);blocked.update(reasons)
+            if native_reference is None:native_reference=observed['native']
+            elif observed['native']!=native_reference:blocked.add('worker_native_inventory_changed')
+            if context(ROOT,environment())!=before:raise ValueError('input/environment changed during shadow trial')
+            if not payload_valid(generated,reference):raise ValueError('independent common envelope differs')
+            all_observed.append(dict(phase=phase,**observed))
+            regenerated.append(elapsed);trials.append(dict(mode='regenerate',phase=phase,seconds=elapsed))
+            seed=generated
+            return generated
+
+        def transport(phase,*,expect_hit):
+            start=time.perf_counter()
+            payload,event=cache.get_or_generate(key,lambda:seed,lambda b:payload_valid(b,reference))
+            elapsed=time.perf_counter()-start
+            if payload!=reference:raise ValueError('shadow restored output mismatch')
+            if (event['status']=='hit')!=expect_hit:raise ValueError('unexpected cache status')
+            event.update(phase=phase,cache_operation_seconds=elapsed);events.append(event)
+            if expect_hit:
+                reused.append(elapsed);trials.append(dict(mode='restore',phase=phase,seconds=elapsed))
+
+        # Three paired observations, alternate pair order: R/W, W/R, R/W.
+        # Fresh comparison oracle already exists from mandatory full CI.
+        fresh('regenerate-1')
+        if not blocked:
+            transport('cold-publication',expect_hit=False)
+            transport('warm-1',expect_hit=True)
+            transport('warm-2',expect_hit=True)
+        fresh('regenerate-2')
+        fresh('regenerate-3')
+        if not blocked:
+            transport('warm-3',expect_hit=True)
+            # Negative trials are not counted as warm timings. Missing and
+            # corrupt entries recover using the independent fresh bytes.
+            cache.path(key).unlink()
+            transport('missing-recovery',expect_hit=False)
+            with cache.path(key).open('ab') as f:f.write(b'corrupt')
+            transport('corrupt-recovery',expect_hit=False)
+            if events[-1]['reason']!='invalid_or_unreadable':raise ValueError('corruption not detected')
+        # If a later worker disqualifies the candidate, no earlier observed
+        # transport timing is promoted to an eligible reuse trial.
+        eligible=not blocked and len(reused)==3
+        result=dict(schema=VERSION,checkout_head=os.environ.get('GITHUB_SHA'),
+            input_key=key,key_context=before,environment=env,worker_observations=all_observed,
+            undeclared_observations=sorted(unknown),reuse_blockers=sorted(blocked),
+            independent_regeneration_seconds=regenerated[0],trials=trials,
+            regeneration_summary=timing_summary(regenerated),
+            warm_restore_summary=timing_summary(reused) if reused else None,
             output_hashes={REPORT:digest_bytes(unpack(reference)[0]),MANIFEST:digest_bytes(unpack(reference)[1])},
             packed_output_sha256=digest_bytes(reference),events=events,
-            same_run_candidate_hit=not unknown,full_output_byte_equivalence=True,
+            same_run_candidate_hit=eligible,full_output_byte_equivalence=True,
             dependency_closure_proven=False,production_step_skipped=False,
             cross_revision_reuse_verified=False,cache_acceptance_authorized=False,physical_gates='OPEN')
     a.report.parent.mkdir(parents=True,exist_ok=True)
     a.report.write_text(json.dumps(result,indent=2,allow_nan=False)+'\n')
-    print('Common envelope shadow:',json.dumps(dict(input_key=key,unknown=unknown,
-        same_run_candidate_hit=result['same_run_candidate_hit'],regeneration_seconds=generation_seconds)))
+    print('Common envelope shadow:',json.dumps(dict(input_key=key,unknown=result['undeclared_observations'],blockers=result['reuse_blockers'],
+        same_run_candidate_hit=result['same_run_candidate_hit'],regeneration=result['regeneration_summary'],warm_restore=result['warm_restore_summary'])))
 
 if __name__=='__main__':main()

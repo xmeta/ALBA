@@ -12,7 +12,7 @@ from pathlib import Path
 import sys
 
 from assembly_geometry import build, write_cad, validate_mesh, _source_case, pose_assembly
-from assembly_clearance import sweep
+from assembly_clearance import sweep, nominal_interfaces
 from assembly_readiness import readiness
 from assembly_assessment import assess
 from integrated_design_intake import COUNTS, OBJECTIVES, VERSION
@@ -190,6 +190,7 @@ def generate(intake, market, directory, source_data=None, procurement_observatio
         if source_data is not None:
             package['manufacturing_readiness']=readiness(package,procurement_observations,source_data)
             package['sampled_clearance']=sweep(geometry)
+            package['nominal_interfaces']=nominal_interfaces(geometry)
             folded=pose_assembly(geometry,30.,-150.)
             folded_paths=write_cad(folded,directory/a/'folded')
             package['folded_mesh_validation']=validate_mesh(folded_paths['obj'].read_text(encoding='utf-8'))

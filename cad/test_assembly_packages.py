@@ -88,6 +88,10 @@ class AssemblyPackageTests(unittest.TestCase):
             self.assertEqual(clearance['pair_count'],len(clearance['pairs']))
             self.assertTrue(all(sum(x[k] for k in ('separated_samples','contact_possible_samples','overlap_possible_samples'))==99 for x in clearance['pairs']))
             ready=p['manufacturing_readiness']
+            interfaces=p['nominal_interfaces']
+            self.assertEqual(interfaces['check_count'],22)
+            self.assertTrue(all(x['nominal_contact_only'] and x['worst_case_fit_interval_mm'] is None
+                                and not x['actual_fit_verified'] for x in interfaces['checks']))
             self.assertTrue(ready['source_ledger_coverage_verified'])
             self.assertTrue(all(v['complete_cost_JPY'] is None for v in ready['lot_requirements'].values()))
             self.assertEqual(len(ready['physical_tests']),14)

@@ -91,3 +91,47 @@ def write_pose_examples(assembly,directory):
     for name,q1,q2 in [('extended',0.,0.),('folded',30.,-150.)]:
         out[name]=write_cad(pose_assembly(assembly,q1,q2),Path(directory)/name)
     return out
+
+
+def nominal_interfaces(assembly):
+    """Dimension checks on source-model mating surfaces, not manufacturing fits."""
+    parts={c['id']:c for c in assembly['components']}
+    if len(parts)!=len(assembly['components']) or assembly['pose']['q1_deg']!=0 or assembly['pose']['q2_deg']!=0:
+        raise ValueError('unique extended reference components required')
+    checks=[]
+    def mate(male,female,role):
+        a,b=parts[male],parts[female]
+        if a['shape']!='ring' or b['shape']!='ring' or a['axis']!=b['axis']:
+            raise ValueError('expected coaxial cylindrical interface')
+        k='xyz'.index(a['axis'])
+        off=math.hypot(*(a['center_mm'][i]-b['center_mm'][i] for i in range(3) if i!=k))
+        ma,mb=a['dimensions_mm'],b['dimensions_mm']
+        gap=2*(mb[2]-ma[0])
+        lo=max(a['center_mm'][k]-ma[1]/2,b['center_mm'][k]-mb[1]/2)
+        hi=min(a['center_mm'][k]+ma[1]/2,b['center_mm'][k]+mb[1]/2)
+        checks.append(dict(male_id=male,female_id=female,interface=role,
+                           nominal_male_diameter_mm=2*ma[0],nominal_female_diameter_mm=2*mb[2],
+                           nominal_diametral_gap_mm=gap,nominal_axis_offset_mm=off,
+                           nominal_axial_engagement_mm=max(0.,hi-lo),
+                           nominal_contact_only=abs(gap)<1e-9 and off<1e-9 and hi>lo,
+                           male_tolerance_mm=None,female_tolerance_mm=None,assembly_temperature_C=None,
+                           worst_case_fit_interval_mm=None,actual_fit_verified=False,
+                           required_evidence='manufacturing drawing, actual part tolerances, fit/retention selection, inspection and independent review'))
+    for male,female in [('shoulder_shaft','J1_lower_bearing'),('shoulder_shaft','J1_nested_bearing'),
+                        ('J1_lower_bearing','shoulder_J1_lower_seat'),('J1_nested_bearing','shoulder_sleeve_terminal'),
+                        ('shoulder_sleeve_long','J2_lower_bearing'),('shoulder_sleeve_long','J2_upper_bearing'),
+                        ('J2_lower_bearing','shoulder_J2_lower_seat'),('J2_upper_bearing','shoulder_J2_upper_seat'),
+                        ('elbow_steel_stub','elbow_bearing'),('elbow_bearing','elbow_outer_seat')]:
+        mate(male,female,'bearing nominal seat')
+    for sign,side in [('-1','left'),('1','right')]:
+        for prefix,link in [('link_shoulder_','upper'),('link_','fore')]:
+            tube=link+'_tube_'+side
+            adhesive=prefix+'adhesive'+sign
+            for tag in ('plug_root','plug_hollow'):
+                mate(prefix+tag+sign,adhesive,'insert to modeled adhesive')
+            mate(adhesive,tube,'modeled adhesive to tube bore')
+    return dict(candidate_id=assembly['candidate_id'],checks=checks,
+                check_count=len(checks),actual_assembly_fit_verified=None,physical_gates='OPEN',
+                limitations=['Nominal geometry only; zero diametral gap is an intended reference boundary, not a specified fit.',
+                             'No worst-case tolerance calculation until tolerance ranges are obtained.',
+                             'Contact, adhesives and retention must be verified with actual drawings, load and process evidence.'])

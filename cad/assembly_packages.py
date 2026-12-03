@@ -1,0 +1,187 @@
+"""Generate candidate-linked provisional assembly CAD and evidence packages.
+
+All 792 intake candidates remain in the comparison universe. Exactly one
+research seed per architecture is chosen by its minimum moving-allocation
+mass on the architecture-specific front, with deterministic ID tie breaking.
+Unknown installed objectives or safety constraints never become intervals.
+"""
+import argparse
+import hashlib
+import json
+from pathlib import Path
+import sys
+
+from assembly_geometry import build, write_cad, validate_mesh, _source_case
+from assembly_assessment import assess
+from integrated_design_intake import COUNTS, OBJECTIVES, VERSION
+from transmission_evidence_ledger import read_json, ROOT
+from tcp_compliance_reference import geometry as compliance_geometry, evaluate as compliance_evaluate, LOAD
+sys.path.insert(0, str(ROOT / 'optimization'))
+from evidence_contract import digest
+from robust_pareto import rank as robust_rank
+
+
+def select(intake):
+    if intake['study_version'] != VERSION or intake['physical_gates'] != 'OPEN' or intake['hardware_motion_authorized'] is not False:
+        raise ValueError('research intake required')
+    by = {c['id']: c for c in intake['candidates']}
+    if len(by) != len(intake['candidates']) or len(by) != sum(COUNTS.values()):
+        raise ValueError('candidate population')
+    seeds = []
+    for a, n in COUNTS.items():
+        group = [c for c in by.values() if c['architecture'] == a]
+        if len(group) != n:
+            raise ValueError('architecture population')
+        profile = intake['profiles'][a]
+        ids = profile['axis_extreme_ids']['moving_allocation_kg']
+        if not ids or len(set(ids)) != len(ids) or not set(ids) <= set(profile['front_ids']):
+            raise ValueError('missing mass-axis front')
+        if not set(ids) <= set(by):
+            raise ValueError('unknown representative')
+        candidates = [by[cid] for cid in ids]
+        if any(c['architecture'] != a or not c['architecture_front'] or not c['representative_for_integration'] for c in candidates):
+            raise ValueError('invalid representative')
+        mass = min(c['modeled_metrics']['moving_allocation_kg'] for c in group)
+        if any(c['modeled_metrics']['moving_allocation_kg'] != mass for c in candidates):
+            raise ValueError('mass extreme mismatch')
+        seed = min(candidates, key=lambda c: c['id'])
+        seeds.append((seed, sorted(ids)))
+    return seeds
+
+
+def compare_robust(intake):
+    objectives = dict(OBJECTIVES, complete_cost_JPY='min',
+                      complete_installed_mass_kg='min', assembled_stiffness_Nm_rad='max',
+                      assembled_TCP_rms_m='min', actual_cycle_energy_J='min',
+                      actual_thermal_margin_C='max')
+    profile = dict(id='integrated-installed-uncertainty-v1', objectives=objectives,
+                   evidence_level='unverified-research-intake')
+    rows = [dict(id=c['id'], profile=profile['id'], evidence_level=profile['evidence_level'],
+                 feasibility='unknown', intervals={k: None for k in objectives},
+                 physical_issue_groups={str(i): 'OPEN' for i in range(1, 10)})
+            for c in intake['candidates']]
+    # Model point values are not uncertainty bounds. Actual installed
+    # objectives and constraints have no guaranteed bounds in this contract.
+    r = robust_rank(profile, rows)
+    return dict(profile=profile, ranking=r, interval_evidence='NONE',
+                nominal_points_are_not_intervals=True,
+                full_cost_front_ids=[], hardware_verified_front_ids=[])
+
+
+def bind_sources(intake, front, harmonized, sources, motors):
+    if intake['front_sha256'] != digest(front) or front['front_sha256'] != digest(harmonized):
+        raise ValueError('front lineage')
+    for key, field in (('integrated','integrated_sha256'),('belt','parent_sha256'),
+                       ('direct','direct_sha256'),('catalogue','ro_sha256'),('spur','web_sha256')):
+        if digest(sources[key]) != front[field]:
+            raise ValueError('source lineage: '+key)
+    if digest(sources['cable']) != harmonized['cable_sha256'] or digest(motors) != front['observation_sha256']:
+        raise ValueError('cable or motor lineage')
+    return sources
+
+
+def references(c, sources):
+    if sources is None:
+        return None
+    a, k = c['architecture'], c['source_identity']
+    kind = c['kind']
+    name = 'catalogue' if kind=='catalogue-ro' else a
+    src = _source_case(sources, name, k)
+    parent = _source_case(sources, 'integrated', k[:2])
+    # Same reviewed ideal compliance model as tcp_compliance_reference,
+    # now applied as an explicit scenario to these candidate geometries.
+    # It does not assert that any drive achieves the assumed stiffness.
+    compliance = []
+    for E in (70e9, 140e9):
+        for mode in ('independent_tubes','ideal_axial_coupling'):
+            for K in (1000.,5000.,10000.):
+                val = compliance_evaluate(compliance_geometry(parent,mode),E,(K,K),'relative')
+                compliance.append(dict(assumed_E_Pa=E,assumed_joint_K_Nm_rad=[K,K],
+                    coupling=mode,force_N=LOAD,
+                    max_sampled_displacement_mm=val['max_sampled_point_force_displacement_reference_mm'],
+                    worst_sampled_relative_angle_deg=val['worst_sampled_relative_angle_deg']))
+    if a=='belt':
+        cycles = src['cycles']
+        matched = [x for x in cycles if x['payload_kg']==x['setting_kg']]
+        drive = dict(scope='existing sampled belt model; assumed losses and current',
+            max_modeled_bus_source_W=max(x['bus_peak_source_W'] for x in cycles),
+            max_modeled_bus_regen_W=max(x['bus_peak_regeneration_W'] for x in cycles),
+            max_modeled_phase_current_A=[max(x['motor_peak_abs_phase_current_A'][i] for x in cycles) for i in (0,1)],
+            max_modeled_mean_copper_loss_W=[max(x['mean_copper_loss_W'][i] for x in matched) for i in (0,1)],
+            max_modeled_matched_bus_energy_J=max(x['bus_positive_energy_J'] for x in matched))
+    elif a=='cable':
+        g = src['geometry']
+        drive = dict(scope='assumed cable EA and metal stress; not actual capacity',
+            full_length_torsional_stiffness_Nm_rad=g['reference_torsional_stiffness_full_length_Nm_rad'],
+            straight_span_torsional_stiffness_Nm_rad=g['reference_torsional_stiffness_straight_span_Nm_rad'],
+            conditional_load=src['conditional_load'])
+    elif a=='direct':
+        drive = dict(scope='rigid output demand; no real torque-speed or thermal capability',
+                     modeled_output_metrics=src['metrics'],
+                     catalogue_scalar_reference=src.get('reference'),
+                     required_elbow_peak_torque_density_Nm_kg=src.get('required_elbow_peak_torque_density_Nm_kg'),
+                     required_elbow_stop_torque_density_Nm_kg=src.get('required_elbow_stop_torque_density_Nm_kg'))
+    else:
+        drive = dict(scope='nominal spur mesh, motor scalar and wheel-only stiffness references',
+                     modeled_metrics=src['metrics'],mesh_reference=src['mesh_reference'],
+                     wheel_only_stiffness_Nm_rad=src['wheel_stock']['ideal_axisymmetric_wheel_stiffness_Nm_rad'])
+    return dict(source_case_digest=digest(src),source_integrated_case_digest=digest(parent),
+                drive_reference=drive,common_assumed_compliance_scenarios=compliance,
+                actual_electrical_and_thermal_capacity=None,actual_dynamic_TCP_error=None,
+                actual_assembled_stiffness=None,
+                limitations=['These are source-conditioned calculations and assumption scenarios, not guaranteed uncertainty bounds.',
+                             'No cross-architecture ranking on unlike drive-specific references.',
+                             'Common compliance scenarios use identical assumed relative joint stiffness and material modulus; not measured deflection or dynamic tracking.'])
+
+
+def generate(intake, market, directory, source_data=None):
+    if market['schema'] != 'alba-market-context-v1' or any(p['task_comparable'] is not False for p in market['products']):
+        raise ValueError('market reference scope')
+    directory = Path(directory)
+    packages = []
+    for c, ties in select(intake):
+        a = c['architecture']
+        geometry = build(c, source_data)
+        paths = write_cad(geometry, directory / a)
+        mesh = validate_mesh(paths['obj'].read_text(encoding='utf-8'))
+        assessment = assess(c, geometry)
+        packages.append(dict(candidate_id=c['id'], architecture=a, source_identity=c['source_identity'],
+                             source_sha256=c['source_sha256'], selection='minimum moving-allocation mass on architecture front; lexical ID tie break',
+                             tied_ids=ties, modeled_metrics=c['modeled_metrics'],
+                             modeled_link_mass_com_inertia=c['modeled_link_mass_com_inertia'],
+                             geometry=geometry, mesh_validation=mesh, assessment=assessment,
+                             engineering_references=references(c,source_data),
+                             cad_files={k: dict(path=f'{a}/{v.name}', sha256=hashlib.sha256(v.read_bytes()).hexdigest())
+                                        for k, v in paths.items()}))
+    return dict(study_version='alba-assembly-packages-v1', intake_sha256=digest(intake),
+                market_sha256=digest(market),
+                source_geometry_sha256=None if source_data is None else {k:digest(v) for k,v in source_data.items()},
+                task=intake['task'], candidate_count=intake['candidate_count'],
+                packages=packages, robust_comparison=compare_robust(intake), market=market,
+                physical_gates='OPEN', hardware_motion_authorized=False,
+                completed_manufacturing_CAD_count=0, complete_BOM_count=0, full_cost_front_ids=[],
+                limitations=['Four research seeds, not design or manufacture approval.',
+                             'CAD files are provisional 3D stock/envelopes at one pose; no full swept collision or assembled mass proof.',
+                             'No candidate is removed from future full-cost comparison.'])
+
+
+if __name__ == '__main__':
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument('--evidence-dir', type=Path, default=ROOT/'results')
+    p.add_argument('--report', type=Path, required=True)
+    p.add_argument('--cad-dir', type=Path, required=True)
+    a = p.parse_args()
+    load = lambda n: read_json(a.evidence_dir/n)
+    intake = load('cad_integrated_design_intake.json')
+    sources = bind_sources(intake, load('cad_four_architecture_front.json'),
+                           load('cad_harmonized_mechanical_front.json'),
+                           dict(integrated=load('cad_integrated_link_allocations.json'),
+                                belt=load('cad_evidence_mass_tip.json'),
+                                cable=load('cad_tendon_drive_concept.json'),
+                                direct=load('cad_direct_drive_reference.json'),
+                                catalogue=load('cad_motor_catalogue_reference.json'),
+                                spur=load('cad_webbed_spur_reference.json')),
+                           read_json(ROOT/'bom/motor_catalogue_observations.json'))
+    result = generate(intake, read_json(ROOT/'cad/assembly_market_observations.json'),
+                      a.cad_dir, sources)
+    a.report.write_text(json.dumps(result, separators=(',', ':'), allow_nan=False)+'\n', encoding='utf-8')

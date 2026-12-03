@@ -29,6 +29,15 @@
       "date_sensitive": false
     },
     {
+      "id": "assembly_packages",
+      "script": "cad/assembly_packages.py",
+      "output": "results/cad_assembly_packages.json",
+      "depends_on": ["integrated_design_intake", "four_architecture_front", "harmonized_mechanical_front", "integrated_link_allocations", "evidence_mass_tip", "tendon_drive_concept", "direct_drive_reference", "motor_catalogue_reference", "webbed_spur_reference"],
+      "inputs": ["cad/assembly_market_observations.json", "bom/motor_catalogue_observations.json"],
+      "date_sensitive": false,
+      "always_run_reason": "CAD multi-file publication and import closure unresolved"
+    },
+    {
       "id": "bracketed_shoulder",
       "script": "cad/bracketed_shoulder.py",
       "output": "results/cad_bracketed_shoulder.json",

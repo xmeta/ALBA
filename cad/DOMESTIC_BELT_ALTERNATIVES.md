@@ -1286,3 +1286,40 @@ peak/RMS/stop utilization, shoulder stop demand, mechanical input work,
 nominal pinion bending and Hertz pressure minimized; ideal wheel-only
 stiffness maximized. No mass cutoff, allowable stress selection, actual fit,
 full cost, actual capacity or hardware release. Keep all older candidates.
+
+## Four-architecture modeled mechanical front (PR #98 follow-up)
+
+Unify the existing 312 common moving-body allocation cases, 48 catalogue
+RO mass-split allocations and 432 spur/webbed stock cases (including the
+144 full-width controls once). 792 distinct represented candidate IDs:
+72 belt, 96 cable, 192 direct (144 proxy plus 48 catalogue allocation),
+432 spur. Do not count the 1296 fixed-demand catalogue comparisons as
+separate designs. Join by canonical source identities and evidence digests.
+
+Use the prior five common min objectives unchanged: allocation mass,
+maximum matched positive net mechanical work, peak matched net mechanical
+power, maximum full-gravity stop force and whole-assembly moment triangle.
+Reuse the 312 prior validated common metrics; evaluate 480 new cases on 24
+matched cycles and 192 stop boxes each (11,520 cycles, 92,160 boxes).
+For spur, include the derivative of the moving-carrier rotor/pinion kinetic
+energy correction, J[( (1+N)w1-Nw2 )((1+N)a1-Na2)-w1*a1], in ideal total
+signed power. Add NJ(a1_bound+a2_bound) to the whole moment triangle;
+translated masses remain in the existing link ledger. Do not include
+spur efficiency in the common ideal work because other drive losses
+are not represented. No electrical, actual actuator or full-system claim.
+
+Store worst-case witnesses and deterministic per-condition hashes, with
+source digests and original candidate IDs. Compare common front and four
+architecture subsets; complete-system profile requires complete actual
+evidence and remains empty. All earlier mechanism-specific fronts remain
+separate and usable. No imputation or filtering by 550 g, nominal stress,
+scalar capacity or proxy dominance. Keep all candidates.
+
+Add independently reviewed #98 mass/demand/coverage regression, per-case
+cycle/stop hashes and radial web span/thickness diagnostics. The 0.125 mm
+web span is not a verified manufacturable feature; tool/fillet feasibility
+remains null. Common power tests independently differentiate kinetic and
+potential energy for all 480 new cases and all matched task identities,
+and independently check stop maxima and pairwise witnesses. No actual
+assembly/cost/stiffness/thermal/durability qualification or hardware release.
+All physical gates OPEN.

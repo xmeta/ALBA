@@ -15,6 +15,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
+      - name: Check Python syntax before report generation
+        run: python -m compileall -q cad optimization simulation
       - run: python -m pip install -r simulation/requirements.txt
       - name: Smoke test coupled support CLI imports
         run: |
@@ -38,6 +40,7 @@ jobs:
           python cad/motor_catalogue_reference.py --help
           python cad/spur_elbow_reference.py --help
           python cad/webbed_spur_reference.py --help
+          python cad/four_architecture_front.py --help
       - name: Verify shoulder carrier schema before report generation
         run: python cad/test_shoulder_ownership.py ShoulderOwnershipTests.test_legacy_carrier_schema
       - run: python cad/test_envelope.py
@@ -168,6 +171,8 @@ jobs:
       - run: python cad/test_spur_elbow_reference.py
       - run: python cad/webbed_spur_reference.py --report results/cad_webbed_spur_reference.json
       - run: python cad/test_webbed_spur_reference.py
+      - run: python cad/four_architecture_front.py --report results/cad_four_architecture_front.json
+      - run: python cad/test_four_architecture_front.py
       - run: python cad/test_domestic_belt_quote_intake.py
       - run: python cad/domestic_belt_quote_intake.py --as-of $(date -u +%F) --report results/cad_domestic_belt_quote_intake.json
       - run: python cad/test_transmission_evidence_ledger.py

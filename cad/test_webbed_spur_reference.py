@@ -25,6 +25,12 @@ class WebbedSpurReferenceTests(unittest.TestCase):
             a=wheel['bore_radius_mm'];z=wheel['outer_radius_mm'];root=wheel['root_radius_reference_mm']
             h=a+2;r0=root-3
             self.assertEqual(len(s['annuli']),3)
+            self.assertAlmostEqual(s['radial_web_span_mm'],r0-h)
+            self.assertAlmostEqual(s['web_span_to_thickness'],(r0-h)/t)
+            self.assertIsNone(s['actual_fillet_and_tool_access'])
+            for field in ('cycle_results_sha256','stop_results_sha256'):
+                self.assertEqual(len(x[field]),64)
+                self.assertTrue(all(ch in '0123456789abcdef' for ch in x[field]))
             for row,(ri,ro,th) in zip(s['annuli'],((a,h,b),(h,r0,t),(r0,z,b))):
                 self.assertEqual((row['ri_mm'],row['ro_mm'],row['thickness_mm']),(ri,ro,th))
                 M=math.pi*(ro**2-ri**2)*th*7850e-9
@@ -91,6 +97,23 @@ class WebbedSpurReferenceTests(unittest.TestCase):
             for a,b in zip(rr,rr[1:]):
                 self.assertLess(a['metrics']['moving_allocation_kg'],b['metrics']['moving_allocation_kg'])
                 self.assertLess(a['metrics']['ideal_axisymmetric_wheel_stiffness_Nm_rad'],b['metrics']['ideal_axisymmetric_wheel_stiffness_Nm_rad'])
+        cases=r['cases']
+        self.assertEqual([sum(x['metrics'][k]<=1 for x in cases) for k in ('motor_peak_utilization','matched_motor_rms_utilization','motor_stop_triangle_utilization')],[288,360,216])
+        self.assertEqual(sum(all(x['metrics'][k]<=1 for k in ('motor_peak_utilization','matched_motor_rms_utilization','motor_stop_triangle_utilization')) for x in cases),216)
+        fixed=(
+            ([x['metrics']['moving_allocation_kg'] for x in cases],.974034827910,2.535921696394),
+            ([x['normal_peak_witness']['motor_peak_shaft_Nm'] for x in cases],3.350783670,8.384714564),
+            ([x['matched_rms_witness']['motor_rms_shaft_Nm'] for x in cases],.588690042,1.477017628),
+            ([x['stop_motor_witness']['motor_shaft_triangle_Nm'] for x in cases],4.007369499,9.980052595),
+            ([x['metrics']['shoulder_stop_triangle_Nm'] for x in cases],41.352095147,45.921142928),
+            ([x['metrics']['matched_positive_mechanical_input_work_J'] for x in cases],10.726975466,12.843249523),
+            ([x['mesh_reference']['output_torque_triangle_Nm'] for x in cases],18.883209913,18.947082137),
+        )
+        for vals,lo,hi in fixed:
+            self.assertAlmostEqual(min(vals),lo,places=7)
+            self.assertAlmostEqual(max(vals),hi,places=7)
+        self.assertAlmostEqual(max(x['wheel_stock']['removed_stock_mass_kg'] for x in cases),.870307499937,places=10)
+        self.assertAlmostEqual(min(x['wheel_stock']['radial_web_span_mm'] for x in cases),.125,places=10)
         profile=r['profiles'][0];rank=profile['ranking'];obj=profile['profile']['objectives']
         self.assertEqual(rank['eligible_count'],432);self.assertFalse(rank['release_authority'])
         cases=r['cases']

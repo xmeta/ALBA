@@ -16,10 +16,10 @@ def spec():return json.loads(GRAPH.read_text())
 class ReportDAGTests(unittest.TestCase):
     def test_cli_edges_and_workflow_order(self):
         g=ReportDAG(spec())
-        self.assertEqual(len(g.nodes),54)
-        self.assertEqual(sum(len(n['depends_on']) for n in g.nodes.values()),201)
+        self.assertEqual(len(g.nodes),55)
+        self.assertEqual(sum(len(n['depends_on']) for n in g.nodes.values()),203)
         self.assertEqual(len(g.input_consumers),30)
-        self.assertEqual(len(g.outputs),77)
+        self.assertEqual(len(g.outputs),78)
         self.assertEqual(len(g.verified),15)
         self.assertEqual(g.unresolved_boundaries(),{})
         workflow=(ROOT/'.github/workflows/cad-screen.yml').read_text()

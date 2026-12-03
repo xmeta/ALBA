@@ -8,10 +8,11 @@ and both names of renames. No source-import closure proof is implied.
 import argparse
 from datetime import date,datetime,timezone
 import json
+import os
 from pathlib import Path,PurePosixPath
 import re
 import subprocess
-from content_cache import file_sha256,strict_json
+from content_cache import digest_bytes,file_sha256,strict_json
 
 ROOT=Path(__file__).resolve().parents[1]
 GRAPH=Path(__file__).with_name('report_dag.json')
@@ -81,6 +82,14 @@ class ReportDAG:
             if p in self.outputs:direct.add(self.outputs[p])
             if not direct:unknown.append(p)
             for i in direct:reasons[i].add('changed:'+p)
+        # An external generated report is an unresolved dependency
+        # boundary, not an independent immutable source. Even an empty
+        # committed delta cannot prove the fresh boundary bytes unchanged.
+        # Mark each consumer affected and propagate through the DAG.
+        for i,n in self.nodes.items():
+            for p in n['inputs']:
+                if p.startswith('results/'):
+                    reasons[i].add('unresolved_generated_input:'+p)
         # These two intake CLIs resolve artifact paths from input records.
         # Direct CLI paths alone cannot establish their complete closure.
         for i,n in self.nodes.items():
@@ -136,6 +145,29 @@ def git_changes(root,base):
     except (OSError,subprocess.CalledProcessError,ValueError):
         return [],False,'unavailable_git_delta'
 
+def execution_context(root,graph_bytes,base):
+    try:
+        head=subprocess.check_output(['git','rev-parse','--verify','HEAD'],cwd=root,stderr=subprocess.DEVNULL).decode('ascii').strip()
+        if not re.fullmatch(r'[0-9a-f]{40}',head):head=None
+    except (OSError,subprocess.CalledProcessError,ValueError):head=None
+    return dict(graph_sha256=digest_bytes(graph_bytes),checkout_head_sha=head,
+        requested_base_sha=base,github_run_id=os.environ.get('GITHUB_RUN_ID'),
+        github_run_attempt=os.environ.get('GITHUB_RUN_ATTEMPT'),
+        github_job=os.environ.get('GITHUB_JOB'),pr_head_sha=os.environ.get('ALBA_PR_HEAD_SHA'))
+
+def bind_inventory(plan_bytes,context,inventory):
+    """Bind observed inventory to exact earlier plan bytes, not a trust proof."""
+    plan=strict_json(plan_bytes)
+    if (type(plan) is not dict or plan.get('schema')!='alba-report-plan-v1'
+            or plan.get('execution_authorized') is not False
+            or plan.get('full_workflow_required') is not True
+            or 'inventory' in plan or plan.get('execution_context')!=context
+            or context['checkout_head_sha'] is None):
+        raise ValueError('prior plan context mismatch or invalid plan')
+    return dict(inventory,execution_context=context,prior_plan_sha256=digest_bytes(plan_bytes),
+        observed_at_utc=datetime.now(timezone.utc).isoformat(),
+        dependency_closure_proven=False,cache_acceptance_authorized=False)
+
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--graph',type=Path,default=GRAPH)
@@ -146,14 +178,26 @@ def main():
     p.add_argument('--as-of',default=datetime.now(timezone.utc).date().isoformat())
     p.add_argument('--previous-date')
     p.add_argument('--inventory',action='store_true')
-    a=p.parse_args();g=ReportDAG(strict_json(a.graph.read_bytes()))
+    p.add_argument('--prior-plan',type=Path,help='Bind ending inventory to the exact starting plan and context')
+    a=p.parse_args();graph_bytes=a.graph.read_bytes();g=ReportDAG(strict_json(graph_bytes))
+    context=execution_context(ROOT,graph_bytes,a.base)
+    if a.prior_plan is not None:
+        if not a.inventory or a.changed or a.complete_change_set or a.previous_date is not None or a.report.resolve()==a.prior_plan.resolve():
+            p.error('--prior-plan requires --inventory, distinct output, and no manual delta/date override')
+        prior=a.prior_plan.read_bytes()
+        result=bind_inventory(prior,context,g.inventory(ROOT))
+        a.report.parent.mkdir(parents=True,exist_ok=True)
+        a.report.write_text(json.dumps(result,indent=2,allow_nan=False)+'\n')
+        print('Report DAG inventory bound to starting plan:',result['prior_plan_sha256'])
+        return
     if a.base is not None:
         if a.changed or a.complete_change_set:p.error('--base cannot be combined with manual change set')
         changed,complete,origin=git_changes(ROOT,a.base)
     else:changed,complete,origin=a.changed,a.complete_change_set,'manual'
     result=g.plan(changed,a.as_of,a.previous_date,complete=complete)
     result['change_set_origin']=origin
-    if a.inventory:result['inventory']=g.inventory(ROOT)
+    result['execution_context']=context
+    if a.inventory:result['inventory']=dict(g.inventory(ROOT),execution_context=context,prior_plan_sha256=None)
     a.report.parent.mkdir(parents=True,exist_ok=True)
     a.report.write_text(json.dumps(result,indent=2,allow_nan=False)+'\n')
     print('Report DAG plan:',json.dumps(dict(nodes=len(g.nodes),affected=len(result['affected']),full_fallback=result['full_fallback'],execution_authorized=False)))

@@ -15,6 +15,11 @@ import textwrap
 ROOT=Path(__file__).resolve().parents[1]
 REFERENCE='5bd6bf9439cf82a9b9cf6c139291035e4fccfb753d445add7b370d3cec24edcc'
 ADDED={'python performance/test_same_run_handoff.py','python performance/test_workflow_split.py'}
+COLOCATED=('python cad/test_remote_common_envelope.py',
+           'python performance/test_common_envelope_shadow.py',
+           'python performance/common_envelope_shadow.py --report results/performance/common-envelope-shadow.json')
+SHADOW='results/performance/common-envelope-shadow.json'
+SHADOW_REFERENCE=('results/cad_remote_common_envelope.json','results/cad_remote_common_envelope_manifest.json')
 HANDOFF=' --handoff-manifest results/performance/same-run-handoff.json --handoff-manifest-sha256 "$ALBA_HANDOFF_MANIFEST_SHA"'
 PATTERNS=('cad/*.scad','results/cad_*.json','results/cad_assembly_packages/','results/cad_drive_intake_traces.csv.gz','results/pareto_exploration.json','results/pareto_cost_evidence.json','results/performance/')
 
@@ -89,7 +94,21 @@ def validate_workflow(workflow):
                 normalized=normalized.replace(HANDOFF,'')
             reference.append(normalized);count+=1
         counts.append(count)
-    require(counts==[136,55] and len(reference)==191 and canonical_commands(reference)==REFERENCE,'original profiled run blocks changed')
+    # Exactly one explicitly justified relocation: keep the three original
+    # envelope checks together on the reference-producing runner. All other
+    # original commands retain relative order and exact text (normalizations
+    # above only bind date and DAG handoff). Reconstruct old order for digest.
+    require(counts==[139,52] and len(reference)==191,'original profiled run block counts changed')
+    require([cmd for stage,cmd in profiled if stage=='prepare'][-3:]==list(COLOCATED)
+            and all(reference.count(cmd)==1 for cmd in COLOCATED),'envelope checks not colocated with producer')
+    prefix=[cmd for stage,cmd in profiled if stage=='prepare']
+    require(prefix.count('python cad/verify_evidence.py --publish-derived')==1
+            and prefix.index('python cad/verify_evidence.py --publish-derived')<len(prefix)-3,'reference publication order changed')
+    old_order=[cmd for cmd in reference if cmd not in COLOCATED]
+    ending=[i for i,cmd in enumerate(old_order) if cmd.startswith('python performance/report_dag.py --base ') and '--inventory' in cmd]
+    require(len(ending)==1,'missing original inventory boundary')
+    old_order[ending[0]:ending[0]]=COLOCATED
+    require(canonical_commands(old_order)==REFERENCE,'original run blocks or nonrelocated order changed')
     require(len(profiled)==193 and {cmd for _,cmd in profiled if cmd in ADDED}==ADDED,'new tests missing')
     return profiled
 
@@ -105,6 +124,24 @@ def validate_execution(profiled,rows,run_id,attempt):
 
 def sha(path):
     with path.open('rb') as f:return hashlib.file_digest(f,'sha256').hexdigest()
+
+
+def verify_colocated_shadow(root,expected_manifest_sha):
+    raw=(root/'results/performance/same-run-handoff.json').read_bytes()
+    require(hashlib.sha256(raw).hexdigest()==expected_manifest_sha,'shadow handoff manifest digest mismatch')
+    m=json.loads(raw)
+    files={r['path']:r for r in m['files']};initial={r['path'] for r in m['initial_outputs']}
+    require(SHADOW not in initial and SHADOW in files,'shadow is not fresh producer output')
+    p=root/SHADOW;row=files[SHADOW]
+    require(p.stat().st_size==row['size_bytes'] and sha(p)==row['sha256'],'shadow changed after transport')
+    s=json.loads(p.read_bytes());ctx=m['producer_context']
+    require(ctx['github_job']=='prepare' and s['github_event_sha']==ctx['checkout_head_sha'],'shadow source context mismatch')
+    require(s['schema']=='alba-common-envelope-shadow-v3' and s['full_output_byte_equivalence'] is True
+            and s['regeneration_summary']['count']==3 and s['physical_gates']=='OPEN'
+            and all(s[k] is False for k in ('dependency_closure_proven','production_step_skipped','cross_revision_reuse_verified','cache_acceptance_authorized')),'shadow equivalence/authority mismatch')
+    for name in SHADOW_REFERENCE:
+        row=files[name];p=root/name
+        require(p.stat().st_size==row['size_bytes'] and sha(p)==row['sha256']==s['output_hashes'][name],'shadow reference changed: '+name)
 
 
 def verify_final_files(root):
@@ -131,6 +168,7 @@ def main():
         require(os.environ.get('GITHUB_JOB')=='screen','wrong final job')
         rows=[json.loads(line) for line in (ROOT/'results/performance/steps.jsonl').read_text().splitlines()]
         validate_execution(commands,rows,os.environ.get('GITHUB_RUN_ID'),os.environ.get('GITHUB_RUN_ATTEMPT'))
+        verify_colocated_shadow(ROOT,os.environ.get('ALBA_HANDOFF_MANIFEST_SHA'))
         count=verify_final_files(ROOT)
         print(f'Packaging execution verified: {len(rows)} profiled commands, {count} CAD files; no cache/skip authority')
     else:print('Packaging workflow: all 191 original run blocks preserved, 2 added checks')

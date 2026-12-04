@@ -206,6 +206,11 @@ jobs:
       - run: python optimization/test_robust_pareto.py
       - run: python cad/test_assembly_geometry.py
       - run: python cad/test_assembly_assessment.py
+      # The reference is published by verify_evidence in this job. Exact
+      # independent byte comparison must not cross runner CPU/libm boundaries.
+      - run: python cad/test_remote_common_envelope.py
+      - run: python performance/test_common_envelope_shadow.py
+      - run: python performance/common_envelope_shadow.py --report results/performance/common-envelope-shadow.json
       - name: Seal fresh same-run outputs
         id: handoff
         shell: bash
@@ -311,9 +316,6 @@ jobs:
       - run: python cad/domestic_belt_quote_intake.py --as-of "$ALBA_AS_OF" --report results/cad_domestic_belt_quote_intake.json
       - run: python cad/test_transmission_evidence_ledger.py
       - run: python cad/transmission_evidence_ledger.py --as-of "$ALBA_AS_OF" --report results/cad_transmission_evidence_intake.json
-      - run: python cad/test_remote_common_envelope.py
-      - run: python performance/test_common_envelope_shadow.py
-      - run: python performance/common_envelope_shadow.py --report results/performance/common-envelope-shadow.json
       - run: python performance/report_dag.py --base "$ALBA_BASE_SHA" --inventory --prior-plan results/performance/dag-plan.json --handoff-manifest results/performance/same-run-handoff.json --handoff-manifest-sha256 "$ALBA_HANDOFF_MANIFEST_SHA" --report results/performance/dag-inventory.json
       - run: python performance/profile_step.py inventory
       - name: Verify complete profiled command coverage

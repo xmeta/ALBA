@@ -99,7 +99,7 @@ def permitted_changes(root):
            'results/cad_drive_intake_traces.csv.gz','results/cad_domestic_belt_screen.json',
            'results/cad_domestic_packaging.json','results/performance/dag-plan.json',
            'results/performance/environment.json','results/performance/steps.jsonl',
-           'results/performance/pareto-smoke.json'}
+           'results/performance/pareto-smoke.json','results/performance/common-envelope-shadow.json'}
     extra.update(f'cad/domestic_{cid}_half{h}.scad' for cid in ('G-J1-530','G-J1-545') for h in ('16.5','22.0'))
     return set(graph.outputs)|extra,set(graph.verified)
 

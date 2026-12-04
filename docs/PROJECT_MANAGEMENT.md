@@ -187,3 +187,14 @@ PM-01〜10の反映先は本書、試験準備表、#122–#128。Issue登録・
 ## 17. 2026-12-04 #135 独立査読P2修正（JST）
 
 #135 初回HEAD `2aeb7683438fbc0b024a2378f511f978397a2ee2` は [metasquare-jp REQUEST_CHANGES](https://github.com/xmeta/ALBA/pull/135#pullrequestreview-6180359870) によりマージ不可。ケーブル±8mmの36 CADヘッダー候補IDと同一端末内部の部品対漏れを修正。各案9姿勢12,258変更部品対評価（8,028共通・4,230追加・削除0）、共通新規正体積重複0、追加正体積36（anchor bridge/reaction plate、全9姿勢×4端末、意図界面未確定）、after UNKNOWN -8=447/+8=444。診断のまま、実機保証なし。新規正規生成294.2494507s exit0、SHA256 `e2c4eba96375dedb89e51722233d4d68fd66c9f655c0894f7e84476e9f542be6`（69,235,877 bytes）、CAD450/257,690,833 bytes全manifest一致、36ヘッダー修正・他414不変、追加114 CAD候補ID一致。関連回帰25/25（support2/2、clearance4/4、DAG7/7、Pareto12/12）。旧104/104は旧HEADの実績。877 ID/841有限観測、827確実支配/50未判定、全877実機UNKNOWN、全14ゲートOPENを維持。#122–128 OPEN、12-11投資期限、cache/skip No-Go・全面Rust保留・全CI300s目標を維持。固定条件性能改善を主張しない。購入、外部RFQ、製造、実機運動なし。最新HEADの必須CIと正式再査読が揃うまでマージ禁止。詳細 [CLEARANCE_STUDIES.md](../cad/CLEARANCE_STUDIES.md)。
+
+## 18. 2026-12-04 接合・保持座研究の正規統合（JST）
+
+- M0: #135 exact HEAD 7a177bf86acd2de7523b9bc233e07fec85abaa35、[独立承認](https://github.com/xmeta/ALBA/pull/135#pullrequestreview-6180429780)、Numerical 47226572692 / Packaging 47226572538 成功。xmeta がマージ 7de489363ca8a9cf1cf0defa342b5c2c86656ddb、main同一確認。
+- M1: 今回の個別正規生成371.4410009秒、全体再生成一致試験503.284秒。全CI目標300秒未達、基準913.050秒との統制比較ではない。12-11投資再評価、#123本番cache/skip No-Go、#124全面Rust保留。必須試験2suite追加、既存検証を省略しない。DAG未宣言変更は保守的な全実行。
+- M2: 歯車突合せ31姿勢の変更対positive372→0、stock 2.312769→2.296699kg、下梁82.4256gは中空上梁からの増分。ILM R65/70 OD7→9、25姿勢positive0→0、名目たわみ3.635→1.190 / 3.382→1.108mm（E70GPa）、20/25%のみ。belt25姿勢positive75→0、1.022676→1.002381kg、54ばね感度。cable ±8mm union partition各36→0（外形和集合保持、UNKNOWN366/案）、+8mm角穴座は旧対4374除去/18360追加・new positive0/UNKNOWN714、未適格診断。除去を分離扱いしない。3診断とも自由経路侵入0/72。
+- M3: 877→881独立設計、841有限観測維持、827確実支配/54未判定、保証付き非劣解0、全881実機UNKNOWN。7 stock-only scenarios、ケーブル3診断は設計数に含めない。
+- M4: 7契約/530 component records/34 scenario refs。ケーブル一体加工ブランクは公称4/40/400個（1/10/100台）、実数量・正式見積null、RFQ未送信。接合、支圧、実材質、公差、ばね・解除・熱、端末疲労/EA、独立保持容量、設備/校正/担当/予算は未確定。全14ゲートOPEN。
+- M5: 完成製造CAD・完全BOM・完成原価・保証frontは未達。33,247円は共通5購入品参考。購入・外部RFQ・製造・運動なし。
+
+正規生成exit0、93,524,072 bytes、SHA256 `f03a04890687d8b5b86818f19d8ad2b6b2be118ca6d1ae5042370bb7998c2021`、528 CAD / 325,689,407 bytes、旧450 manifest不変、旧report各section（manifest除く）一致。新78 CAD生成時メッシュ検証・全528 manifest実ファイル照合。対象37/37、全体再生成一致4/4（503.284秒）、計41/41。事前独立査読は正式PR承認ではない。[JOINT_STUDIES.md](../cad/JOINT_STUDIES.md) に完全ID・再現・制約。#122–128 OPEN、既存受入チェック維持、550gを一律棄却条件としない。次は実締結/部品仕様/荷重分配/動的保持/試験準備を優先し、数合わせをしない。

@@ -5,7 +5,7 @@ from assembly_clearance import bounds, nominal_interfaces
 from assembly_narrow_phase import diagnose, primitive_pair, POSITIVE, SEPARATED
 
 
-def matched_pairs(before, after, changed, before_contacts=(), after_contacts=(), budget=25):
+def matched_pairs(before, after, changed, before_contacts=(), after_contacts=(), budget=25, extra_poses=()):
     """Use the same union of adaptive samples on both geometries.
 
     Never collapse intended interfaces into clearance. Record removed and
@@ -21,7 +21,13 @@ def matched_pairs(before, after, changed, before_contacts=(), after_contacts=(),
     def pairs(parts):
         return {tuple(sorted(p)) for p in combinations(parts,2) if changed.intersection(p)}
     bp,ap=pairs(b),pairs(a)
+    from assembly_geometry import joint_limits
+    limits=joint_limits()
     poses=set()
+    for q in extra_poses:
+        if len(q)!=2 or not all(type(x) in (int,float) and lo<=x<=hi for x,(lo,hi) in zip(q,(limits['q1_deg'],limits['q2_deg']))):
+            raise ValueError('extra pose outside joint limits')
+        poses.add(tuple(q))
     for g in (before,after):
         d=diagnose(dict(candidate_id=g['candidate_id'],geometry=g),budget)
         poses.update(tuple(q) for q in d['sampled_poses_deg'])

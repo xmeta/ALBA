@@ -29,6 +29,7 @@ from assembly_next_studies import generate as next_studies
 from assembly_followup_studies import generate as followup_studies
 from assembly_mechanism_studies import generate as mechanism_studies
 from assembly_clearance_studies import generate as clearance_studies
+from assembly_joint_studies import generate as joint_studies
 from assembly_assessment import assess
 from integrated_design_intake import COUNTS, OBJECTIVES, VERSION
 from transmission_evidence_ledger import read_json, ROOT
@@ -263,6 +264,7 @@ def generate(intake, market, directory, source_data=None, procurement_observatio
         report['followup_studies']=followup_studies(report,source_data,directory/'followup_studies',intake)
         report['mechanism_studies']=mechanism_studies(report,source_data,directory/'mechanism_studies',intake)
         report['clearance_studies']=clearance_studies(report,source_data,directory/'clearance_studies',intake)
+        report['joint_studies']=joint_studies(report,source_data,directory/'joint_studies',intake)
     report['cad_file_manifest']=[dict(path=p.relative_to(directory).as_posix(),
         bytes=p.stat().st_size,sha256=hashlib.sha256(p.read_bytes()).hexdigest())
         for p in sorted(directory.rglob('*')) if p.is_file()]

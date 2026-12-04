@@ -4,10 +4,12 @@ No dependency beyond Python stdlib, bash and GNU time. Peak RSS is the
 largest process RSS reported by GNU time, NOT concurrent tree memory.
 """
 import argparse
+import hashlib
 import importlib.metadata
 import json
 import os
 import platform
+import re
 from pathlib import Path
 import subprocess
 import sys
@@ -44,6 +46,7 @@ def environment(root):
         tracked_worktree_status=capture(['git','status','--porcelain','--untracked-files=no'],root),
         github_head_sha=os.environ.get('ALBA_PR_HEAD_SHA') or None,
         github_run_id=os.environ.get('GITHUB_RUN_ID'),github_run_attempt=os.environ.get('GITHUB_RUN_ATTEMPT'),
+        github_job=os.environ.get('GITHUB_JOB'),
         runner_os=os.environ.get('RUNNER_OS'),runner_arch=os.environ.get('RUNNER_ARCH'),
         image_os=os.environ.get('ImageOS'),image_version=os.environ.get('ImageVersion'),
         platform=platform.platform(),machine=platform.machine(),cpu_model=cpu,logical_cpus=os.cpu_count(),
@@ -57,6 +60,39 @@ def append_record(dest,row):
     dest.parent.mkdir(parents=True,exist_ok=True)
     with dest.open('a',encoding='utf-8') as f:
         f.write(json.dumps(row,sort_keys=True,allow_nan=False)+'\n')
+
+def read_handoff_environment(path,expected_sha):
+    raw=path.read_bytes()
+    if not isinstance(expected_sha,str) or hashlib.sha256(raw).hexdigest()!=expected_sha:
+        raise ValueError('handoff environment manifest digest mismatch')
+    m=json.loads(raw)
+    if m.get('schema')!='alba-same-run-handoff-v1' or m.get('consumer_job')!='screen':
+        raise ValueError('invalid handoff environment schema')
+    e=m['source_environment']
+    if e.get('schema')!='alba-performance-environment-v1' or e.get('github_job')!='prepare':
+        raise ValueError('invalid producer environment')
+    return e
+
+def dependency_constraints(e):
+    rows=e['dependencies'];seen=set();lines=[]
+    for row in rows:
+        name,version=row['name'],row['version']
+        key=re.sub(r'[-_.]+','-',name).lower()
+        if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_.-]*',name) or not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9.+!_-]*',version) or key in seen:
+            raise ValueError('invalid or duplicate dependency identity')
+        seen.add(key);lines.append(f'{name}=={version}')
+    if 'numpy' not in seen:raise ValueError('producer numpy missing')
+    return '\n'.join(lines)+'\n'
+
+def verify_environment_handoff(producer,consumer):
+    if producer.get('github_job')!='prepare' or consumer.get('github_job')!='screen':
+        raise ValueError('wrong environment stage')
+    for k in ('commit','github_head_sha','github_run_id','github_run_attempt','runner_os','runner_arch','python','dependencies','thread_environment'):
+        if k not in producer or k not in consumer or producer[k]!=consumer[k]:
+            raise ValueError('environment handoff mismatch: '+k)
+    if not producer['commit'] or not producer['github_run_id'] or not producer['github_run_attempt']:
+        raise ValueError('missing environment identity')
+    dependency_constraints(producer)
 
 def run_step(script,root,dest):
     # The script is exactly the runner-generated script. Same fail-fast bash
@@ -78,6 +114,7 @@ def run_step(script,root,dest):
     changed=[dict(path=k,size_bytes=after[k][0]) for k in sorted(after) if before.get(k)!=after[k]]
     rc=proc.returncode if proc.returncode>=0 else 128-proc.returncode
     row=dict(schema='alba-performance-step-v1',commands=commands,exit_code=rc,
+        github_job=os.environ.get('GITHUB_JOB'),github_run_id=os.environ.get('GITHUB_RUN_ID'),github_run_attempt=os.environ.get('GITHUB_RUN_ATTEMPT'),
         wall_seconds=wall,cpu_user_seconds=cpu_user,cpu_system_seconds=cpu_sys,
         peak_single_process_rss_kib=rss,observed_output_files=changed,
         observed_output_bytes=sum(x['size_bytes'] for x in changed),
@@ -88,17 +125,30 @@ def run_step(script,root,dest):
 
 def main():
     p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument('mode',choices=('step','environment','inventory'))
+    p.add_argument('mode',choices=('step','environment','inventory','handoff-constraints'))
     p.add_argument('script',nargs='?',type=Path)
     p.add_argument('--root',type=Path,default=ROOT)
     p.add_argument('--output-dir',type=Path,default=None)
+    p.add_argument('--handoff-manifest',type=Path)
+    p.add_argument('--handoff-manifest-sha256')
     a=p.parse_args();root=a.root.resolve();out=a.output_dir or root/'results/performance'
     out.mkdir(parents=True,exist_ok=True)
+    if (a.handoff_manifest is None)!=(a.handoff_manifest_sha256 is None) or (a.handoff_manifest is not None and a.mode not in ('environment','handoff-constraints')):
+        p.error('handoff environment requires both manifest and digest')
+    prior=read_handoff_environment(a.handoff_manifest,a.handoff_manifest_sha256) if a.handoff_manifest else None
+    if a.mode=='handoff-constraints':
+        if prior is None or a.script is not None or a.output_dir is None:p.error('handoff-constraints requires manifest, digest and output directory')
+        with (out/'constraints.txt').open('x',encoding='utf-8') as f:f.write(dependency_constraints(prior))
+        return 0
     if a.mode=='step':
         if a.script is None:p.error('step requires script')
         return run_step(a.script,root,out/'steps.jsonl')
     if a.script is not None:p.error('script only applies to step')
-    if a.mode=='environment':value=environment(root)
+    if a.mode=='environment':
+        value=environment(root)
+        if prior is not None:
+            if out.resolve()!=(root/'results/performance/screen').resolve():p.error('consumer environment must use separate screen directory')
+            verify_environment_handoff(prior,value)
     else:
         files=[dict(path=k,size_bytes=v[0]) for k,v in sorted(snapshot(root).items())]
         value=dict(schema='alba-artifact-inventory-v1',files=files,uncompressed_bytes=sum(v['size_bytes'] for v in files),

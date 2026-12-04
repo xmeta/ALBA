@@ -2,9 +2,19 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
-from profile_step import run_step,snapshot
+from profile_step import run_step,snapshot,verify_environment_handoff,dependency_constraints
 
 class ProfileTests(unittest.TestCase):
+    def test_handoff_environment(self):
+        e=dict(github_job='prepare',commit='a'*40,github_head_sha=None,github_run_id='12',github_run_attempt='1',runner_os='Linux',runner_arch='X64',python='3.11.18',dependencies=[dict(name='numpy',version='2.4.0')],thread_environment={})
+        c=dict(e,github_job='screen',cpu_model='different runner')
+        verify_environment_handoff(e,c)
+        self.assertEqual(dependency_constraints(e),'numpy==2.4.0\n')
+        for k in ('commit','github_run_id','github_run_attempt','github_job','runner_os','runner_arch','python','dependencies','thread_environment'):
+            with self.subTest(k=k),self.assertRaises(ValueError):verify_environment_handoff(e,dict(c,**{k:'different'}))
+        for rows in ([],[dict(name='numpy',version='bad\nvalue')],[dict(name='numpy',version='1'),dict(name='NumPy',version='2')]):
+            with self.assertRaises(ValueError):dependency_constraints(dict(e,dependencies=rows))
+
     def test_step_preserves_output_and_exit_status(self):
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp);(root/'results').mkdir();dest=root/'profile/steps.jsonl'

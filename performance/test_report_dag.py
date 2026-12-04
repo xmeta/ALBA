@@ -236,6 +236,34 @@ class ReportDAGTests(unittest.TestCase):
                 (root/'file').write_text('two');git('commit','-am','two')
                 with self.assertRaises(ValueError):bind_inventory(blob,execution_context(root,raw,head),inv)
 
+    def test_same_run_handoff_binding(self):
+        producer=dict(graph_sha256='a'*64,checkout_head_sha='b'*40,requested_base_sha='c'*40,
+                      github_run_id='101',github_run_attempt='2',github_job='prepare',pr_head_sha='d'*40)
+        consumer=dict(producer,github_job='screen')
+        plan=dict(ReportDAG(spec()).plan([],DATE,DATE,complete=True),execution_context=producer)
+        raw=json.dumps(plan,sort_keys=True).encode()
+        m=dict(schema='alba-same-run-handoff-v1',producer_context=producer,consumer_job='screen',
+               plan_sha256=digest_bytes(raw),as_of_utc=DATE,immutable_source_sha256='e'*64,
+               files=[dict(path='results/performance/dag-plan.json',size_bytes=len(raw),sha256=digest_bytes(raw))])
+        inv=dict(schema='alba-report-dag-inventory-v1')
+        def bind(manifest=m,ctx=consumer,plan_bytes=raw,digest=None):
+            b=json.dumps(manifest,sort_keys=True).encode()
+            return bind_inventory(plan_bytes,ctx,inv,handoff_bytes=b,handoff_sha256=digest or digest_bytes(b))
+        good=bind();self.assertEqual(good['prior_plan_sha256'],digest_bytes(raw))
+        self.assertEqual(good['execution_context'],consumer);self.assertEqual(good['same_run_handoff']['producer_context'],producer)
+        self.assertFalse(good['cache_acceptance_authorized']);self.assertFalse(good['dependency_closure_proven'])
+        with self.assertRaises(ValueError):bind_inventory(raw,consumer,inv)
+        for k in consumer:
+            with self.subTest(context=k),self.assertRaises(ValueError):bind(ctx=dict(consumer,**{k:'bad'}))
+        for k in ('schema','consumer_job','plan_sha256','as_of_utc','immutable_source_sha256'):
+            with self.subTest(manifest=k),self.assertRaises(ValueError):bind(dict(m,**{k:'bad'}))
+        for files in ([],m['files']*2,[dict(m['files'][0],size_bytes=1)],[dict(m['files'][0],path='../bad')],
+                      [dict(m['files'][0],path='cad/report.py')]):
+            with self.subTest(files=files),self.assertRaises(ValueError):bind(dict(m,files=files))
+        with self.assertRaises(ValueError):bind(digest='0'*64)
+        with self.assertRaises(ValueError):bind(plan_bytes=raw+b' ')
+        with self.assertRaises(ValueError):bind(dict(m,producer_context=dict(producer,github_job='other')))
+
     def test_graph_and_path_rejections(self):
         base=spec()
         for change in ('duplicate','unknown','cycle','duplicate_output','implicit_edge','unsafe_path','date_type'):

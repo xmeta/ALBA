@@ -1,0 +1,119 @@
+{
+  "schema": "alba-load-side-brake-leads-v1",
+  "observed_date_JST": "2026-12-04",
+  "scope": "Manufacturer product-finder values; no qualified installed rating, purchase, quote, fit or safety authority. Torque M4 (static) and switching energy per emergency stop are distinct published quantities. No assumption of continuous dynamic operation.",
+  "records": [
+    {
+      "model": "86 61110P00-0004",
+      "line": "High Torque Line",
+      "url": "https://www.kendrion.com/en/productfinder/group/product/brakes/86-61110p00-0004",
+      "technology": "permanent_magnet",
+      "static_Nm": 32,
+      "torque_definition": "M4 (static)",
+      "voltage_options_V": [
+        24
+      ],
+      "coil_W": 22.5,
+      "emergency_switching_energy_J": 1400,
+      "emergency_stop_count": 500,
+      "total_work_kJ": 700,
+      "temperature_C": [
+        -40,
+        120
+      ],
+      "emergency_speed_rpm": 3000,
+      "outer_mm": 102,
+      "inner_mm": 44,
+      "axial_mm": 52,
+      "hub_mm": [
+        30.2
+      ],
+      "pitch_circle_mm": 83,
+      "pitch_circle_side": "front",
+      "mass_kg": null,
+      "IP_options": [
+        "IP00"
+      ],
+      "keyway": "-",
+      "observed_price_JPY": null,
+      "actual_quote_JPY": null
+    },
+    {
+      "model": "86 62111H00-0045",
+      "line": "PM Line",
+      "url": "https://www.kendrion.com/en/productfinder/group/product/brakes/86-62111h00-0045",
+      "technology": "permanent_magnet",
+      "static_Nm": 40,
+      "torque_definition": "M4 (static)",
+      "voltage_options_V": [
+        24
+      ],
+      "coil_W": 20.2,
+      "emergency_switching_energy_J": 850,
+      "emergency_stop_count": 500,
+      "total_work_kJ": 425,
+      "temperature_C": [
+        -5,
+        120
+      ],
+      "emergency_speed_rpm": 3000,
+      "outer_mm": 132,
+      "inner_mm": 50,
+      "axial_mm": 45,
+      "hub_mm": [
+        25
+      ],
+      "pitch_circle_mm": 121,
+      "pitch_circle_side": "flange",
+      "mass_kg": 1.4,
+      "IP_options": [
+        "IP00"
+      ],
+      "keyway": "yes",
+      "observed_price_JPY": null,
+      "actual_quote_JPY": null
+    },
+    {
+      "model": "BFK557-12 H",
+      "line": "BFK557",
+      "url": "https://www.kendrion.com/en/productfinder/group/product/brakes/bfk557-12-h",
+      "technology": "spring_applied",
+      "static_Nm": 32,
+      "torque_definition": "M4 (static)",
+      "voltage_options_V": [
+        24,
+        103,
+        180,
+        205
+      ],
+      "coil_W": 40,
+      "emergency_switching_energy_J": 24000,
+      "emergency_stop_count": 100,
+      "total_work_kJ": null,
+      "temperature_C": [
+        -20,
+        50
+      ],
+      "emergency_speed_rpm": 3600,
+      "outer_mm": 147,
+      "inner_mm": null,
+      "axial_mm": 50.3,
+      "hub_mm": [
+        20,
+        25
+      ],
+      "pitch_circle_mm": 132,
+      "pitch_circle_side": "flange",
+      "mass_kg": 3.77,
+      "IP_options": [
+        "IP00",
+        "IP55"
+      ],
+      "keyway": "DIN 6885",
+      "observed_price_JPY": null,
+      "actual_quote_JPY": null
+    }
+  ],
+  "procurement_authorized": false,
+  "release_authority": false
+}

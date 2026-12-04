@@ -66,5 +66,118 @@ class RetentionTests(unittest.TestCase):
             self.assertTrue(all(x['actual_result'] is None for x in r['staged_fixture_plan']))
 
 
+class LoadSideCatalogueTests(unittest.TestCase):
+    """Actual generated report, not a synthetic brake selection fixture."""
+    @classmethod
+    def setUpClass(cls):
+        import assembly_load_side_catalogue as screen
+        cls.screen=screen
+        cls.report,cls.sha=screen.load_json(EVIDENCE/'cad_assembly_packages.json')
+        cls.leads,_=screen.load_json(screen.LEADS)
+
+    def test_actual_catalogue_arithmetic_and_scope(self):
+        r=self.screen.derive(self.report,self.leads,self.sha)
+        self.assertEqual(r['source_report_sha256'],self.sha)
+        self.assertEqual(r['summary']['static_arithmetic_rows'],84)
+        self.assertEqual(r['summary']['stock_scenarios'],7)
+        self.assertEqual(r['summary']['fault_obligations'],35)
+        self.assertEqual(r['summary']['payload_rows'],14)
+        self.assertEqual(r['summary']['new_finite_observations'],0)
+        self.assertEqual(r['summary']['actual_qualified_count'],0)
+        self.assertEqual(r['summary']['dimension_arithmetic_rows'],18)
+        self.assertEqual(r['summary']['core_axes_without_reference'],2)
+        self.assertEqual(r['summary']['catalogue_axial_over_core_count'],18)
+        models={x['model']:x for x in self.leads['records']}
+        self.assertEqual({m:x['static_Nm'] for m,x in models.items()},
+                         {'86 61110P00-0004':32,'86 62111H00-0045':40,'BFK557-12 H':32})
+        self.assertIsNone(models['86 61110P00-0004']['mass_kg'])
+        self.assertEqual(models['86 62111H00-0045']['mass_kg'],1.4)
+        self.assertEqual(models['BFK557-12 H']['mass_kg'],3.77)
+        for d in r['designs']+r['cable_diagnostics']:
+            self.assertEqual(d['actual_feasibility'],'unknown')
+            self.assertEqual(d['physical_gates'],'OPEN')
+            self.assertTrue(all(d[k] is False for k in self.screen.AUTH))
+            self.assertEqual(len(d['fault_obligations']),5)
+            for p in d['fault_obligations']:
+                self.assertIsNone(p['actual_independent_path'])
+                self.assertIsNone(p['actual_test_result'])
+                self.assertFalse(p['authorized'])
+            for row in d['stock_payload_rows']:
+                for axis in ('shoulder','elbow'):
+                    self.assertEqual(len(row[axis]),3)
+                    demand=row['nominal_'+axis+'_Nm']
+                    for a in row[axis]:
+                        rating=models[a['model']]['static_Nm']
+                        self.assertAlmostEqual(a['static_M4_minus_nominal_reference_Nm'],rating-demand)
+                        self.assertAlmostEqual(a['static_M4_div_nominal_reference'],rating/demand)
+                        self.assertEqual(a['below_nominal_reference'],rating<demand)
+                        self.assertIsNone(a['actual_safety_factor'])
+                        self.assertIsNone(a['actual_dynamic_capacity_J'])
+                        self.assertIsNone(a['actual_installed_mass_delta_kg'])
+                        self.assertIsNone(a['actual_installation_fit'])
+                        self.assertFalse(a['selection_authorized'])
+        self.assertEqual(len(r['designs']),4)
+        self.assertEqual(len(r['cable_diagnostics']),3)
+        self.assertTrue(all(not x['stock_payload_rows'] for x in r['cable_diagnostics']))
+        self.assertEqual(sum(r['summary']['five_kg_shoulder_nominal_below_by_model'].values()),0)
+
+    def test_core_reference_not_free_space(self):
+        r=self.screen.derive(self.report,self.leads,self.sha)
+        dimensions=[(d['family'],axis,a['nominal_core_outer_mm'],a['nominal_core_axial_span_mm'])
+                    for d in r['designs'] for axis,a in d['core_envelopes'].items()]
+        self.assertEqual(dimensions,[('spur','shoulder',80.,11.5),('spur','elbow',52.,13.),
+            ('ilm','shoulder',None,None),('ilm','elbow',146.,12.),
+            ('ilm','shoulder',None,None),('ilm','elbow',156.,12.),
+            ('belt','shoulder',80.,11.5),('belt','elbow',100.,15.)])
+        products={p['model']:p for p in self.leads['records']}
+        for d in r['designs']:
+            for a in d['core_envelopes'].values():
+                self.assertIsNone(a['actual_available_space'])
+                self.assertIsNone(a['actual_installation_fit'])
+                for v in a['dimension_comparisons']:
+                    self.assertIsNone(v['actual_installation_fit'])
+                    p=products[v['model']]
+                    self.assertAlmostEqual(v['catalogue_outer_minus_core_mm'],p['outer_mm']-a['nominal_core_outer_mm'])
+                    self.assertAlmostEqual(v['catalogue_axial_minus_core_mm'],p['axial_mm']-a['nominal_core_axial_span_mm'])
+        with self.assertRaises(ValueError):
+            row=self.report['joint_studies']['spur']['layouts'][0]
+            geometry=dict(row['geometry'],components=row['geometry']['components']+[row['geometry']['components'][0]])
+            self.screen.core_envelopes(dict(row,geometry=geometry),'spur',self.leads['records'])
+
+    def test_reject_bad_catalogue(self):
+        for key,value in [('static_Nm',True),('static_Nm',float('nan')),
+                          ('static_Nm',33),('coil_W',25),
+                          ('mass_kg',-1),('observed_price_JPY',0),
+                          ('url','https://www.kendrion.com/en/productfinder/group/product/brakes/bfk557-12-h'),
+                          ('torque_definition','dynamic'),('emergency_stop_count',1.5)]:
+            bad=copy.deepcopy(self.leads)
+            bad['records'][0][key]=value
+            with self.subTest(key=key),self.assertRaises(ValueError):
+                self.screen.catalogue(bad)
+
+    def test_reject_altered_source_bindings(self):
+        s=self.report['joint_studies']
+        row=s['spur']['layouts'][0]
+        e=s['evidence_contract']['records'][row['candidate_id']]
+        for target,key,value in [(e,'source_digest','0'*64),(e,'release_authority',True),
+                                 (e,'physical_gate_ids',['joint_safety']*14),
+                                 (s['comparison'],'observation_count',842)]:
+            previous=target[key]
+            try:
+                target[key]=value
+                with self.subTest(key=key),self.assertRaises(ValueError):
+                    self.screen.derive(self.report,self.leads,self.sha)
+            finally:
+                target[key]=previous
+
+    def test_reject_bad_arithmetic_input(self):
+        lead=self.leads['records'][0]
+        for demand in (0,-1,True,float('inf'),float('nan'),5e-324):
+            with self.subTest(demand=demand),self.assertRaises(ValueError):
+                self.screen.compare(lead,demand)
+        self.assertTrue(self.screen.compare(lead,33)['below_nominal_reference'])
+        self.assertFalse(self.screen.compare(lead,32)['below_nominal_reference'])
+
+
 if __name__=='__main__':
     unittest.main()

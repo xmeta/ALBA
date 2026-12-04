@@ -12,9 +12,14 @@ concurrency:
   group: packaging-screen-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
-  screen:
+  prepare:
+    outputs:
+      handoff_sha256: ${{ steps.handoff.outputs.handoff_sha256 }}
+      handoff_manifest_sha256: ${{ steps.handoff.outputs.handoff_manifest_sha256 }}
+      as_of_utc: ${{ steps.handoff.outputs.as_of_utc }}
+      python_version: ${{ steps.handoff.outputs.python_version }}
     runs-on: ubuntu-latest
-    # Full chained reports now reach the former 20-minute limit; keep all checks and artifact upload.
+    # Fresh upstream generation and all original checks; no cross-run cache.
     timeout-minutes: 30
     env:
       ALBA_PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
@@ -26,9 +31,13 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 2
+          ref: ${{ github.sha }}
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
+      - name: Capture clean producer boundary
+        shell: bash
+        run: python performance/same_run_handoff.py baseline --root "$GITHUB_WORKSPACE" --baseline "$RUNNER_TEMP/alba-preparation-baseline.json"
       - run: python performance/report_dag.py --base "$ALBA_BASE_SHA" --report results/performance/dag-plan.json
       - name: Check Python syntax before report generation
         run: python -m compileall -q cad optimization simulation
@@ -38,6 +47,8 @@ jobs:
       - run: python performance/test_historical_baseline.py
       - run: python performance/test_content_cache.py
       - run: python performance/test_report_dag.py
+      - run: python performance/test_same_run_handoff.py
+      - run: python performance/test_workflow_split.py
       - run: python performance/benchmark_pareto.py --sizes 32 --dimensions 6 --repetitions 1 --report results/performance/pareto-smoke.json
       - name: Smoke test coupled support CLI imports
         run: |
@@ -195,6 +206,61 @@ jobs:
       - run: python optimization/test_robust_pareto.py
       - run: python cad/test_assembly_geometry.py
       - run: python cad/test_assembly_assessment.py
+      - name: Seal fresh same-run outputs
+        id: handoff
+        shell: bash
+        run: python performance/same_run_handoff.py pack --root "$GITHUB_WORKSPACE" --baseline "$RUNNER_TEMP/alba-preparation-baseline.json" --archive "$RUNNER_TEMP/alba-packaging-handoff.zip"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: packaging-handoff-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/alba-packaging-handoff.zip
+          compression-level: 0
+          retention-days: 1
+          if-no-files-found: error
+  screen:
+    # Preserve the existing required job name. An upstream non-success must fail,
+    # not produce a skipped successful check. All original suffix checks run.
+    needs: prepare
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      ALBA_PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+      ALBA_BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+      ALBA_AS_OF: ${{ needs.prepare.outputs.as_of_utc }}
+      ALBA_HANDOFF_SHA: ${{ needs.prepare.outputs.handoff_sha256 }}
+      ALBA_HANDOFF_MANIFEST_SHA: ${{ needs.prepare.outputs.handoff_manifest_sha256 }}
+    defaults:
+      run:
+        shell: python performance/profile_step.py step {0}
+    steps:
+      - name: Require upstream success
+        shell: bash
+        env:
+          PREPARE_RESULT: ${{ needs.prepare.result }}
+        run: test "$PREPARE_RESULT" = success
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          ref: ${{ github.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ needs.prepare.outputs.python_version }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: packaging-handoff-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/alba-handoff
+      - name: Restore verified fresh outputs
+        shell: bash
+        run: python performance/same_run_handoff.py restore --root "$GITHUB_WORKSPACE" --archive "$RUNNER_TEMP/alba-handoff/alba-packaging-handoff.zip" --expected-sha "$ALBA_HANDOFF_SHA"
+      - name: Install exact producer dependencies
+        shell: bash
+        run: |
+          python performance/profile_step.py handoff-constraints --handoff-manifest results/performance/same-run-handoff.json --handoff-manifest-sha256 "$ALBA_HANDOFF_MANIFEST_SHA" --output-dir "$RUNNER_TEMP/alba-dependencies"
+          python -m pip install -r simulation/requirements.txt --constraint "$RUNNER_TEMP/alba-dependencies/constraints.txt"
+      - name: Verify and record consumer environment
+        shell: bash
+        run: python performance/profile_step.py environment --handoff-manifest results/performance/same-run-handoff.json --handoff-manifest-sha256 "$ALBA_HANDOFF_MANIFEST_SHA" --output-dir results/performance/screen
       - run: python cad/assembly_packages.py --report results/cad_assembly_packages.json --cad-dir results/cad_assembly_packages
       - run: python cad/test_assembly_packages.py
       - run: python cad/test_assembly_clearance.py
@@ -242,17 +308,21 @@ jobs:
       - run: python cad/test_hybrid_split_dowel.py
       - run: python performance/test_stop_profiles.py
       - run: python cad/test_domestic_belt_quote_intake.py
-      - run: python cad/domestic_belt_quote_intake.py --as-of $(date -u +%F) --report results/cad_domestic_belt_quote_intake.json
+      - run: python cad/domestic_belt_quote_intake.py --as-of "$ALBA_AS_OF" --report results/cad_domestic_belt_quote_intake.json
       - run: python cad/test_transmission_evidence_ledger.py
-      - run: python cad/transmission_evidence_ledger.py --as-of $(date -u +%F) --report results/cad_transmission_evidence_intake.json
+      - run: python cad/transmission_evidence_ledger.py --as-of "$ALBA_AS_OF" --report results/cad_transmission_evidence_intake.json
       - run: python cad/test_remote_common_envelope.py
       - run: python performance/test_common_envelope_shadow.py
       - run: python performance/common_envelope_shadow.py --report results/performance/common-envelope-shadow.json
-      - run: python performance/report_dag.py --base "$ALBA_BASE_SHA" --inventory --prior-plan results/performance/dag-plan.json --report results/performance/dag-inventory.json
+      - run: python performance/report_dag.py --base "$ALBA_BASE_SHA" --inventory --prior-plan results/performance/dag-plan.json --handoff-manifest results/performance/same-run-handoff.json --handoff-manifest-sha256 "$ALBA_HANDOFF_MANIFEST_SHA" --report results/performance/dag-inventory.json
       - run: python performance/profile_step.py inventory
+      - name: Verify complete profiled command coverage
+        shell: bash
+        run: python performance/workflow_split_contract.py --verify-execution
       - uses: actions/upload-artifact@v4
         with:
           name: packaging-screen
+          if-no-files-found: error
           path: |
             cad/*.scad
             results/cad_*.json

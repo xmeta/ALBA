@@ -192,18 +192,65 @@ def execution_context(root,graph_bytes,base):
         github_run_attempt=os.environ.get('GITHUB_RUN_ATTEMPT'),
         github_job=os.environ.get('GITHUB_JOB'),pr_head_sha=os.environ.get('ALBA_PR_HEAD_SHA'))
 
-def bind_inventory(plan_bytes,context,inventory):
+def bind_handoff(plan_bytes,plan,context,manifest_bytes,expected_sha256):
+    """Only the explicit fresh prepare -> screen transport in the same run.
+
+    The workflow first verifies/restores the archive and supplies the producer
+    job's exact manifest digest. This is not a cache key or closure proof.
+    """
+    if (type(expected_sha256) is not str or not re.fullmatch(r'[0-9a-f]{64}',expected_sha256)
+            or digest_bytes(manifest_bytes)!=expected_sha256):
+        raise ValueError('handoff manifest digest mismatch')
+    m=strict_json(manifest_bytes);producer=plan.get('execution_context')
+    if (type(m) is not dict or m.get('schema')!='alba-same-run-handoff-v1'
+            or type(producer) is not dict or producer.get('github_job')!='prepare'
+            or context.get('github_job')!='screen' or m.get('consumer_job')!='screen'
+            or m.get('producer_context')!=producer
+            or dict(producer,github_job='screen')!=context
+            or m.get('plan_sha256')!=digest_bytes(plan_bytes)
+            or m.get('as_of_utc')!=plan.get('as_of_utc')
+            or not re.fullmatch(r'[0-9a-f]{64}',str(m.get('immutable_source_sha256','')))):
+        raise ValueError('same-run handoff context mismatch')
+    day(m['as_of_utc'])
+    for k in ('github_run_id','github_run_attempt'):
+        if not re.fullmatch(r'[1-9][0-9]*',str(context.get(k,''))):raise ValueError('invalid handoff run identity')
+    if not re.fullmatch(r'[0-9a-f]{40}',str(context.get('checkout_head_sha',''))):raise ValueError('invalid handoff checkout')
+    if not re.fullmatch(r'[0-9a-f]{64}',str(context.get('graph_sha256',''))):raise ValueError('invalid handoff graph')
+    files=m.get('files')
+    if type(files) is not list or not files:raise ValueError('missing handoff file inventory')
+    seen=set();bound=False
+    for f in files:
+        if type(f) is not dict:raise ValueError('invalid handoff file')
+        name=path_value(f.get('path'))
+        if (not (name.startswith('results/') or (name.startswith('cad/') and name.count('/')==1 and name.endswith('.scad')))
+                or name in seen or type(f.get('size_bytes')) is not int or f['size_bytes']<0
+                or not re.fullmatch(r'[0-9a-f]{64}',str(f.get('sha256','')))):
+            raise ValueError('invalid or duplicate handoff file')
+        seen.add(name)
+        if name=='results/performance/dag-plan.json':
+            bound=f['sha256']==digest_bytes(plan_bytes) and f['size_bytes']==len(plan_bytes)
+    if not bound:raise ValueError('handoff plan file mismatch')
+    return dict(schema=m['schema'],producer_context=producer,consumer_job='screen',
+        manifest_sha256=expected_sha256,source_fingerprint=m['immutable_source_sha256'],as_of_utc=m['as_of_utc'])
+
+def bind_inventory(plan_bytes,context,inventory,*,handoff_bytes=None,handoff_sha256=None):
     """Bind observed inventory to exact earlier plan bytes, not a trust proof."""
     plan=strict_json(plan_bytes)
     if (type(plan) is not dict or plan.get('schema')!='alba-report-plan-v1'
             or plan.get('execution_authorized') is not False
             or plan.get('full_workflow_required') is not True
-            or 'inventory' in plan or plan.get('execution_context')!=context
+            or 'inventory' in plan
             or context['checkout_head_sha'] is None):
         raise ValueError('prior plan context mismatch or invalid plan')
+    if handoff_bytes is None:
+        if handoff_sha256 is not None or plan.get('execution_context')!=context:
+            raise ValueError('prior plan context mismatch or invalid plan')
+        transport={}
+    else:
+        transport={'same_run_handoff':bind_handoff(plan_bytes,plan,context,handoff_bytes,handoff_sha256)}
     return dict(inventory,execution_context=context,prior_plan_sha256=digest_bytes(plan_bytes),
         observed_at_utc=datetime.now(timezone.utc).isoformat(),
-        dependency_closure_proven=False,cache_acceptance_authorized=False)
+        dependency_closure_proven=False,cache_acceptance_authorized=False,**transport)
 
 def main():
     p=argparse.ArgumentParser(description=__doc__)
@@ -216,13 +263,24 @@ def main():
     p.add_argument('--previous-date')
     p.add_argument('--inventory',action='store_true')
     p.add_argument('--prior-plan',type=Path,help='Bind ending inventory to the exact starting plan and context')
+    p.add_argument('--handoff-manifest',type=Path,help='Verified same-run prepare -> screen manifest')
+    p.add_argument('--handoff-manifest-sha256',help='Producer job output binding the exact manifest bytes')
     a=p.parse_args();graph_bytes=a.graph.read_bytes();g=ReportDAG(strict_json(graph_bytes))
     context=execution_context(ROOT,graph_bytes,a.base)
+    if (a.handoff_manifest is None)!=(a.handoff_manifest_sha256 is None) or (a.handoff_manifest is not None and a.prior_plan is None):
+        p.error('handoff requires manifest, producer digest and --prior-plan')
     if a.prior_plan is not None:
         if not a.inventory or a.changed or a.complete_change_set or a.previous_date is not None or a.report.resolve()==a.prior_plan.resolve():
             p.error('--prior-plan requires --inventory, distinct output, and no manual delta/date override')
         prior=a.prior_plan.read_bytes()
-        result=bind_inventory(prior,context,g.inventory(ROOT))
+        handoff=None
+        if a.handoff_manifest is not None:
+            if a.handoff_manifest.resolve()!=(ROOT/'results/performance/same-run-handoff.json').resolve():
+                p.error('expected verified handoff manifest at canonical results path')
+            handoff=a.handoff_manifest.read_bytes()
+            if strict_json(prior).get('as_of_utc')!=os.environ.get('ALBA_AS_OF'):
+                p.error('handoff requires original UTC evaluation date')
+        result=bind_inventory(prior,context,g.inventory(ROOT),handoff_bytes=handoff,handoff_sha256=a.handoff_manifest_sha256)
         a.report.parent.mkdir(parents=True,exist_ok=True)
         a.report.write_text(json.dumps(result,indent=2,allow_nan=False)+'\n')
         print('Report DAG inventory bound to starting plan:',result['prior_plan_sha256'])

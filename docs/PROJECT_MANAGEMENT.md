@@ -198,3 +198,11 @@ PM-01〜10の反映先は本書、試験準備表、#122–#128。Issue登録・
 - M5: 完成製造CAD・完全BOM・完成原価・保証frontは未達。33,247円は共通5購入品参考。購入・外部RFQ・製造・運動なし。
 
 正規生成exit0、93,524,072 bytes、SHA256 `f03a04890687d8b5b86818f19d8ad2b6b2be118ca6d1ae5042370bb7998c2021`、528 CAD / 325,689,407 bytes、旧450 manifest不変、旧report各section（manifest除く）一致。新78 CAD生成時メッシュ検証・全528 manifest実ファイル照合。対象37/37、全体再生成一致4/4（503.284秒）、計41/41。事前独立査読は正式PR承認ではない。[JOINT_STUDIES.md](../cad/JOINT_STUDIES.md) に完全ID・再現・制約。#122–128 OPEN、既存受入チェック維持、550gを一律棄却条件としない。次は実締結/部品仕様/荷重分配/動的保持/試験準備を優先し、数合わせをしない。
+
+## 19. 2026-12-04 #136 main 統合CIの時間予算障害と修復（JST）
+
+- #136: 正式独立承認・PR Numerical/Packaging success後、xmetaが実マージ `21f0f789c2891ead4f10fbd60d9e001d8960e381`。main push Numerical [47268017109](https://github.com/xmeta/ALBA/actions/runs/47268017109) success、37/37。Packaging [47268017070](https://github.com/xmeta/ALBA/actions/runs/47268017070/job/144823382372) cancelled、step176、後続試験/成果物未実行。実ログ開始04:38:14.5463159 UTC、割込み05:08:14.1880242（1799.642s）、全span1805.094s。設定30minと一致し時間予算枯渇を強く支持、明示timeout理由コードは未取得。旧PR初回cancel原因不明を維持。main CI全成功とは扱わない。
+- 修復: timeout延長せず、連続prepare（旧136 run blocks）→screen（旧55 run blocks）へ分割。全191旧run blocks保持、2回帰suite追加。prepare成功をscreen最初の条件とする。各30分、同一checkout SHA/run/attempt、初期入力・非出力source不変、許可済出力のみ更新、archive SHA・個別path/size/SHA・plan digest・producer/consumer実コンテキスト照合。既存trigger/concurrency維持。異attempt再利用禁止、必要時はfresh全run（無目的な再実行禁止）。
+- DAGの同一job厳格結合を維持、明示prepare→screenだけ別契約。元計画UTC日を日付依存2工程へ渡す。Python patch version/依存版/OS arch/thread設定を照合、runner環境・profile記録は段階別保持。全193 profiled commandsの順序・exit0・run/attempt/job、CAD manifest・DAG inventory実ファイルSHA、既存packaging-screen artifact pathsを最終検査。fresh同一run内転送であり本番cache/skipではない。
+- ローカル実データ11入力197,176,062 bytes→archive16,776,902 bytes、復元後の全SHA/固定入力/実load_sources系譜一致（synthetic runner identity、実CIではない）。receipt SHA256 `65bacd11978774c50cf01a5fc33608a1fb75aca03cb9d7ffb2d402840b2df471`。関連ローカル回帰23件（DAG8、handoff10、split4、環境1）成功。旧メカニクスreport/CAD変更なし。GitHub環境・転送時間・全CI/runner-minutes改善未証明。
+- 300秒目標未達、12-11 JST投資判断、#123 cache/skip No-Go・#124全面Rust保留、#122–128未達受入維持。881研究設計/841有限観測/827確実支配/54未判定、実機881 UNKNOWN・保証front0・14 OPEN。購入/外部RFQ送信/製造/運動なし。新HEAD独立APPROVED/必須CI成功/behind0/mergeable/非blocking/identity確認までマージ禁止。修正後main pushは別証拠で確認。
